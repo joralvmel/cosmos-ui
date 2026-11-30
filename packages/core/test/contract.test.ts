@@ -48,6 +48,26 @@ describe('contract helpers', () => {
     expect(propNames(buttonContract, 'native')).not.toContain('currentPage');
   });
 
+  it('keeps Dialog fixed-centered without numeric or full-width props', () => {
+    const removed = [
+      'movable',
+      'moveControlsLabel',
+      'moveUpLabel',
+      'moveDownLabel',
+      'moveLeftLabel',
+      'moveRightLabel',
+      'moveCenterLabel',
+      'maxWidth',
+      'fullWidth',
+    ];
+    for (const platform of ['web', 'native'] as const) {
+      const names = propNames(dialogContract, platform);
+      for (const name of removed) expect(names).not.toContain(name);
+    }
+    expect(Object.keys(dialogContract.parts).filter(part => part.startsWith('move'))).toEqual([]);
+    expect(Object.keys(dialogContract.cssProperties)).toContain('--cosm-dialog-max-width');
+  });
+
   it('derives typed props from the contract', () => {
     type NativeProps = ContractProps<typeof buttonContract, 'native'>;
     expectTypeOf<NativeProps['variant']>().toEqualTypeOf<

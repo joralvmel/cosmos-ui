@@ -129,10 +129,6 @@ describe('Dialog: shared scenarios', () => {
       );
       expect(fullscreen).toBe(scenario.expected.fullscreen);
       expect(fullscreen ? null : width).toBe(scenario.expected.maxWidth);
-      expect(fullscreen || el.fullWidth).toBe(scenario.expected.fullWidth);
-      expect(Boolean(el.shadowRoot?.querySelector('[part="move-controls"]'))).toBe(
-        scenario.expected.movable
-      );
     });
   }
 });
@@ -151,16 +147,7 @@ describe('Dialog: contract drift', () => {
       defaultOpen: true,
       presentation: 'fullscreen',
       size: 'lg',
-      maxWidth: 640,
-      fullWidth: true,
       responsiveFullscreen: true,
-      movable: true,
-      moveControlsLabel: 'Move dialog',
-      moveUpLabel: 'Move up',
-      moveDownLabel: 'Move down',
-      moveLeftLabel: 'Move left',
-      moveRightLabel: 'Move right',
-      moveCenterLabel: 'Center dialog',
       closeLabel: 'Dismiss',
       closeOnEscape: false,
       closeOnBackdropPress: true,
@@ -180,25 +167,13 @@ describe('Dialog: contract drift', () => {
 });
 
 describe('Dialog: React integration', () => {
-  it('falls back to the medium size when an explicit size and width are removed', async () => {
-    const el = await render({
-      defaultOpen: true,
-      size: 'lg',
-      maxWidth: 720,
-      fullWidth: true,
-      responsiveFullscreen: true,
-      movable: true,
-      moveUpLabel: 'Move upwards',
-    });
+  it('falls back to the medium size when an explicit size is removed', async () => {
+    const el = await render({ defaultOpen: true, size: 'lg', responsiveFullscreen: true });
     expect(el.size).toBe('lg');
-    expect(el.maxWidth).toBe(720);
     await rerender({ defaultOpen: true });
     expect(el.size).toBe('md');
-    expect(el.maxWidth).toBeUndefined();
-    expect(el.fullWidth).toBe(false);
     expect(el.responsiveFullscreen).toBe(false);
-    expect(el.movable).toBe(false);
-    expect(el.moveUpLabel).toBe('Move up');
+    expect(el.shadowRoot?.querySelector('[part^="move"]')).toBeNull();
   });
 
   it('forwards the original cancelable event and exposes the imperative methods on the ref', async () => {

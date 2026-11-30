@@ -4,7 +4,6 @@ import {
   type DialogOpenChangeDetail,
   dialogContract,
   dialogLayoutScenarios,
-  dialogMovementScenarios,
   dialogScenariosFor,
   propNames,
 } from '@joralvmel/cosmos-core';
@@ -13,20 +12,10 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
 import { Dialog, type DialogProps, dialogPropNames } from '../src/index.js';
 import {
-  clampDialogMovement,
-  dialogMovementStops,
-  snapDialogMovement,
-  snapDialogMovementValue,
-  stepDialogMovementValue,
-} from '../src/internal/dialog-movement.js';
-import {
   __accessibilityFocusCalls,
   __accessibilityFocusedNodes,
   __dispatchModalRequestClose,
-  __dispatchPanResponder,
   __resetLayouts,
-  __resetPanResponder,
-  __setLayoutForTest,
   __setPlatformOS,
   __setReducedMotion,
   __setWindowDimensions,
@@ -125,7 +114,6 @@ afterEach(async () => {
   __setReducedMotion(false);
   __setWindowDimensions();
   __resetLayouts();
-  __resetPanResponder();
   __accessibilityFocusCalls.length = 0;
   __accessibilityFocusedNodes.length = 0;
 });
@@ -193,57 +181,6 @@ describe('Dialog (native): contract drift', () => {
   });
 });
 
-describe('Dialog (native): shared movement scenarios', () => {
-  for (const scenario of dialogMovementScenarios) {
-    it(scenario.name, () => {
-      const bounds = scenario.bounds;
-      let position = { x: 0, y: 0 };
-      for (const action of scenario.actions) {
-        if (!scenario.movable || scenario.fullscreen) {
-          position = { x: 0, y: 0 };
-        } else if (action.type === 'center') {
-          position = snapDialogMovement({ x: 0, y: 0 }, bounds);
-        } else if (action.type === 'drag') {
-          if (!action.cancel) {
-            position = snapDialogMovement(
-              clampDialogMovement({ x: position.x + action.x, y: position.y + action.y }, bounds),
-              bounds
-            );
-          }
-        } else if (action.type === 'left' || action.type === 'right') {
-          position = {
-            ...position,
-            x: stepDialogMovementValue(
-              position.x,
-              action.type === 'right' ? 1 : -1,
-              bounds.minX,
-              bounds.maxX
-            ),
-          };
-        } else {
-          position = {
-            ...position,
-            y: stepDialogMovementValue(
-              position.y,
-              action.type === 'down' ? 1 : -1,
-              bounds.minY,
-              bounds.maxY
-            ),
-          };
-        }
-        expect(position).toEqual(scenario.expected[scenario.actions.indexOf(action)]);
-      }
-    });
-  }
-
-  it('creates a shared center-relative grid with exact reachable boundaries', () => {
-    expect(dialogMovementStops(-40.5, 35.25)).toEqual([-40.5, -32, -16, 0, 16, 32, 35.25]);
-    expect(snapDialogMovementValue(8, -40, 40)).toBe(0);
-    expect(snapDialogMovementValue(-8, -40, 40)).toBe(-16);
-    expect(stepDialogMovementValue(16, 1, -1, 16.0005)).toBe(16.0005);
-  });
-});
-
 describe('Dialog (native)', () => {
   it('renders a named modal with localized 44-point close action and separate body/actions', async () => {
     await render(
@@ -288,7 +225,7 @@ describe('Dialog (native)', () => {
     await render(
       <Dialog
         defaultOpen
-        maxWidth={480}
+        size="sm"
         title="Standard"
         testID="standard"
         actions={<button type="button">Done</button>}
@@ -299,7 +236,7 @@ describe('Dialog (native)', () => {
     const standardStyle = JSON.parse(target('standard').getAttribute('data-style') ?? '{}') as {
       maxWidth?: number;
     };
-    expect(standardStyle.maxWidth).toBeLessThanOrEqual(480);
+    expect(standardStyle.maxWidth).toBeLessThanOrEqual(400);
     await act(async () => root?.unmount());
     container?.remove();
     root = undefined;
@@ -308,7 +245,7 @@ describe('Dialog (native)', () => {
       <Dialog
         defaultOpen
         presentation="fullscreen"
-        maxWidth={200}
+        style={{ maxWidth: 200 }}
         title="Full screen"
         testID="fullscreen"
       >
@@ -329,7 +266,42 @@ describe('Dialog (native)', () => {
     });
   });
 
-  it('applies semantic sizes, explicit maximums, full width and responsive fullscreen', async () => {
+  it('lets a consumer surface style override the width within the viewport', async () => {
+    const styleOf = () =>
+      JSON.parse(target('subject').getAttribute('data-style') ?? '{}') as {
+        width?: string;
+        maxWidth?: number;
+      };
+    const remount = async (node: ReactNode) => {
+      await act(async () => root?.unmount());
+      container?.remove();
+      root = undefined;
+      container = undefined;
+      await render(node);
+    };
+    __setWindowDimensions({ width: 1200, height: 800 });
+    await render(
+      <Dialog defaultOpen size="sm" style={{ maxWidth: 720 }} title="Wide" testID="subject">
+        Body
+      </Dialog>
+    );
+    expect(styleOf().maxWidth).toBe(720);
+    await remount(
+      <Dialog defaultOpen style={{ width: '100%' }} title="Fill" testID="subject">
+        Body
+      </Dialog>
+    );
+    expect(styleOf()).toMatchObject({ width: '100%', maxWidth: 640 });
+    __setWindowDimensions({ width: 500, height: 800 });
+    await remount(
+      <Dialog defaultOpen style={{ maxWidth: 720 }} title="Clamped" testID="subject">
+        Body
+      </Dialog>
+    );
+    expect(styleOf().maxWidth).toBe(500 - 2 * 16);
+  });
+
+  it('applies semantic sizes and responsive fullscreen', async () => {
     for (const scenario of dialogLayoutScenarios) {
       __setWindowDimensions({ width: scenario.viewportWidth, height: 800 });
       await render(
@@ -350,203 +322,14 @@ describe('Dialog (native)', () => {
               scenario.viewportWidth - 2 * 16
             )
       );
-      expect(style.width === '100%').toBe(
-        scenario.expected.fullscreen || scenario.expected.fullWidth
-      );
+      expect(style.width === '100%').toBe(scenario.expected.fullscreen);
       if (scenario.expected.fullscreen) expect(style.height).toBe('100%');
-      expect(Boolean(document.body.querySelector('[data-testid="subject-move-trigger"]'))).toBe(
-        scenario.expected.movable
-      );
-      expect(document.body.querySelector('[data-testid="subject-move-controls"]')).toBeNull();
+      expect(document.body.querySelector('[data-testid^="subject-move"]')).toBeNull();
       await act(async () => root?.unmount());
       container?.remove();
       root = undefined;
       container = undefined;
     }
-  });
-
-  it('renders localized 44-point directional controls and moves on the shared grid', async () => {
-    __setPlatformOS('android');
-    __setWindowDimensions({ width: 228, height: 152 });
-    __setLayoutForTest('subject-viewport', { x: 0, y: 0, width: 228, height: 152 });
-    __setLayoutForTest('subject', { x: 0, y: 0, width: 100, height: 44 });
-    await render(
-      <Dialog
-        defaultOpen
-        movable
-        title="Movable"
-        moveControlsLabel="Mover diálogo"
-        moveUpLabel="Subir"
-        moveDownLabel="Bajar"
-        moveLeftLabel="Izquierda"
-        moveRightLabel="Derecha"
-        moveCenterLabel="Centrar"
-        testID="subject"
-      >
-        Body
-      </Dialog>
-    );
-    const focusCallsAfterOpen = __accessibilityFocusCalls.length;
-    const trigger = target<HTMLButtonElement>('subject-move-trigger');
-    expect(trigger.getAttribute('aria-label')).toBe('Mover diálogo');
-    expect(trigger.getAttribute('aria-expanded')).toBe('false');
-    expect(document.body.querySelector('[data-testid="subject-move-controls"]')).toBeNull();
-    await act(async () => trigger.click());
-    expect(trigger.getAttribute('aria-expanded')).toBe('true');
-    const group = target('subject-move-controls');
-    expect(group.getAttribute('aria-label')).toBe('Mover diálogo');
-    const right = target<HTMLButtonElement>('subject-move-right');
-    expect(right.getAttribute('aria-label')).toBe('Derecha');
-    const buttonStyle = JSON.parse(right.getAttribute('data-style') ?? '{}') as {
-      minHeight?: number;
-      minWidth?: number;
-    };
-    expect(buttonStyle.minHeight).toBeGreaterThanOrEqual(44);
-    expect(buttonStyle.minWidth).toBeGreaterThanOrEqual(44);
-
-    await act(async () => right.click());
-    let surfaceStyle = JSON.parse(target('subject').getAttribute('data-style') ?? '{}') as {
-      transform?: { translateX: number }[];
-    };
-    expect(surfaceStyle.transform).toEqual([{ translateX: 16 }, { translateY: 0 }]);
-    await act(async () => target<HTMLButtonElement>('subject-move-down').click());
-    surfaceStyle = JSON.parse(target('subject').getAttribute('data-style') ?? '{}') as {
-      transform?: { translateX: number }[];
-    };
-    expect(surfaceStyle.transform).toEqual([{ translateX: 16 }, { translateY: 16 }]);
-    await act(async () => target<HTMLButtonElement>('subject-move-center').click());
-    surfaceStyle = JSON.parse(target('subject').getAttribute('data-style') ?? '{}') as {
-      transform?: { translateX: number }[];
-    };
-    expect(surfaceStyle.transform).toEqual([{ translateX: 0 }, { translateY: 0 }]);
-    expect(__accessibilityFocusCalls).toHaveLength(focusCallsAfterOpen);
-  });
-
-  it('snaps free drags to reachable boundaries and restores canceled drags', async () => {
-    __setWindowDimensions({ width: 228, height: 152 });
-    __setLayoutForTest('subject-viewport', { x: 0, y: 0, width: 228, height: 152 });
-    __setLayoutForTest('subject', { x: 0, y: 0, width: 100, height: 44 });
-    await render(
-      <Dialog defaultOpen movable title="Drag" testID="subject">
-        Body
-      </Dialog>
-    );
-    const titleID = 'subject-title';
-    expect(__dispatchPanResponder(titleID, 'onStartShouldSetResponder')).toBe(true);
-    expect(__dispatchPanResponder(titleID, 'onMoveShouldSetResponder', { dx: 8, dy: 0 })).toBe(
-      true
-    );
-    await act(async () => {
-      __dispatchPanResponder(titleID, 'onResponderGrant');
-      __dispatchPanResponder(titleID, 'onResponderMove', { dx: 100, dy: -100 });
-      __dispatchPanResponder(titleID, 'onResponderRelease', { dx: 100, dy: -100 });
-    });
-    let style = JSON.parse(target('subject').getAttribute('data-style') ?? '{}') as {
-      transform?: { translateX: number }[];
-    };
-    expect(style.transform).toEqual([{ translateX: 48 }, { translateY: -38 }]);
-
-    await act(async () => target<HTMLButtonElement>('subject-move-trigger').click());
-    await act(async () => target<HTMLButtonElement>('subject-move-center').click());
-    await act(async () => {
-      __dispatchPanResponder(titleID, 'onResponderGrant');
-      __dispatchPanResponder(titleID, 'onResponderMove', { dx: 20, dy: 20 });
-      __dispatchPanResponder(titleID, 'onResponderTerminate');
-    });
-    style = JSON.parse(target('subject').getAttribute('data-style') ?? '{}') as {
-      transform?: { translateX: number }[];
-    };
-    expect(style.transform).toEqual([{ translateX: 0 }, { translateY: 0 }]);
-
-    for (let index = 0; index < 3; index += 1) {
-      await act(async () => target<HTMLButtonElement>('subject-move-right').click());
-    }
-    style = JSON.parse(target('subject').getAttribute('data-style') ?? '{}') as {
-      transform?: { translateX: number }[];
-    };
-    expect(style.transform?.[0]?.translateX).toBe(48);
-  });
-
-  it('Escape aborts an active web drag without closing or moving focus', async () => {
-    __setPlatformOS('web');
-    __setWindowDimensions({ width: 228, height: 152 });
-    __setLayoutForTest('subject-viewport', { x: 0, y: 0, width: 228, height: 152 });
-    __setLayoutForTest('subject', { x: 0, y: 0, width: 100, height: 44 });
-    await render(
-      <Dialog defaultOpen movable title="Abort drag" testID="subject">
-        Body
-      </Dialog>
-    );
-    const titleID = 'subject-title';
-    await act(async () => {
-      __dispatchPanResponder(titleID, 'onResponderGrant');
-      __dispatchPanResponder(titleID, 'onResponderMove', { dx: 32, dy: 0 });
-      document.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
-      );
-      document.dispatchEvent(
-        new KeyboardEvent('keyup', { key: 'Escape', bubbles: true, cancelable: true })
-      );
-    });
-    expect(target('subject')).toBeTruthy();
-    const style = JSON.parse(target('subject').getAttribute('data-style') ?? '{}') as {
-      transform?: { translateX: number }[];
-    };
-    expect(style.transform).toEqual([{ translateX: 0 }, { translateY: 0 }]);
-  });
-
-  it('collapses movement controls on Escape before closing the web modal', async () => {
-    __setPlatformOS('web');
-    await render(
-      <Dialog defaultOpen movable title="Movement" testID="subject">
-        <button type="button">Content</button>
-      </Dialog>
-    );
-    const trigger = target<HTMLButtonElement>('subject-move-trigger');
-    await act(async () => trigger.click());
-    expect(target('subject-move-controls')).toBeTruthy();
-    await act(async () => {
-      document.dispatchEvent(
-        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
-      );
-      document.dispatchEvent(
-        new KeyboardEvent('keyup', { key: 'Escape', bubbles: true, cancelable: true })
-      );
-    });
-    expect(document.body.querySelector('[data-testid="subject-move-controls"]')).toBeNull();
-    expect(target('subject')).toBeTruthy();
-    expect(document.activeElement).toBe(trigger);
-  });
-
-  it('re-snaps position to new bounds and resets when movement is disabled', async () => {
-    __setWindowDimensions({ width: 228, height: 152 });
-    __setLayoutForTest('subject-viewport', { x: 0, y: 0, width: 228, height: 152 });
-    __setLayoutForTest('subject', { x: 0, y: 0, width: 100, height: 44 });
-    const renderDialog = (movable: boolean) => (
-      <Dialog defaultOpen movable={movable} title="Resize movement" testID="subject">
-        Body
-      </Dialog>
-    );
-    await render(renderDialog(true));
-    await act(async () => target<HTMLButtonElement>('subject-move-trigger').click());
-    for (let index = 0; index < 3; index += 1) {
-      await act(async () => target<HTMLButtonElement>('subject-move-right').click());
-    }
-
-    __setWindowDimensions({ width: 164, height: 152 });
-    __setLayoutForTest('subject-viewport', { x: 0, y: 0, width: 164, height: 152 });
-    await act(async () => root?.render(renderDialog(true)));
-    let style = JSON.parse(target('subject').getAttribute('data-style') ?? '{}') as {
-      transform?: { translateX: number }[];
-    };
-    expect(style.transform).toEqual([{ translateX: 16 }, { translateY: 0 }]);
-
-    await act(async () => root?.render(renderDialog(false)));
-    style = JSON.parse(target('subject').getAttribute('data-style') ?? '{}') as {
-      transform?: { translateX: number }[];
-    };
-    expect(style.transform).toBeUndefined();
-    expect(document.body.querySelector('[data-testid="subject-move-controls"]')).toBeNull();
   });
 
   it('keeps focus within the web modal, makes the background inert, and restores focus on close', async () => {
@@ -845,13 +628,9 @@ describe('Dialog (native)', () => {
     expect(target('subject-modal').getAttribute('data-animation-type')).toBe('none');
   });
 
-  it('rejects invalid width and close labels', () => {
-    expect(() => Dialog({ title: 'Invalid', maxWidth: 0 } as DialogProps)).toThrow(/maxWidth/);
+  it('rejects an empty close label', () => {
     expect(() => Dialog({ title: 'Invalid', closeLabel: '  ' } as DialogProps)).toThrow(
       /closeLabel/
-    );
-    expect(() => Dialog({ title: 'Invalid', moveRightLabel: '  ' } as DialogProps)).toThrow(
-      /moveRightLabel/
     );
   });
 });

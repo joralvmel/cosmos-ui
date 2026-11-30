@@ -120,12 +120,10 @@ export const dialogScenariosFor = (platform: Platform) =>
 /** Layout expectations are independent of platform rendering and focus mechanics. */
 export interface DialogLayoutScenario {
   name: string;
-  props: Pick<
-    DialogScenario['props'],
-    'size' | 'maxWidth' | 'presentation' | 'fullWidth' | 'responsiveFullscreen' | 'movable'
-  >;
+  props: Pick<DialogScenario['props'], 'size' | 'presentation' | 'responsiveFullscreen'>;
   viewportWidth: number;
-  expected: { fullscreen: boolean; maxWidth: number | null; fullWidth: boolean; movable: boolean };
+  /** maxWidth is the effective standard maximum, or null when fullscreen. */
+  expected: { fullscreen: boolean; maxWidth: number | null };
 }
 
 export const dialogLayoutScenarios: readonly DialogLayoutScenario[] = [
@@ -133,170 +131,36 @@ export const dialogLayoutScenarios: readonly DialogLayoutScenario[] = [
     name: 'default medium',
     props: {},
     viewportWidth: 1200,
-    expected: { fullscreen: false, maxWidth: 640, fullWidth: false, movable: false },
+    expected: { fullscreen: false, maxWidth: 640 },
   },
   {
     name: 'small maximum',
     props: { size: 'sm' },
     viewportWidth: 1200,
-    expected: { fullscreen: false, maxWidth: 400, fullWidth: false, movable: false },
+    expected: { fullscreen: false, maxWidth: 400 },
   },
   {
-    name: 'large maximum and full width',
-    props: { size: 'lg', fullWidth: true },
+    name: 'large maximum',
+    props: { size: 'lg' },
     viewportWidth: 1200,
-    expected: { fullscreen: false, maxWidth: 960, fullWidth: true, movable: false },
-  },
-  {
-    name: 'numeric maximum overrides named size',
-    props: { size: 'sm', maxWidth: 720, fullWidth: true },
-    viewportWidth: 1200,
-    expected: { fullscreen: false, maxWidth: 720, fullWidth: true, movable: false },
+    expected: { fullscreen: false, maxWidth: 960 },
   },
   {
     name: 'responsive fullscreen below boundary',
-    props: { responsiveFullscreen: true, movable: true },
+    props: { responsiveFullscreen: true },
     viewportWidth: 639,
-    expected: { fullscreen: true, maxWidth: null, fullWidth: true, movable: false },
+    expected: { fullscreen: true, maxWidth: null },
   },
   {
     name: 'responsive boundary remains standard',
-    props: { responsiveFullscreen: true, movable: true },
+    props: { responsiveFullscreen: true },
     viewportWidth: 640,
-    expected: { fullscreen: false, maxWidth: 640, fullWidth: false, movable: true },
+    expected: { fullscreen: false, maxWidth: 640 },
   },
   {
     name: 'explicit fullscreen wins',
-    props: { presentation: 'fullscreen', size: 'sm', maxWidth: 300, movable: true },
+    props: { presentation: 'fullscreen', size: 'sm' },
     viewportWidth: 1200,
-    expected: { fullscreen: true, maxWidth: null, fullWidth: true, movable: false },
-  },
-];
-
-/** Movement offsets are relative to the centered surface and clamped to supplied bounds. */
-export interface DialogMovementScenario {
-  name: string;
-  movable: boolean;
-  fullscreen: boolean;
-  bounds: { minX: number; maxX: number; minY: number; maxY: number };
-  actions: readonly (
-    | { type: 'up' | 'down' | 'left' | 'right' | 'center' }
-    | { type: 'drag'; x: number; y: number; cancel?: boolean }
-  )[];
-  expected: readonly { x: number; y: number }[];
-}
-
-export const dialogMovementScenarios: readonly DialogMovementScenario[] = [
-  {
-    name: 'direction buttons and center',
-    movable: true,
-    fullscreen: false,
-    bounds: { minX: -40, maxX: 40, minY: -30, maxY: 30 },
-    actions: [{ type: 'right' }, { type: 'down' }, { type: 'center' }],
-    expected: [
-      { x: 16, y: 0 },
-      { x: 16, y: 16 },
-      { x: 0, y: 0 },
-    ],
-  },
-  {
-    name: 'drag snap is reproducible with directional buttons',
-    movable: true,
-    fullscreen: false,
-    bounds: { minX: -40, maxX: 40, minY: -30, maxY: 30 },
-    actions: [
-      { type: 'drag', x: 21, y: 13 },
-      { type: 'center' },
-      { type: 'right' },
-      { type: 'down' },
-    ],
-    expected: [
-      { x: 16, y: 16 },
-      { x: 0, y: 0 },
-      { x: 16, y: 0 },
-      { x: 16, y: 16 },
-    ],
-  },
-  {
-    name: 'equidistant snap chooses the lower offset',
-    movable: true,
-    fullscreen: false,
-    bounds: { minX: -40, maxX: 40, minY: -30, maxY: 30 },
-    actions: [{ type: 'drag', x: 8, y: -8 }],
-    expected: [{ x: 0, y: -16 }],
-  },
-  {
-    name: 'fractional boundaries are reachable in either direction',
-    movable: true,
-    fullscreen: false,
-    bounds: { minX: -40.5, maxX: 35.25, minY: -30.5, maxY: 27.75 },
-    actions: [
-      { type: 'drag', x: 100, y: -100 },
-      { type: 'left' },
-      { type: 'right' },
-      { type: 'down' },
-      { type: 'up' },
-    ],
-    expected: [
-      { x: 35.25, y: -30.5 },
-      { x: 32, y: -30.5 },
-      { x: 35.25, y: -30.5 },
-      { x: 35.25, y: -16 },
-      { x: 35.25, y: -30.5 },
-    ],
-  },
-  {
-    name: 'small bounds and center remain mutually reachable',
-    movable: true,
-    fullscreen: false,
-    bounds: { minX: -5, maxX: 7, minY: -4, maxY: 6 },
-    actions: [{ type: 'right' }, { type: 'left' }, { type: 'left' }, { type: 'right' }],
-    expected: [
-      { x: 7, y: 0 },
-      { x: 0, y: 0 },
-      { x: -5, y: 0 },
-      { x: 0, y: 0 },
-    ],
-  },
-  {
-    name: 'drag clamps to viewport',
-    movable: true,
-    fullscreen: false,
-    bounds: { minX: -40, maxX: 40, minY: -30, maxY: 30 },
-    actions: [{ type: 'drag', x: 100, y: -100 }],
-    expected: [{ x: 40, y: -30 }],
-  },
-  {
-    name: 'canceled drag restores previous position',
-    movable: true,
-    fullscreen: false,
-    bounds: { minX: -40, maxX: 40, minY: -30, maxY: 30 },
-    actions: [{ type: 'right' }, { type: 'drag', x: -20, y: 20, cancel: true }],
-    expected: [
-      { x: 16, y: 0 },
-      { x: 16, y: 0 },
-    ],
-  },
-  {
-    name: 'fixed standard does not move',
-    movable: false,
-    fullscreen: false,
-    bounds: { minX: -40, maxX: 40, minY: -30, maxY: 30 },
-    actions: [{ type: 'right' }, { type: 'drag', x: 20, y: 20 }],
-    expected: [
-      { x: 0, y: 0 },
-      { x: 0, y: 0 },
-    ],
-  },
-  {
-    name: 'fixed and fullscreen do not move',
-    movable: true,
-    fullscreen: true,
-    bounds: { minX: -40, maxX: 40, minY: -30, maxY: 30 },
-    actions: [{ type: 'right' }, { type: 'drag', x: 20, y: 20 }],
-    expected: [
-      { x: 0, y: 0 },
-      { x: 0, y: 0 },
-    ],
+    expected: { fullscreen: true, maxWidth: null },
   },
 ];

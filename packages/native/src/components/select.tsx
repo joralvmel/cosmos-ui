@@ -19,6 +19,7 @@ import {
   View,
   type ViewStyle,
 } from 'react-native';
+import { PopoverDistanceContext } from '../internal/popover-distance.js';
 import { useTheme } from '../theme/theme-provider.js';
 import { Icon } from './icon.js';
 import { Listbox } from './listbox.js';
@@ -141,99 +142,101 @@ export function Select({
       </Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.space.xs }}>
         <View style={{ flex: 1 }}>
-          <Popover
-            ref={popover}
-            gap={4}
-            panelStyle={{
-              padding: 0,
-              minWidth: 240,
-              borderColor: theme.colors['border-strong'],
-              borderRadius: theme.radius.md,
-              backgroundColor: theme.colors.bg,
-            }}
-            onOpenChange={detail => {
-              if (detail.open) setExpanded(true);
-              else setExpanded(false);
-            }}
-            trigger={triggerProps => (
-              <Pressable
-                {...triggerProps}
-                testID={testID ? `${testID}-trigger` : undefined}
-                disabled={disabled}
-                accessibilityRole="combobox"
-                accessibilityLabel={`${label}, ${selected?.label ?? placeholder}`}
-                accessibilityHint={description || (required ? 'Required' : undefined)}
-                accessibilityValue={{ text: selected?.label ?? placeholder }}
-                accessibilityState={{ disabled, expanded }}
-                aria-expanded={expanded}
-                aria-invalid={currentInvalid ? 'true' : 'false'}
-                aria-required={required ? 'true' : 'false'}
-                onHoverIn={() => setHovered(true)}
-                onHoverOut={() => setHovered(false)}
-                style={({ pressed }) => {
-                  const borderColor = currentInvalid
-                    ? theme.colors.danger
-                    : expanded
-                      ? theme.colors['focus-ring']
-                      : !disabled && hovered
-                        ? theme.colors.primary
-                        : theme.colors['border-strong'];
-                  return [
-                    {
-                      minHeight: controlHeight,
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: theme.space.sm,
-                      paddingHorizontal: theme.space.md,
-                      paddingVertical: theme.space.xs,
-                      borderWidth: 1,
-                      borderColor,
-                      borderRadius: theme.radius.md,
-                      backgroundColor: expanded
-                        ? theme.colors['primary-subtle']
-                        : variant === 'filled'
-                          ? theme.colors['surface-raised']
-                          : theme.colors.bg,
-                      opacity: disabled ? 0.55 : pressed ? 0.86 : 1,
-                    },
-                    triggerStyle,
-                    { minHeight: triggerMinHeight },
-                  ];
-                }}
-              >
-                <Text
-                  numberOfLines={1}
-                  style={{
-                    flex: 1,
-                    color: selected ? theme.colors.fg : theme.colors['fg-muted'],
-                    fontSize: textSize,
+          {/* Private channel: match the web Select popup's space-xs (4) distance. */}
+          <PopoverDistanceContext.Provider value={theme.space.xs}>
+            <Popover
+              ref={popover}
+              panelStyle={{
+                padding: 0,
+                minWidth: 240,
+                borderColor: theme.colors['border-strong'],
+                borderRadius: theme.radius.md,
+                backgroundColor: theme.colors.bg,
+              }}
+              onOpenChange={detail => {
+                if (detail.open) setExpanded(true);
+                else setExpanded(false);
+              }}
+              trigger={triggerProps => (
+                <Pressable
+                  {...triggerProps}
+                  testID={testID ? `${testID}-trigger` : undefined}
+                  disabled={disabled}
+                  accessibilityRole="combobox"
+                  accessibilityLabel={`${label}, ${selected?.label ?? placeholder}`}
+                  accessibilityHint={description || (required ? 'Required' : undefined)}
+                  accessibilityValue={{ text: selected?.label ?? placeholder }}
+                  accessibilityState={{ disabled, expanded }}
+                  aria-expanded={expanded}
+                  aria-invalid={currentInvalid ? 'true' : 'false'}
+                  aria-required={required ? 'true' : 'false'}
+                  onHoverIn={() => setHovered(true)}
+                  onHoverOut={() => setHovered(false)}
+                  style={({ pressed }) => {
+                    const borderColor = currentInvalid
+                      ? theme.colors.danger
+                      : expanded
+                        ? theme.colors['focus-ring']
+                        : !disabled && hovered
+                          ? theme.colors.primary
+                          : theme.colors['border-strong'];
+                    return [
+                      {
+                        minHeight: controlHeight,
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: theme.space.sm,
+                        paddingHorizontal: theme.space.md,
+                        paddingVertical: theme.space.xs,
+                        borderWidth: 1,
+                        borderColor,
+                        borderRadius: theme.radius.md,
+                        backgroundColor: expanded
+                          ? theme.colors['primary-subtle']
+                          : variant === 'filled'
+                            ? theme.colors['surface-raised']
+                            : theme.colors.bg,
+                        opacity: disabled ? 0.55 : pressed ? 0.86 : 1,
+                      },
+                      triggerStyle,
+                      { minHeight: triggerMinHeight },
+                    ];
                   }}
                 >
-                  {selected?.label ?? placeholder}
-                </Text>
-                <View
-                  testID={testID ? `${testID}-chevron` : undefined}
-                  style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}
-                >
-                  <Icon icon={chevronDown} color={theme.colors.fg} size={18} />
-                </View>
-              </Pressable>
-            )}
-          >
-            <Listbox
-              label={label}
-              labelHidden
-              items={items}
-              selectedValues={optionValues}
-              selectionMode="single"
-              size={size}
-              variant="plain"
-              onSelectionChange={selectOption}
-              testID={testID ? `${testID}-listbox` : undefined}
-              appearance={{ background: theme.colors.bg, maxHeight: 320 }}
-            />
-          </Popover>
+                  <Text
+                    numberOfLines={1}
+                    style={{
+                      flex: 1,
+                      color: selected ? theme.colors.fg : theme.colors['fg-muted'],
+                      fontSize: textSize,
+                    }}
+                  >
+                    {selected?.label ?? placeholder}
+                  </Text>
+                  <View
+                    testID={testID ? `${testID}-chevron` : undefined}
+                    style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}
+                  >
+                    <Icon icon={chevronDown} color={theme.colors.fg} size={18} />
+                  </View>
+                </Pressable>
+              )}
+            >
+              <Listbox
+                label={label}
+                labelHidden
+                items={items}
+                selectedValues={optionValues}
+                selectionMode="single"
+                size={size}
+                variant="plain"
+                onSelectionChange={selectOption}
+                testID={testID ? `${testID}-listbox` : undefined}
+                appearance={{ background: theme.colors.bg, maxHeight: 320 }}
+              />
+            </Popover>
+          </PopoverDistanceContext.Provider>
         </View>
       </View>
       {description ? (

@@ -7,12 +7,6 @@ import {
   type DialogSize,
   dialogContract,
 } from '@joralvmel/cosmos-core';
-import { arrowDown } from '@joralvmel/cosmos-icons/arrow-down';
-import { arrowLeft } from '@joralvmel/cosmos-icons/arrow-left';
-import { arrowRight } from '@joralvmel/cosmos-icons/arrow-right';
-import { arrowUp } from '@joralvmel/cosmos-icons/arrow-up';
-import { crosshair } from '@joralvmel/cosmos-icons/crosshair';
-import { move } from '@joralvmel/cosmos-icons/move';
 import { x } from '@joralvmel/cosmos-icons/x';
 import type { ComponentRef, ReactNode, Ref } from 'react';
 import {
@@ -21,7 +15,6 @@ import {
   useId,
   useImperativeHandle,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -30,8 +23,6 @@ import {
   findNodeHandle,
   type LayoutChangeEvent,
   Modal as NativeModal,
-  PanResponder,
-  type PanResponderGestureState,
   Platform,
   Pressable,
   SafeAreaView,
@@ -43,15 +34,6 @@ import {
   View,
   type ViewStyle,
 } from 'react-native';
-import {
-  clampDialogMovement,
-  type DialogLayoutSize,
-  type DialogMovementBounds,
-  type DialogOffset,
-  getDialogMovementBounds,
-  snapDialogMovement,
-  stepDialogMovementValue,
-} from '../internal/dialog-movement.js';
 import { useTheme } from '../theme/theme-provider.js';
 import { Icon } from './icon.js';
 import { IconButton } from './icon-button.js';
@@ -78,7 +60,11 @@ export interface DialogProps extends ContractDialogProps {
   children?: ReactNode;
   /** Consumer-supplied actions, kept visible while the body scrolls. */
   actions?: ReactNode;
-  /** Native style override for the dialog surface. */
+  /**
+   * Native style override for the dialog surface, applied after the defaults. Use it to customize
+   * width, for example `{ maxWidth: 720 }` or `{ width: '100%' }`; numeric `maxWidth` values stay
+   * clamped to the available viewport.
+   */
   style?: StyleProp<ViewStyle>;
   testID?: string;
   ref?: Ref<DialogHandle>;
@@ -91,16 +77,7 @@ export const dialogPropNames = [
   'defaultOpen',
   'presentation',
   'size',
-  'maxWidth',
-  'fullWidth',
   'responsiveFullscreen',
-  'movable',
-  'moveControlsLabel',
-  'moveUpLabel',
-  'moveDownLabel',
-  'moveLeftLabel',
-  'moveRightLabel',
-  'moveCenterLabel',
   'closeLabel',
   'closeOnAndroidBack',
   'closeOnBackdropPress',
@@ -109,6 +86,8 @@ export const dialogPropNames = [
 ] as const satisfies readonly (keyof ContractDialogProps)[];
 
 const namedWidths: Record<DialogSize, number> = { sm: 400, md: 640, lg: 960 };
+
+type DialogLayoutSize = { width: number; height: number };
 
 function sameSize(left: DialogLayoutSize, right: DialogLayoutSize): boolean {
   return left.width === right.width && left.height === right.height;
@@ -244,16 +223,7 @@ export function Dialog({
   defaultOpen = dialogContract.props.defaultOpen.default,
   presentation = dialogContract.props.presentation.default,
   size = dialogContract.props.size.default,
-  maxWidth,
-  fullWidth = dialogContract.props.fullWidth.default,
   responsiveFullscreen = dialogContract.props.responsiveFullscreen.default,
-  movable = dialogContract.props.movable.default,
-  moveControlsLabel = dialogContract.props.moveControlsLabel.default,
-  moveUpLabel = dialogContract.props.moveUpLabel.default,
-  moveDownLabel = dialogContract.props.moveDownLabel.default,
-  moveLeftLabel = dialogContract.props.moveLeftLabel.default,
-  moveRightLabel = dialogContract.props.moveRightLabel.default,
-  moveCenterLabel = dialogContract.props.moveCenterLabel.default,
   closeLabel = dialogContract.props.closeLabel.default,
   closeOnAndroidBack = dialogContract.props.closeOnAndroidBack.default,
   closeOnBackdropPress = dialogContract.props.closeOnBackdropPress.default,
@@ -268,31 +238,14 @@ export function Dialog({
   testID,
   ref,
 }: DialogProps) {
-  if (maxWidth !== undefined && (!Number.isFinite(maxWidth) || maxWidth <= 0))
-    throw new RangeError('Dialog maxWidth must be a positive finite number.');
   if (typeof closeLabel !== 'string' || !closeLabel.trim())
     throw new TypeError('Dialog requires a non-empty closeLabel.');
-  for (const [label, value] of Object.entries({
-    moveControlsLabel,
-    moveUpLabel,
-    moveDownLabel,
-    moveLeftLabel,
-    moveRightLabel,
-    moveCenterLabel,
-  })) {
-    if (typeof value !== 'string' || !value.trim())
-      throw new TypeError(`Dialog requires a non-empty ${label}.`);
-  }
-
   const theme = useTheme();
   const dimensions = useWindowDimensions();
   const [viewportSize, setViewportSize] = useState<DialogLayoutSize>({
     width: dimensions.width,
     height: dimensions.height,
   });
-  const [surfaceSize, setSurfaceSize] = useState<DialogLayoutSize>({ width: 0, height: 0 });
-  const [movement, setMovementState] = useState<DialogOffset>({ x: 0, y: 0 });
-  const [movementExpanded, setMovementExpanded] = useState(false);
   const dialogId = useId().replaceAll(':', '');
   const titleId = `${dialogId}-title`;
   const descriptionId = `${dialogId}-description`;
@@ -306,16 +259,7 @@ export function Dialog({
   isOpenRef.current = isOpen;
   const rootRef = useRef<ComponentRef<typeof View>>(null);
   const surfaceRef = useRef<ComponentRef<typeof View>>(null);
-  const movementRef = useRef<DialogOffset>({ x: 0, y: 0 });
-  const movementBoundsRef = useRef<DialogMovementBounds>({
-    minX: 0,
-    maxX: 0,
-    minY: 0,
-    maxY: 0,
-  });
-  const dragStartRef = useRef<DialogOffset | null>(null);
   const titleRef = useRef<ComponentRef<typeof View>>(null);
-  const movementTriggerRef = useRef<ComponentRef<typeof Pressable>>(null);
   const returnTargetRef = useRef<unknown>(null);
   const previousOpen = useRef(false);
   const restoreAfterClose = useRef(false);
@@ -324,27 +268,9 @@ export function Dialog({
     rootRef.current = node;
     if (Platform.OS === 'web') setWebRoot(node as unknown as WebElement | null);
   }, []);
-  const setMovement = useCallback(
-    (next: DialogOffset | ((current: DialogOffset) => DialogOffset)) => {
-      const resolved = typeof next === 'function' ? next(movementRef.current) : next;
-      movementRef.current = resolved;
-      setMovementState(resolved);
-    },
-    []
-  );
 
   const fullscreen =
     presentation === 'fullscreen' || (responsiveFullscreen && dimensions.width < 640);
-  const movementEnabled = isOpen && movable && !fullscreen;
-  useEffect(() => {
-    if (!movementEnabled) setMovementExpanded(false);
-  }, [movementEnabled]);
-  const bounds = useMemo(
-    () => getDialogMovementBounds(viewportSize, surfaceSize, theme.space.lg),
-    [surfaceSize, theme.space.lg, viewportSize]
-  );
-  movementBoundsRef.current = bounds;
-
   const onViewportLayout = useCallback((event: LayoutChangeEvent) => {
     const next = {
       width: event.nativeEvent.layout.width,
@@ -352,62 +278,6 @@ export function Dialog({
     };
     setViewportSize(current => (sameSize(current, next) ? current : next));
   }, []);
-  const onSurfaceLayout = useCallback((event: LayoutChangeEvent) => {
-    const next = {
-      width: event.nativeEvent.layout.width,
-      height: event.nativeEvent.layout.height,
-    };
-    setSurfaceSize(current => (sameSize(current, next) ? current : next));
-  }, []);
-
-  const cancelDrag = useCallback(() => {
-    const start = dragStartRef.current;
-    if (!start) return;
-    dragStartRef.current = null;
-    setMovement(start);
-  }, [setMovement]);
-
-  const completeDrag = useCallback(
-    (gesture: PanResponderGestureState) => {
-      const start = dragStartRef.current;
-      if (!start) return;
-      dragStartRef.current = null;
-      setMovement(
-        snapDialogMovement(
-          { x: start.x + gesture.dx, y: start.y + gesture.dy },
-          movementBoundsRef.current
-        )
-      );
-    },
-    [setMovement]
-  );
-
-  const panResponder = useMemo(
-    () =>
-      PanResponder.create({
-        onStartShouldSetPanResponder: () => movementEnabled,
-        onMoveShouldSetPanResponder: (_event, gesture) =>
-          movementEnabled && (Math.abs(gesture.dx) > 4 || Math.abs(gesture.dy) > 4),
-        onPanResponderGrant: () => {
-          if (movementEnabled) dragStartRef.current = { ...movementRef.current };
-        },
-        onPanResponderMove: (_event, gesture) => {
-          const start = dragStartRef.current;
-          if (!start) return;
-          const currentBounds = movementBoundsRef.current;
-          setMovement({
-            ...clampDialogMovement(
-              { x: start.x + gesture.dx, y: start.y + gesture.dy },
-              currentBounds
-            ),
-          });
-        },
-        onPanResponderRelease: (_event, gesture) => completeDrag(gesture),
-        onPanResponderTerminate: cancelDrag,
-        onPanResponderTerminationRequest: () => false,
-      }),
-    [cancelDrag, completeDrag, movementEnabled, setMovement]
-  );
 
   const focusTarget = useCallback((target: unknown) => {
     if (!target || typeof target !== 'object') return false;
@@ -433,9 +303,8 @@ export function Dialog({
     if (Platform.OS !== 'web') return titleRef.current;
     if (!root) return null;
     return (
-      focusableElements(root).find(
-        element => !element.closest('[id$="-close"], [id$="-move-trigger"]')
-      ) ?? surfaceRef.current
+      focusableElements(root).find(element => !element.closest('[id$="-close"]')) ??
+      surfaceRef.current
     );
   }, [initialFocusTarget]);
 
@@ -487,19 +356,6 @@ export function Dialog({
     (event: WebKeyboardEvent) => {
       if (!isOpenRef.current) return;
       if (event.key === 'Escape') {
-        if (dragStartRef.current) {
-          event.preventDefault();
-          escapeHandledByChild.current = true;
-          cancelDrag();
-          return;
-        }
-        if (!event.defaultPrevented && movementExpanded) {
-          event.preventDefault();
-          escapeHandledByChild.current = true;
-          setMovementExpanded(false);
-          focusTarget(movementTriggerRef.current);
-          return;
-        }
         escapeHandledByChild.current = event.defaultPrevented;
         return;
       }
@@ -525,7 +381,7 @@ export function Dialog({
         (event.shiftKey ? candidates[candidates.length - 1] : candidates[0])?.focus();
       }
     },
-    [cancelDrag, focusTarget, movementExpanded]
+    [focusTarget]
   );
 
   const focusInitial = useCallback(() => {
@@ -602,27 +458,13 @@ export function Dialog({
     });
   }, [dimensions.height, dimensions.width]);
 
-  useEffect(() => {
-    if (!isOpen || !movable || fullscreen) {
-      dragStartRef.current = null;
-      setMovement({ x: 0, y: 0 });
-    }
-  }, [fullscreen, isOpen, movable, setMovement]);
-
-  useEffect(() => {
-    if (!isOpen || !movable || fullscreen) return;
-    dragStartRef.current = null;
-    setMovement(current => snapDialogMovement(current, bounds));
-  }, [bounds, fullscreen, isOpen, movable, setMovement]);
-
   const closeFromBackdrop = useCallback(() => {
     if (closeOnBackdropPress) requestClose('backdrop');
   }, [closeOnBackdropPress, requestClose]);
 
-  const maxSurfaceWidth = Math.max(
-    0,
-    Math.min(maxWidth ?? namedWidths[size], viewportSize.width - 2 * theme.space.lg)
-  );
+  const viewportMaxWidth = Math.max(0, viewportSize.width - 2 * theme.space.lg);
+  const maxSurfaceWidth = Math.min(namedWidths[size], viewportMaxWidth);
+  const consumerMaxWidth = StyleSheet.flatten(style)?.maxWidth;
   const maxSurfaceHeight = Math.max(0, viewportSize.height - 2 * theme.space.lg);
   const baseStyle: StyleProp<ViewStyle> = [
     {
@@ -637,7 +479,7 @@ export function Dialog({
       backgroundColor: theme.colors.surface,
       ...(fullscreen ? {} : theme.shadow.lg),
     },
-    fullscreen || fullWidth ? { width: '100%' } : null,
+    fullscreen ? { width: '100%' } : null,
     fullscreen ? { height: '100%', flex: 1 } : null,
     fullscreen && Platform.OS === 'web'
       ? ({
@@ -648,18 +490,13 @@ export function Dialog({
         } as unknown as ViewStyle)
       : null,
     style,
-    movementEnabled
-      ? {
-          transform: [{ translateX: movement.x }, { translateY: movement.y }],
-        }
+    // Consumer numeric maxWidth wins over the named size but never exceeds the viewport.
+    !fullscreen && typeof consumerMaxWidth === 'number'
+      ? { maxWidth: Math.max(0, Math.min(consumerMaxWidth, viewportMaxWidth)) }
       : null,
   ];
   const sectionPadding = theme.space.xl;
   const SafeAreaContainer = Platform.OS === 'web' ? View : SafeAreaView;
-  const moveLeft = stepDialogMovementValue(movement.x, -1, bounds.minX, bounds.maxX);
-  const moveRight = stepDialogMovementValue(movement.x, 1, bounds.minX, bounds.maxX);
-  const moveUp = stepDialogMovementValue(movement.y, -1, bounds.minY, bounds.maxY);
-  const moveDown = stepDialogMovementValue(movement.y, 1, bounds.minY, bounds.maxY);
 
   return (
     <NativeModal
@@ -700,7 +537,6 @@ export function Dialog({
               ref={surfaceRef}
               nativeID={`${dialogId}-surface`}
               testID={testID ?? 'dialog'}
-              onLayout={onSurfaceLayout}
               role={Platform.OS === 'web' ? undefined : 'dialog'}
               accessibilityLabelledBy={titleId}
               accessibilityHint={typeof description === 'string' ? description : undefined}
@@ -738,7 +574,6 @@ export function Dialog({
                     accessible
                     tabIndex={Platform.OS === 'web' ? -1 : undefined}
                     style={{ flex: 1, minWidth: 0 }}
-                    {...(movementEnabled ? panResponder.panHandlers : {})}
                   >
                     {typeof title === 'string' || typeof title === 'number' ? (
                       <Text
@@ -755,21 +590,6 @@ export function Dialog({
                       title
                     )}
                   </View>
-                  {movementEnabled ? (
-                    <View nativeID={`${dialogId}-move-trigger`}>
-                      <IconButton
-                        ref={movementTriggerRef}
-                        label={moveControlsLabel}
-                        variant="ghost"
-                        tone="neutral"
-                        accessibilityState={{ expanded: movementExpanded }}
-                        testID={testID ? `${testID}-move-trigger` : undefined}
-                        onPress={() => setMovementExpanded(current => !current)}
-                      >
-                        <Icon icon={move} />
-                      </IconButton>
-                    </View>
-                  ) : null}
                   <View nativeID={`${dialogId}-close`}>
                     <IconButton
                       label={closeLabel}
@@ -782,97 +602,6 @@ export function Dialog({
                     </IconButton>
                   </View>
                 </View>
-                {movementEnabled && movementExpanded ? (
-                  <View
-                    nativeID={`${dialogId}-move-controls`}
-                    testID={testID ? `${testID}-move-controls` : undefined}
-                    role="group"
-                    accessibilityLabel={moveControlsLabel}
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: theme.space.xs,
-                      paddingHorizontal: sectionPadding,
-                      paddingBottom: sectionPadding,
-                    }}
-                  >
-                    <IconButton
-                      label={moveLeftLabel}
-                      variant="ghost"
-                      tone="neutral"
-                      disabled={moveLeft === movement.x}
-                      testID={testID ? `${testID}-move-left` : undefined}
-                      style={{ minWidth: 44, minHeight: 44 }}
-                      onPress={() =>
-                        setMovement(current => ({
-                          ...current,
-                          x: stepDialogMovementValue(current.x, -1, bounds.minX, bounds.maxX),
-                        }))
-                      }
-                    >
-                      <Icon icon={arrowLeft} />
-                    </IconButton>
-                    <IconButton
-                      label={moveUpLabel}
-                      variant="ghost"
-                      tone="neutral"
-                      disabled={moveUp === movement.y}
-                      testID={testID ? `${testID}-move-up` : undefined}
-                      style={{ minWidth: 44, minHeight: 44 }}
-                      onPress={() =>
-                        setMovement(current => ({
-                          ...current,
-                          y: stepDialogMovementValue(current.y, -1, bounds.minY, bounds.maxY),
-                        }))
-                      }
-                    >
-                      <Icon icon={arrowUp} />
-                    </IconButton>
-                    <IconButton
-                      label={moveCenterLabel}
-                      variant="ghost"
-                      tone="neutral"
-                      disabled={movement.x === 0 && movement.y === 0}
-                      testID={testID ? `${testID}-move-center` : undefined}
-                      style={{ minWidth: 44, minHeight: 44 }}
-                      onPress={() => setMovement({ x: 0, y: 0 })}
-                    >
-                      <Icon icon={crosshair} />
-                    </IconButton>
-                    <IconButton
-                      label={moveDownLabel}
-                      variant="ghost"
-                      tone="neutral"
-                      disabled={moveDown === movement.y}
-                      testID={testID ? `${testID}-move-down` : undefined}
-                      style={{ minWidth: 44, minHeight: 44 }}
-                      onPress={() =>
-                        setMovement(current => ({
-                          ...current,
-                          y: stepDialogMovementValue(current.y, 1, bounds.minY, bounds.maxY),
-                        }))
-                      }
-                    >
-                      <Icon icon={arrowDown} />
-                    </IconButton>
-                    <IconButton
-                      label={moveRightLabel}
-                      variant="ghost"
-                      tone="neutral"
-                      disabled={moveRight === movement.x}
-                      testID={testID ? `${testID}-move-right` : undefined}
-                      style={{ minWidth: 44, minHeight: 44 }}
-                      onPress={() =>
-                        setMovement(current => ({
-                          ...current,
-                          x: stepDialogMovementValue(current.x, 1, bounds.minX, bounds.maxX),
-                        }))
-                      }
-                    >
-                      <Icon icon={arrowRight} />
-                    </IconButton>
-                  </View>
-                ) : null}
                 {description ? (
                   <View
                     nativeID={descriptionId}

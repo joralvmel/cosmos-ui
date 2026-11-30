@@ -27,7 +27,6 @@ export default function PopoverScreen() {
   const [closable, setClosable] = useState(true);
   const [arrow, setArrow] = useState(true);
   const [hover, setHover] = useState(false);
-  const [gap, setGap] = useState(8);
   const [lastProposal, setLastProposal] = useState('No proposal yet');
   const side = sides[sideIndex % sides.length];
   const textStyle = { color: theme.colors.fg, fontSize: theme.text.md };
@@ -117,13 +116,6 @@ export default function PopoverScreen() {
         >
           <Text style={textStyle}>Trigger: {hover ? 'hover / focus (web)' : 'press'}</Text>
         </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setGap(value => (value === 0 ? 8 : value === 8 ? 48 : 0))}
-          style={controlStyle}
-        >
-          <Text style={textStyle}>Gap: {gap}</Text>
-        </Pressable>
       </View>
 
       <View style={{ gap: theme.space.sm }}>
@@ -137,7 +129,6 @@ export default function PopoverScreen() {
           closable={closable}
           arrow={arrow}
           triggerMode={hover ? 'hover' : 'press'}
-          gap={gap}
           side={side}
           align="start"
           closeOnOutsidePress={outsideDismissal}
@@ -181,9 +172,7 @@ export default function PopoverScreen() {
           closable={closable}
           arrow={arrow}
           triggerMode={hover ? 'hover' : 'press'}
-          gap={gap}
           ref={closeRef}
-          initialFocus
           closeOnOutsidePress={outsideDismissal}
           closeOnEscape={escapeDismissal}
           panelStyle={panelStyle}

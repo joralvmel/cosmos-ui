@@ -34,10 +34,7 @@ describe('codegen', () => {
         open: false,
         presentation: 'fullscreen',
         size: 'lg',
-        maxWidth: 480,
-        fullWidth: true,
         responsiveFullscreen: true,
-        movable: true,
       },
       'Details <carefully>'
     );
@@ -46,8 +43,8 @@ describe('codegen', () => {
       expect(source).toContain('requestOpen()');
       expect(source).toContain('requestClose()');
       expect(source).toContain('fullscreen');
-      expect(source).toContain('480');
-      expect(source).toContain('movable');
+      expect(source).not.toContain('movable');
+      expect(source).not.toMatch(/max-?width|full-?width/i);
     }
     expect(snippets.html).toContain('slot="title"');
     expect(snippets.html).toContain('<cosm-button');
@@ -272,17 +269,14 @@ describe('codegen', () => {
     expect(snippets.native).toContain('<PopoverProvider>');
   });
 
-  it('generates the optional popover interactions and zero distance across adapters', () => {
+  it('generates the optional popover interactions across adapters', () => {
     const snippets = generateSnippets(
       popoverContract,
-      { closable: true, arrow: true, gap: 0, triggerMode: 'hover', closeLabel: 'Dismiss' },
+      { closable: true, arrow: true, triggerMode: 'hover', closeLabel: 'Dismiss' },
       'Details'
     );
-    expect(snippets.html).toContain('gap="0"');
-    expect(snippets.react).toContain('gap={0}');
-    expect(snippets.angular).toContain('[gap]="0"');
-    expect(snippets.native).toContain('gap={0}');
     for (const source of Object.values(snippets)) {
+      expect(source).not.toMatch(/gap|flip|shift|initialFocus|initial-focus|restoreFocus/);
       expect(source).toContain('closable');
       expect(source).toContain('arrow');
       expect(source).toContain('Dismiss');

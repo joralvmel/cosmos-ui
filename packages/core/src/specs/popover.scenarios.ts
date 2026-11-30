@@ -23,8 +23,16 @@ export type PopoverChangeExpectation =
 export interface PopoverScenario {
   name: string;
   props: ContractProps<typeof popoverContract, 'web'>;
-  /** Focus starts on the trigger. By default the panel contains a focusable child. */
-  fixture?: { panelHasFocusableContent?: boolean; triggerFocusable?: boolean };
+  /**
+   * Focus starts on the trigger, or on the first panel child with `focusStart: 'panel'`
+   * (only for initially open scenarios; it simulates the user tabbing into the panel).
+   * By default the panel contains a focusable child.
+   */
+  fixture?: {
+    panelHasFocusableContent?: boolean;
+    triggerFocusable?: boolean;
+    focusStart?: 'trigger' | 'panel';
+  };
   actions: readonly PopoverAction[];
   expected: {
     open: boolean;
@@ -35,7 +43,7 @@ export interface PopoverScenario {
      * Unmanaged means hiding focused content leaves fallback to the platform: assert
      * no component restoration, not that focus remains in hidden/unmounted content.
      */
-    focus: 'trigger' | 'panel-first' | 'panel' | 'outside' | 'unmanaged';
+    focus: 'trigger' | 'panel-first' | 'outside' | 'unmanaged';
     /** Outside targets receive every press, even when closed, controlled or canceled. */
     outsidePresses: number;
   };
@@ -51,8 +59,9 @@ const closing = (reason: PopoverCloseReason, canceled = false): PopoverChangeExp
 
 /**
  * Shared normative cases, not a platform implementation. Drivers use a first focusable
- * panel child unless the fixture opts out. "panel" includes the panel or a descendant;
- * "panel-first" specifically asserts the initial-focus target. For outside presses on
+ * panel child unless the fixture opts out. "panel-first" asserts that first panel child.
+ * Opening never moves focus, so focus reaches the panel only through `focusStart` or a
+ * `focus` action. For outside presses on
  * a nonfocusable target, the fixture preserves focus so lack of restoration is observable.
  * Native Escape cases exercise React Native Web; hardware Escape is not supported on Android
  * or iOS. Back cases are native Android cases; native drivers must run them in Android mode.
@@ -62,12 +71,13 @@ export const popoverScenarios: readonly PopoverScenario[] = [
     (cancel): PopoverScenario => ({
       name: `close button ${cancel ? 'respects cancellation' : 'closes autonomous state'}`,
       props: { defaultOpen: true, closable: true },
+      fixture: { focusStart: 'panel' },
       actions: [{ type: 'close-button', cancel }],
       expected: {
         open: cancel,
         openAfterEachAction: [cancel],
         changes: [closing('close-button', cancel)],
-        focus: 'trigger',
+        focus: cancel ? 'panel-first' : 'trigger',
         outsidePresses: 0,
       },
     })
@@ -116,7 +126,7 @@ export const popoverScenarios: readonly PopoverScenario[] = [
   },
   {
     name: 'controlled false overrides defaultOpen and refuses repeated open proposals',
-    props: { open: false, defaultOpen: true, initialFocus: true },
+    props: { open: false, defaultOpen: true },
     actions: [
       { type: 'trigger', source: 'pointer' },
       { type: 'trigger', source: 'pointer' },
@@ -131,36 +141,38 @@ export const popoverScenarios: readonly PopoverScenario[] = [
   },
   {
     name: 'controlled acceptance waits for sync and prop updates emit no proposals',
-    props: { open: false, initialFocus: true },
+    props: { open: false },
     actions: [
       { type: 'trigger', source: 'pointer' },
       { type: 'sync', open: true },
+      { type: 'focus', target: 'panel' },
       { type: 'action' },
       { type: 'sync', open: false },
     ],
     expected: {
       open: false,
-      openAfterEachAction: [false, true, true, false],
+      openAfterEachAction: [false, true, true, true, false],
       changes: [opening, closing('action')],
       focus: 'trigger',
       outsidePresses: 0,
     },
   },
   {
-    name: 'unsolicited controlled opening applies without a proposal',
-    props: { open: false, initialFocus: true },
+    name: 'unsolicited controlled opening applies without a proposal or moving focus',
+    props: { open: false },
     actions: [{ type: 'sync', open: true }],
     expected: {
       open: true,
       openAfterEachAction: [true],
       changes: [],
-      focus: 'panel-first',
+      focus: 'trigger',
       outsidePresses: 0,
     },
   },
   {
     name: 'controlled close proposals leave the panel and its focus unchanged',
-    props: { open: true, initialFocus: true },
+    props: { open: true },
+    fixture: { focusStart: 'panel' },
     actions: [{ type: 'action' }, { type: 'escape' }],
     expected: {
       open: true,
@@ -174,7 +186,8 @@ export const popoverScenarios: readonly PopoverScenario[] = [
     (reason): PopoverScenario[] =>
       [false, true].map(canceled => ({
         name: `${reason} close ${canceled ? 'can be canceled' : 'commits autonomously'}`,
-        props: { defaultOpen: true, initialFocus: true },
+        props: { defaultOpen: true },
+        fixture: { focusStart: 'panel' },
         actions:
           reason === 'trigger'
             ? [
@@ -203,7 +216,8 @@ export const popoverScenarios: readonly PopoverScenario[] = [
   ),
   {
     name: 'controlled action cancellation is visible to the owner without committing',
-    props: { open: true, initialFocus: true },
+    props: { open: true },
+    fixture: { focusStart: 'panel' },
     actions: [{ type: 'action', cancel: true }],
     expected: {
       open: true,
@@ -287,22 +301,25 @@ export const popoverScenarios: readonly PopoverScenario[] = [
       outsidePresses: 1,
     },
   },
-  {
-    name: 'initial focus falls back to the panel without focusable descendants',
-    props: { initialFocus: true },
-    fixture: { panelHasFocusableContent: false },
-    actions: [{ type: 'trigger', source: 'pointer' }],
-    expected: {
-      open: true,
-      openAfterEachAction: [true],
-      changes: [opening],
-      focus: 'panel',
-      outsidePresses: 0,
-    },
-  },
+  ...([true, false] as const).map(
+    (panelHasFocusableContent): PopoverScenario => ({
+      name: `opening keeps focus on the trigger ${panelHasFocusableContent ? 'with' : 'without'} focusable content`,
+      props: { closable: panelHasFocusableContent },
+      fixture: { panelHasFocusableContent },
+      actions: [{ type: 'trigger', source: 'pointer' }],
+      expected: {
+        open: true,
+        openAfterEachAction: [true],
+        changes: [opening],
+        focus: 'trigger',
+        outsidePresses: 0,
+      },
+    })
+  ),
   {
     name: 'outside closure never restores even if its target cannot take focus',
-    props: { defaultOpen: true, initialFocus: true },
+    props: { defaultOpen: true },
+    fixture: { focusStart: 'panel' },
     actions: [{ type: 'outside', focusable: false }],
     expected: {
       open: false,
@@ -314,7 +331,8 @@ export const popoverScenarios: readonly PopoverScenario[] = [
   },
   {
     name: 'an outside controlled proposal still delivers the outside interaction',
-    props: { open: true, initialFocus: true },
+    props: { open: true },
+    fixture: { focusStart: 'panel' },
     actions: [{ type: 'outside', focusable: true }],
     expected: {
       open: true,
@@ -325,20 +343,9 @@ export const popoverScenarios: readonly PopoverScenario[] = [
     },
   },
   {
-    name: 'restoration can be disabled',
-    props: { defaultOpen: true, initialFocus: true, restoreFocus: false },
-    actions: [{ type: 'action' }],
-    expected: {
-      open: false,
-      openAfterEachAction: [false],
-      changes: [closing('action')],
-      focus: 'unmanaged',
-      outsidePresses: 0,
-    },
-  },
-  {
     name: 'restoration does not steal focus moved outside before owner acceptance',
-    props: { open: true, initialFocus: true },
+    props: { open: true },
+    fixture: { focusStart: 'panel' },
     actions: [
       { type: 'escape' },
       { type: 'focus', target: 'outside' },
@@ -354,7 +361,8 @@ export const popoverScenarios: readonly PopoverScenario[] = [
   },
   {
     name: 'an unsolicited controlled close does not restore focus',
-    props: { open: true, initialFocus: true },
+    props: { open: true },
+    fixture: { focusStart: 'panel' },
     actions: [{ type: 'sync', open: false }],
     expected: {
       open: false,
@@ -366,7 +374,8 @@ export const popoverScenarios: readonly PopoverScenario[] = [
   },
   {
     name: 'the latest close reason supersedes an earlier controlled proposal',
-    props: { open: true, initialFocus: true },
+    props: { open: true },
+    fixture: { focusStart: 'panel' },
     actions: [
       { type: 'escape' },
       { type: 'outside', focusable: false },
@@ -382,7 +391,8 @@ export const popoverScenarios: readonly PopoverScenario[] = [
   },
   {
     name: 'a canceled proposal clears any earlier restoration intent',
-    props: { open: true, initialFocus: true },
+    props: { open: true },
+    fixture: { focusStart: 'panel' },
     actions: [{ type: 'escape' }, { type: 'action', cancel: true }, { type: 'sync', open: false }],
     expected: {
       open: false,
@@ -394,8 +404,8 @@ export const popoverScenarios: readonly PopoverScenario[] = [
   },
   {
     name: 'restoration requires a usable trigger',
-    props: { defaultOpen: true, initialFocus: true },
-    fixture: { triggerFocusable: false },
+    props: { defaultOpen: true },
+    fixture: { triggerFocusable: false, focusStart: 'panel' },
     actions: [{ type: 'action' }],
     expected: {
       open: false,

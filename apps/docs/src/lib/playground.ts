@@ -83,14 +83,6 @@ export interface PlaygroundLabels {
   dialogConfirmationDescription?: string;
   dialogConfirmationAction?: string;
   dialogCancel?: string;
-  dialogMovement?: {
-    moveControlsLabel: string;
-    moveUpLabel: string;
-    moveDownLabel: string;
-    moveLeftLabel: string;
-    moveRightLabel: string;
-    moveCenterLabel: string;
-  };
   checkboxLabel?: string;
   textareaLabel?: string;
   textareaInvalid?: string;
@@ -261,7 +253,6 @@ export function initPlayground(
   }
   if (contract.name === 'dialog') {
     values.closeLabel = labels.popoverCloseLabel ?? 'Close';
-    Object.assign(values, labels.dialogMovement);
   }
   if (contract.name === 'checkbox') {
     values.label = labels.checkboxLabel ?? 'Accept terms';
@@ -793,14 +784,6 @@ export function initPlayground(
     } else {
       control = element('input', { type: spec.type === 'number' ? 'number' : 'text' });
       if (values[name] !== undefined) control.value = String(values[name]);
-      if (contract.name === 'dialog' && name === 'maxWidth') {
-        control.min = '0';
-        control.step = 'any';
-        const widthControl = control;
-        refreshControls.push(() => {
-          widthControl.value = values[name] === undefined ? '' : String(values[name]);
-        });
-      }
     }
     control.dataset.prop = name;
     control.title = spec.description;
@@ -1210,27 +1193,14 @@ export function initPlayground(
         }
       }
       if (contract.name === 'popover') {
-        const invalidGap =
-          name === 'gap' && !(typeof value === 'number' && Number.isFinite(value) && value >= 0);
-        const invalidLabel = name === 'closeLabel' && (typeof value !== 'string' || !value.trim());
-        if (invalidGap || invalidLabel) {
-          referenceStatus.textContent =
-            labels.popoverInvalid ?? 'Use a non-negative distance and a non-empty close label.';
+        if (name === 'closeLabel' && (typeof value !== 'string' || !value.trim())) {
+          referenceStatus.textContent = labels.popoverInvalid ?? 'Use a non-empty close label.';
           return;
         }
       }
       if (contract.name === 'dialog') {
-        const invalidWidth =
-          name === 'maxWidth' &&
-          value !== undefined &&
-          !(typeof value === 'number' && Number.isFinite(value) && value > 0);
-        const invalidLabel =
-          (name === 'closeLabel' ||
-            /^move(?:Controls|Up|Down|Left|Right|Center)Label$/.test(name)) &&
-          (typeof value !== 'string' || !value.trim());
-        if (invalidWidth || invalidLabel) {
-          referenceStatus.textContent =
-            labels.dialogInvalid ?? 'Use a positive maximum width and a non-empty close label.';
+        if (name === 'closeLabel' && (typeof value !== 'string' || !value.trim())) {
+          referenceStatus.textContent = labels.dialogInvalid ?? 'Use a non-empty close label.';
           return;
         }
       }

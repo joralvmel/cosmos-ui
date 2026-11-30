@@ -8,6 +8,8 @@ field, overlay, or date-range interaction.
 
 ## Public API and ownership
 
+The API cleanup data-controls phase reviewed this API and kept it unchanged.
+
 | API | Type | Default | Description |
 | --- | --- | --- | --- |
 | `value` | `YYYY-MM-DD \| undefined` | `undefined` | Controlled selected date. |

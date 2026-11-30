@@ -51,35 +51,8 @@ export class CosmDialogComponent {
   @Input() set size(value: Props['size']) {
     if (value !== undefined) this.element.size = value;
   }
-  @Input() set maxWidth(value: Props['maxWidth']) {
-    this.element.maxWidth = value;
-  }
-  @Input({ transform: booleanAttribute }) set fullWidth(value: boolean) {
-    this.element.fullWidth = value;
-  }
   @Input({ transform: booleanAttribute }) set responsiveFullscreen(value: boolean) {
     this.element.responsiveFullscreen = value;
-  }
-  @Input({ transform: booleanAttribute }) set movable(value: boolean) {
-    this.element.movable = value;
-  }
-  @Input() set moveControlsLabel(value: Props['moveControlsLabel']) {
-    if (value !== undefined) this.element.moveControlsLabel = value;
-  }
-  @Input() set moveUpLabel(value: Props['moveUpLabel']) {
-    if (value !== undefined) this.element.moveUpLabel = value;
-  }
-  @Input() set moveDownLabel(value: Props['moveDownLabel']) {
-    if (value !== undefined) this.element.moveDownLabel = value;
-  }
-  @Input() set moveLeftLabel(value: Props['moveLeftLabel']) {
-    if (value !== undefined) this.element.moveLeftLabel = value;
-  }
-  @Input() set moveRightLabel(value: Props['moveRightLabel']) {
-    if (value !== undefined) this.element.moveRightLabel = value;
-  }
-  @Input() set moveCenterLabel(value: Props['moveCenterLabel']) {
-    if (value !== undefined) this.element.moveCenterLabel = value;
   }
   @Input() set closeLabel(value: Props['closeLabel']) {
     if (value !== undefined) this.element.closeLabel = value;

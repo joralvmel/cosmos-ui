@@ -268,11 +268,12 @@ describe('Playground', () => {
     expect(dialog.open).toBe(false);
     controller.set('open', false);
     controller.set('presentation', 'fullscreen');
-    controller.set('maxWidth', 480);
+    controller.set('size', 'lg');
     for (const platform of ['html', 'react', 'angular', 'native'] as const) {
       const code = controller.code(platform);
       expect(code).toContain('fullscreen');
-      expect(code).toContain('480');
+      expect(code).toContain('lg');
+      expect(code).not.toMatch(/movable|max-?width|full-?width/i);
       expect(code).toContain('requestOpen()');
       expect(code).toContain('requestClose()');
     }
@@ -295,8 +296,6 @@ describe('Playground', () => {
     expect(replacement.open).toBe(true);
     expect(replacement.returnFocusTarget).toBe(opener);
     expect(replacement.initialFocusTarget).toBe(initial);
-    controller.set('maxWidth', -1);
-    expect(replacement.maxWidth).toBe(480);
     controller.set('closeLabel', ' ');
     expect(replacement.closeLabel).toBe('Close');
     const long = root.querySelector<CosmCheckbox>('[data-dialog-long]');
@@ -305,7 +304,7 @@ describe('Playground', () => {
     expect(body.textContent?.length).toBeGreaterThan(100);
   });
 
-  it('localizes Dialog movement and exercises sizing and composed examples', async () => {
+  it('exercises Dialog sizing and composed examples', async () => {
     const root = document.createElement('div');
     root.innerHTML = `<cosm-button data-dialog-open>Abrir</cosm-button>
       <cosm-dialog data-playground-target>
@@ -329,42 +328,24 @@ describe('Playground', () => {
         dialogConfirmationTitle: 'Confirmar cambio',
         dialogConfirmationAction: 'Confirmar',
         dialogCancel: 'Cancelar',
-        dialogMovement: {
-          moveControlsLabel: 'Mover diálogo',
-          moveUpLabel: 'Mover arriba',
-          moveDownLabel: 'Mover abajo',
-          moveLeftLabel: 'Mover a la izquierda',
-          moveRightLabel: 'Mover a la derecha',
-          moveCenterLabel: 'Centrar diálogo',
-        },
       },
       themes: [],
     });
     await target.updateComplete;
     await opener.updateComplete;
-    expect(target.moveControlsLabel).toBe('Mover diálogo');
-    expect(target.moveUpLabel).toBe('Mover arriba');
-    expect(target.maxWidth).toBeUndefined();
+    expect(root.querySelector('[data-prop="maxWidth"], [data-prop="fullWidth"]')).toBeNull();
+    expect(root.querySelector('[data-prop^="move"], [data-prop="movable"]')).toBeNull();
     controller.set('size', 'lg');
-    controller.set('fullWidth', true);
     controller.set('responsiveFullscreen', true);
-    controller.set('movable', true);
-    controller.set('maxWidth', 520);
     await target.updateComplete;
     expect(target.size).toBe('lg');
-    expect(target.fullWidth).toBe(true);
     expect(target.responsiveFullscreen).toBe(true);
-    expect(target.movable).toBe(true);
     for (const platform of ['html', 'react', 'angular', 'native'] as const) {
-      expect(controller.code(platform)).toContain('Mover arriba');
-      expect(controller.code(platform)).toContain('520');
+      expect(controller.code(platform)).toContain('lg');
+      expect(controller.code(platform)).not.toMatch(
+        /movable|move(?:Controls|Up|Down|Left|Right|Center)Label|max-?width|full-?width/i
+      );
     }
-    controller.set('maxWidth', undefined);
-    await target.updateComplete;
-    expect(target.maxWidth).toBeUndefined();
-    expect(root.querySelector<HTMLInputElement>('[data-prop="maxWidth"]')?.value).toBe('');
-    controller.set('moveUpLabel', ' ');
-    expect(target.moveUpLabel).toBe('Mover arriba');
 
     const sample = root.querySelector<CosmSelect>('[data-dialog-sample]');
     if (!sample) throw new Error('Missing example selector');
@@ -744,7 +725,7 @@ describe('Playground', () => {
     expect(root.querySelector('[role="status"]')?.textContent).toContain('non-empty label');
   });
 
-  it('validates popover spacing and close labels before updating the preview', async () => {
+  it('validates popover close labels and omits removed positioning controls', async () => {
     const root = document.createElement('div');
     const target = document.createElement('cosm-popover');
     target.dataset.playgroundTarget = '';
@@ -757,16 +738,16 @@ describe('Playground', () => {
       themes: [],
       storage: { getItem: () => null, setItem: () => {} },
     });
+    for (const name of ['gap', 'flip', 'shift', 'initialFocus', 'restoreFocus']) {
+      expect(root.querySelector(`[data-prop="${name}"]`), name).toBeNull();
+    }
     controller.set('closable', true);
     controller.set('arrow', true);
-    controller.set('gap', 0);
     await target.updateComplete;
-    expect(target.gap).toBe(0);
     expect(target.closeLabel).toBe('Cerrar');
-    expect(controller.code('react')).toContain('gap={0}');
-    controller.set('gap', -1);
+    expect(controller.code('react')).toContain('arrow');
+    expect(controller.code('react')).not.toContain('gap=');
     controller.set('closeLabel', ' ');
-    expect(target.gap).toBe(0);
     expect(target.closeLabel).toBe('Cerrar');
     expect(root.textContent).toContain('non-empty close label');
   });

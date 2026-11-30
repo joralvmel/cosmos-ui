@@ -1,8 +1,9 @@
 # Component API cleanup proposal
 
-Status: pilot (`button`, `icon-button`, `icon`, `badge`) and form-control phase (`text-field`,
-`textarea`, `checkbox`, `radio-group`, `switch`, `select`, `listbox`) approved and implemented; later
-phases remain proposed. This matrix is a review aid for the API cleanup; rows marked *Proposed* do not approve removals.
+Status: pilot (`button`, `icon-button`, `icon`, `badge`), form-control phase (`text-field`,
+`textarea`, `checkbox`, `radio-group`, `switch`, `select`, `listbox`), data controls (`calendar`,
+`pagination`) and overlays (`popover`, `dialog`) approved and implemented. This matrix is a review
+aid for the API cleanup; rows marked *Proposed* do not approve removals.
 Apply the [component API design](../conventions/component-api.md) rules one component group at a time.
 
 ## Recommended order
@@ -31,11 +32,15 @@ Apply the [component API design](../conventions/component-api.md) rules one comp
 | `text-field` | `iconFocusScope` and focus-specific icon colors | **Done (form controls).** Removed `iconFocusScope`, `--cosm-text-field-start-icon-focus-color`, `--cosm-text-field-end-icon-focus-color` and native `appearance.startIconFocusColor` / `endIconFocusColor`; `--cosm-text-field-start-icon-color`, `--cosm-text-field-end-icon-color` and native `startIconColor` / `endIconColor` remain. | Exposes internal focus regions with little consumer value. | Breaking for these overrides. |
 | `text-field` | `startIcon`, `endIcon`, `prefix`, `suffix` | Review with slots; keep text affixes if native parity requires props. | Separate decorative content from field state. | Decide per platform. |
 | `text-field` | `clearable`, `passwordReveal` and action labels | **Kept (form controls).** | The component owns these actions and their state. | None. |
-| `popover` | `gap`, `arrow`, `flip`, `shift`, `closeOnEscape`, `closeOnOutsidePress`, `initialFocus`, `restoreFocus` | Keep placement (`side`, `align`), trigger and close action; make positioning and focus policy defaults. Review each removal with accessibility tests. | Too many implementation and policy knobs. | Breaking where removed. |
-| `dialog` | `movable` and six movement labels | Remove from the core Dialog API, or defer to a separate feature after demand is shown. | Rare behavior with large API, keyboard and localization cost. | Breaking for movable dialogs. |
-| `dialog` | `maxWidth`, `fullWidth`, `responsiveFullscreen`, `presentation`, `size` | Keep semantic `size` and presentation; replace width knobs with custom properties. | Avoid overlapping sizing controls. | Breaking where removed. |
-| `dialog` | `closeOnEscape`, `closeOnAndroidBack`, `closeOnBackdropPress`, focus targets | Keep pattern defaults; retain overrides only for documented non-dismissible or focus-sensitive cases. | Policy flags should be rare and justified. | Decide after scenario review. |
-| `pagination` | Six label props, `direction`, `presentation`, `showFirstLast`, `variant`, `size` | Keep localized labels and one presentation option; remove direction if locale is sufficient; review visual props. | Reduce duplicated label and visual choices. | Breaking where removed. |
+| `popover` | `gap`, `flip`, `shift` | **Done (overlays).** Removed on every platform. The distance is the theme `space-sm` token (8 by default, measured to the arrow tip when shown); placement always flips to the opposite side when that reduces overflow, then shifts within the viewport or native safe area. React Native Select keeps its `space-xs` listbox distance (matching the web Select popup) through a private, unexported composition context, not a public prop. | Positioning algorithm and spacing knobs, not consumer decisions. | Breaking: remove `gap`, `flip` and `shift`; style spacing with theme tokens. |
+| `popover` | `initialFocus`, `restoreFocus` | **Done (overlays).** Removed on every platform; the former defaults are now fixed: opening never moves focus, and trigger, Escape, close-button, action or Android Back closure returns focus to the trigger when it was inside the panel (never after outside presses or unsolicited owner closes). No platform-specific need was found. | Focus policy should follow the pattern. | Breaking: remove both; move focus into your own content after opening if needed. |
+| `popover` | `open`/`defaultOpen`, `triggerMode`, `closable`/`closeLabel`, `arrow`, `side`/`align`, `closeOnEscape`, `closeOnOutsidePress` | **Kept (overlays).** | Consumer decisions about ownership, activation, content, placement and documented non-dismissible cases. | None. |
+| `dialog` | `movable` and the movement labels (`moveControlsLabel`, `moveUpLabel`, `moveDownLabel`, `moveLeftLabel`, `moveRightLabel`, `moveCenterLabel`) | **Done (overlays).** Removed with dragging, movement controls and the `move-*` parts on every platform; the dialog is always centered. | Rare behavior with large API, keyboard and localization cost. | Breaking for movable dialogs. |
+| `dialog` | `maxWidth`, `fullWidth` | **Done (overlays).** Removed on every platform. Width uses semantic `size` (`sm` 400, `md` 640, `lg` 960), `--cosm-dialog-max-width` and `::part(base)` on the web, and the surface `style` on React Native (a numeric `maxWidth` there is still clamped to the viewport). | Avoid overlapping sizing controls. | Breaking: replace `maxWidth` with `--cosm-dialog-max-width` (web) or `style.maxWidth` (native); replace `fullWidth` with `::part(base) { width: 100% }` (web) or `style.width: '100%'` (native). |
+| `dialog` | `presentation`, `size`, `responsiveFullscreen` | **Kept (overlays).** | Semantic layout choices. | None. |
+| `dialog` | `closeLabel`, `closeOnEscape`, `closeOnAndroidBack`, `closeOnBackdropPress`, `initialFocusTarget`, `returnFocusTarget` | **Kept (overlays)** for this phase. | Localized built-in action, documented non-dismissible cases and focus-sensitive content. | None. |
+| `pagination` | Six label props, `direction`, `presentation`, `showFirstLast`, `variant`, `size` | **Kept (data controls).** No public API removals: localized labels are needed because Pagination owns its built-in actions; `presentation` (numbered or compact) is an explicit layout decision (automatic compact mode is excluded); `direction` stays because consumers must state RTL explicitly where locale alone does not determine layout on every platform. `showFirstLast`, `variant` and `size` remain semantic choices. | Necessary consumer decisions. | None. |
+| `calendar` | Current API | **Kept (data controls).** No changes. | The API already follows the shared vocabulary. | None. |
 
 ## Decisions
 
@@ -43,6 +48,12 @@ Apply the [component API design](../conventions/component-api.md) rules one comp
 - Pilot group approved and implemented.
 - Form-control phase approved and implemented: shared vocabulary, `errorText`-derived invalid state,
   semantic sizes and removal of Text Field focus-scope styling. No props were added.
-- Data controls and overlays still need their own approval.
+- Data-control phase approved: Pagination keeps localized labels, `presentation` and `direction`
+  as necessary consumer decisions; Calendar keeps its API. No public API removals.
+- Overlay phase approved and implemented: Popover removes `gap`, `flip`, `shift`, `initialFocus`
+  and `restoreFocus` (fixed `space-sm` distance, automatic flip and shift, former focus defaults);
+  Dialog removes movement with its seven labels and `maxWidth`/`fullWidth` (use `size`,
+  `--cosm-dialog-max-width` or the native surface style). Dialog keeps `presentation`, `size`,
+  `responsiveFullscreen`, close labels/policies and focus targets for this phase.
 - `icon-button` keeps explicit `mode`.
 - Badge keeps `startIcon` as an `IconDefinition` and its custom properties in the pilot.

@@ -16,7 +16,7 @@ const es = Astro.props.locale === 'es';
       <cosm-button variant="soft" data-popover-action>{es ? 'Listo' : 'Done'}</cosm-button>
     </section>
   </cosm-popover>
-  <cosm-popover trigger-mode="hover" gap="24" closable arrow close-label={es ? 'Cerrar ayuda' : 'Close help'} class="roomy" data-popover-example>
+  <cosm-popover trigger-mode="hover" closable arrow close-label={es ? 'Cerrar ayuda' : 'Close help'} class="roomy" data-popover-example>
     <cosm-icon-button {...{ slot: 'trigger' }} label={es ? 'Ayuda al pasar el puntero o enfocar' : 'Help on hover or focus'} variant="ghost" tone="neutral">
       <cosm-icon data-popover-example-icon />
     </cosm-icon-button>

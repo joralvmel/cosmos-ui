@@ -24,15 +24,21 @@ const longDetails = [
   'Booking detail 12: the title, close control and actions stay visible.',
 ] as const;
 
+/** Width customization goes through the surface style, applied after the size defaults. */
+const surfaceWidths = {
+  size: undefined,
+  'max 720': { maxWidth: 720 },
+  fill: { width: '100%' },
+} as const;
+type SurfaceWidth = keyof typeof surfaceWidths;
+
 export default function DialogScreen() {
   const theme = useTheme();
   const [controlledOpen, setControlledOpen] = useState(false);
   const [presentation, setPresentation] = useState<'standard' | 'fullscreen'>('standard');
   const [size, setSize] = useState<DialogSize>('md');
-  const [maxWidth, setMaxWidth] = useState<number | undefined>(undefined);
-  const [fullWidth, setFullWidth] = useState(false);
+  const [surfaceWidth, setSurfaceWidth] = useState<SurfaceWidth>('size');
   const [responsiveFullscreen, setResponsiveFullscreen] = useState(false);
-  const [movable, setMovable] = useState(false);
   const [longContent, setLongContent] = useState(false);
   const [cancelClose, setCancelClose] = useState(false);
   const [closeOnBackdropPress, setCloseOnBackdropPress] = useState(false);
@@ -96,18 +102,16 @@ export default function DialogScreen() {
         </Button>
         <Button
           variant="soft"
-          onPress={() => setMaxWidth(value => (value === undefined ? 420 : undefined))}
+          onPress={() =>
+            setSurfaceWidth(value =>
+              value === 'size' ? 'max 720' : value === 'max 720' ? 'fill' : 'size'
+            )
+          }
         >
-          {`Max width: ${maxWidth ?? 'size default'}`}
-        </Button>
-        <Button variant="soft" onPress={() => setFullWidth(value => !value)}>
-          {`Full width: ${fullWidth ? 'on' : 'off'}`}
+          {`Surface width: ${surfaceWidth}`}
         </Button>
         <Button variant="soft" onPress={() => setResponsiveFullscreen(value => !value)}>
           {`Responsive fullscreen: ${responsiveFullscreen ? 'on' : 'off'}`}
-        </Button>
-        <Button variant="soft" onPress={() => setMovable(value => !value)}>
-          {`Movable: ${movable ? 'on' : 'off'}`}
         </Button>
         <Button variant="soft" onPress={() => setLongContent(value => !value)}>
           {longContent ? 'Use short body' : 'Use long body'}
@@ -131,16 +135,8 @@ export default function DialogScreen() {
         open={controlledOpen}
         presentation={presentation}
         size={size}
-        maxWidth={maxWidth}
-        fullWidth={fullWidth}
+        style={surfaceWidths[surfaceWidth]}
         responsiveFullscreen={responsiveFullscreen}
-        movable={movable}
-        moveControlsLabel="Mover diálogo"
-        moveUpLabel="Mover arriba"
-        moveDownLabel="Mover abajo"
-        moveLeftLabel="Mover a la izquierda"
-        moveRightLabel="Mover a la derecha"
-        moveCenterLabel="Centrar diálogo"
         closeLabel="Cerrar diálogo"
         closeOnBackdropPress={closeOnBackdropPress}
         closeOnAndroidBack={closeOnAndroidBack}

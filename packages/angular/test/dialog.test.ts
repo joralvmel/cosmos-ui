@@ -15,18 +15,14 @@ import { COSMOS_COMPONENTS, CosmDialogComponent } from '../src/index.js';
 @Component({
   imports: [CosmDialogComponent],
   template:
-    '<cosm-dialog defaultOpen closeOnEscape closeOnBackdropPress fullWidth responsiveFullscreen movable>Dialog content</cosm-dialog>',
+    '<cosm-dialog defaultOpen closeOnEscape closeOnBackdropPress responsiveFullscreen>Dialog content</cosm-dialog>',
 })
 class HostComponent {}
 
 @Component({
   imports: [CosmDialogComponent],
   template: `<cosm-dialog [open]="open" [defaultOpen]="defaultOpen"
-    [presentation]="presentation" [size]="size" [maxWidth]="maxWidth"
-    [fullWidth]="fullWidth" [responsiveFullscreen]="responsiveFullscreen" [movable]="movable"
-    [moveControlsLabel]="moveControlsLabel" [moveUpLabel]="moveUpLabel"
-    [moveDownLabel]="moveDownLabel" [moveLeftLabel]="moveLeftLabel"
-    [moveRightLabel]="moveRightLabel" [moveCenterLabel]="moveCenterLabel"
+    [presentation]="presentation" [size]="size" [responsiveFullscreen]="responsiveFullscreen"
     [closeOnEscape]="closeOnEscape" [closeOnBackdropPress]="closeOnBackdropPress">
     <h2 slot="title">Title</h2><button>Continue</button>
   </cosm-dialog>`,
@@ -36,16 +32,7 @@ class ScenarioHost {
   defaultOpen = false;
   presentation: 'standard' | 'fullscreen' = 'standard';
   size: 'sm' | 'md' | 'lg' = 'md';
-  maxWidth: number | undefined;
-  fullWidth = false;
   responsiveFullscreen = false;
-  movable = false;
-  moveControlsLabel = 'Move dialog';
-  moveUpLabel = 'Move up';
-  moveDownLabel = 'Move down';
-  moveLeftLabel = 'Move left';
-  moveRightLabel = 'Move right';
-  moveCenterLabel = 'Center dialog';
   closeOnEscape = true;
   closeOnBackdropPress = false;
 }
@@ -73,9 +60,7 @@ describe('CosmDialogComponent', () => {
     expect(el.defaultOpen).toBe(true);
     expect(el.closeOnEscape).toBe(true);
     expect(el.closeOnBackdropPress).toBe(true);
-    expect(el.fullWidth).toBe(true);
     expect(el.responsiveFullscreen).toBe(true);
-    expect(el.movable).toBe(true);
     fixture.destroy();
   });
 
@@ -88,16 +73,7 @@ describe('CosmDialogComponent', () => {
     wrapper.defaultOpen = true;
     wrapper.presentation = 'fullscreen';
     wrapper.size = 'lg';
-    wrapper.maxWidth = 672;
-    wrapper.fullWidth = true;
     wrapper.responsiveFullscreen = true;
-    wrapper.movable = true;
-    wrapper.moveControlsLabel = 'Move this dialog';
-    wrapper.moveUpLabel = 'Shift upward';
-    wrapper.moveDownLabel = 'Shift downward';
-    wrapper.moveLeftLabel = 'Shift left';
-    wrapper.moveRightLabel = 'Shift right';
-    wrapper.moveCenterLabel = 'Center this dialog';
     wrapper.closeLabel = 'Dismiss dialog';
     wrapper.closeOnEscape = false;
     wrapper.closeOnBackdropPress = false;
@@ -110,16 +86,7 @@ describe('CosmDialogComponent', () => {
     expect(el.defaultOpen).toBe(true);
     expect(el.presentation).toBe('fullscreen');
     expect(el.size).toBe('lg');
-    expect(el.maxWidth).toBe(672);
-    expect(el.fullWidth).toBe(true);
     expect(el.responsiveFullscreen).toBe(true);
-    expect(el.movable).toBe(true);
-    expect(el.moveControlsLabel).toBe('Move this dialog');
-    expect(el.moveUpLabel).toBe('Shift upward');
-    expect(el.moveDownLabel).toBe('Shift downward');
-    expect(el.moveLeftLabel).toBe('Shift left');
-    expect(el.moveRightLabel).toBe('Shift right');
-    expect(el.moveCenterLabel).toBe('Center this dialog');
     expect(el.closeLabel).toBe('Dismiss dialog');
     expect(el.closeOnEscape).toBe(false);
     expect(el.closeOnBackdropPress).toBe(false);
@@ -127,15 +94,9 @@ describe('CosmDialogComponent', () => {
     expect(el.returnFocusTarget).toBe(returnFocusTarget);
 
     wrapper.size = 'sm';
-    wrapper.maxWidth = undefined;
-    wrapper.fullWidth = false;
     wrapper.responsiveFullscreen = false;
-    wrapper.movable = false;
     expect(el.size).toBe('sm');
-    expect(el.maxWidth).toBeUndefined();
-    expect(el.fullWidth).toBe(false);
     expect(el.responsiveFullscreen).toBe(false);
-    expect(el.movable).toBe(false);
 
     wrapper.initialFocusTarget = null;
     wrapper.returnFocusTarget = null;
@@ -269,10 +230,6 @@ describe('CosmDialogComponent: contract drift', () => {
         );
         expect(fullscreen).toBe(scenario.expected.fullscreen);
         expect(fullscreen ? null : width).toBe(scenario.expected.maxWidth);
-        expect(fullscreen || el.fullWidth).toBe(scenario.expected.fullWidth);
-        expect(Boolean(el.shadowRoot?.querySelector('[part="move-controls"]'))).toBe(
-          scenario.expected.movable
-        );
         fixture.destroy();
       });
     }

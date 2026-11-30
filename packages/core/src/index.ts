@@ -194,10 +194,8 @@ export {
 export {
   type DialogAction,
   type DialogLayoutScenario,
-  type DialogMovementScenario,
   type DialogScenario,
   dialogLayoutScenarios,
-  dialogMovementScenarios,
   dialogScenarios,
   dialogScenariosFor,
 } from './specs/dialog.scenarios.js';

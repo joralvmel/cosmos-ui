@@ -31,6 +31,14 @@ Excluded: links/routing, page-size selection, jump input, unknown totals, fetchi
 loading, infinite scrolling, automatic compact mode, custom content and extra tones.
 Applications own fetching, announcements and content focus.
 
+## API cleanup (data-controls phase)
+
+Reviewed against the [component API design](../conventions/component-api.md); no public API was
+removed. Localized labels stay because Pagination owns its built-in actions, `presentation` stays
+because compact versus numbered is an explicit layout decision (automatic compact mode is excluded),
+and `direction` stays because number formatting does not determine layout and React Native cannot
+inherit document direction. `showFirstLast`, `variant` and `size` remain semantic choices.
+
 ## Acceptance scenarios
 
 - Validate type, integer, safe range and lower bounds; test zero, one and huge totals.

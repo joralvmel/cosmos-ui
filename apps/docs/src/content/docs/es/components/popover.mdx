@@ -18,7 +18,7 @@ información o acciones complementarias; no implementa un menú, tooltip ni diá
 
 <Playground name="popover" content="Información adicional." />
 
-Prueba `closable`, `arrow`, `gap` (incluido cero), `triggerMode`, posición, alineación y cierre.
+Prueba `closable`, `arrow`, `triggerMode`, posición, alineación y cierre.
 El activador usa el IconButton de la biblioteca con un icono individual de información.
 Elige entre estado autónomo o
 controlado: un valor controlado solo cambia cuando su propietario acepta la propuesta. El enlace
@@ -43,11 +43,11 @@ y el contenido.
 `closable` añade un IconButton neutro de estilo ghost con una X. Traduce `closeLabel`; al activarlo
 propone el cierre con motivo `close-button`, respetando la cancelación y el estado controlado.
 
-`gap` vale 8 por defecto, en píxeles CSS o unidades lógicas nativas. Cero une las superficies.
-Con `arrow`, la distancia se mide hasta la punta, no hasta el borde del panel. La flecha decorativa
-de 16 por 8 sigue el lado efectivo y el centro del activador tras los ajustes de posición. Se oculta
-si no puede apuntar sin invadir una esquina o salir de la pantalla. Las colisiones tienen prioridad
-sobre la separación solicitada.
+El panel se sitúa a la distancia `space-sm` del tema respecto al activador (8 píxeles CSS o
+unidades lógicas nativas por defecto). Con `arrow`, la distancia se mide hasta la punta, no hasta
+el borde del panel. La flecha decorativa de 16 por 8 sigue el lado efectivo y el centro del
+activador tras resolver las colisiones. Se oculta si no puede apuntar sin invadir una esquina o
+salir de la pantalla.
 
 Personaliza fondo, texto y borde mediante tokens o `cosm-popover::part(panel)`. La flecha sigue el
 fondo y borde del panel. En nativo, usa `panelStyle` y personaliza el texto del contenido directamente.
@@ -61,7 +61,10 @@ el valor aceptado se confirma el cambio. Las solicitudes de cierre se pueden can
 del panel puede solicitar el cierre mediante `requestClose()`, sin reemplazar la decisión del
 propietario en modo controlado.
 
-La posición y la alineación solicitadas pueden adaptarse al espacio disponible. La pulsación
+La posición y la alineación solicitadas se adaptan automáticamente al espacio disponible: el panel
+pasa al lado opuesto cuando allí tiene más espacio y después se desplaza para permanecer dentro de
+la ventana o del área segura nativa. La colocación sigue el desplazamiento, los cambios de tamaño
+y de orientación. La pulsación
 exterior y Escape en web y React Native Web cierran por defecto y pueden desactivarse. La
 interacción exterior no se consume. En Android, el botón Atrás solicita el cierre mientras el panel
 está abierto. Escape de un teclado físico no está disponible en Android ni iOS nativos.
@@ -74,16 +77,19 @@ transformaciones o contención de sus ancestros.
 Native Web, conservando la pulsación. Android/iOS usan pulsación. El panel permanece abierto mientras
 el puntero o el foco estén en el activador o panel, incluido el recorrido por la separación. Al salir
 ambos, solicita el cierre tras 150ms. Escape o la X lo descartan sin reapertura inmediata hasta que
-salgan el puntero y el foco. La apertura por hover/foco no mueve el foco al panel, ni siquiera con
-`initialFocus`. Este modo no convierte el contenido en un tooltip.
+salgan el puntero y el foco. Este modo no convierte el contenido en un tooltip.
 
 ## Accesibilidad
 
 - Proporciona un activador con nombre y operable por teclado, y una semántica y etiqueta adecuadas
   para el contenido. Popover no impone un rol ni comportamiento modal.
-- El foco no queda atrapado. Al abrir permanece en el activador salvo que se habilite
-  `initialFocus`. La restauración depende del motivo de cierre y no roba el foco de un destino
-  exterior.
+- El foco no queda atrapado y la apertura nunca lo mueve: permanece en el activador y, en web, el
+  panel le sigue en el orden de tabulación. Si tu contenido necesita el foco al abrir (por ejemplo,
+  un campo), muévelo tú después de que se abra el panel; en nativo, solicita el foco de
+  accesibilidad sobre tu propio contenido.
+- Si el panel se cierra con el activador, Escape, la X, una acción o el botón Atrás de Android
+  mientras el foco está dentro, el foco vuelve al activador. La pulsación exterior y los cierres
+  que el propietario aplica sin una solicitud nunca mueven el foco.
 - La aplicación debe garantizar la accesibilidad de los controles y un tamaño de área táctil
   adecuado en plataformas nativas.
 - El contenido por hover debe poder descartarse, alcanzarse con el puntero y permanecer visible

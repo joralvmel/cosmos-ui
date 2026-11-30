@@ -62,7 +62,7 @@ describe('MDX to Markdown', () => {
     const markdown = convert('components/popover.mdx');
     expect(markdown).not.toContain('<PopoverExamples');
     expect(markdown).toContain('trigger-mode="hover"');
-    expect(markdown).toContain('gap={24}');
+    expect(markdown).not.toContain('gap=');
     expect(markdown).toContain("from '@joralvmel/cosmos-icons/info'");
   });
 
