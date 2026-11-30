@@ -139,6 +139,26 @@ describe('component target', () => {
     expect(created).toMatchSnapshot();
   });
 
+  it.each([
+    ['component', 'chip'],
+    ['native', 'bottom-sheet'],
+  ])('scaffolds only the shared-vocabulary API (%s)', (target, name) => {
+    const n = names(name);
+    const operations = plan(target, n);
+    const content = path => operations.find(op => op.path === path)?.content ?? '';
+    const contract = content(`packages/core/src/specs/${name}.ts`);
+    const props = contract.split('props: {')[1]?.split('\n  },\n')[0] ?? '';
+    expect([...props.matchAll(/^ {4}(\w+): \{/gm)].map(match => match[1])).toEqual(['disabled']);
+    expect(contract).toContain('events: {},');
+    expect(contract).toContain('cssProperties: {},');
+    expect(contract).toContain('docs/conventions/component-api.md');
+    expect(contract).toContain(`docs/design/${name}.md`);
+    expect(contract).toMatch(/TODO\(generator\) API:[\s\S]*Remove `disabled`/);
+    expect(content(`packages/native/src/components/${name}.tsx`)).toContain(
+      `${n.camel}PropNames = ['disabled'] as const`
+    );
+  });
+
   it('marks generated code with TODO(generator)', () => {
     const contents = plan('component', names('chip'))
       .filter(op => op.type === 'create' && !op.path.startsWith('.changeset'))

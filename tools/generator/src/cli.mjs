@@ -48,6 +48,9 @@ try {
       const llms = spawnSync('npm run llms --silent', { cwd: root, stdio: 'inherit', shell: true });
       if (llms.status !== 0) console.warn('Could not refresh llms.md; run `npm run llms`.');
     }
+    if (target === 'component' || target === 'native') {
+      console.log('\nExpose only the approved API (docs/conventions/component-api.md).');
+    }
     console.log('\nNext: resolve every TODO(generator) marker, then run');
     console.log('  npx biome ci . && npx turbo run typecheck test build');
   }

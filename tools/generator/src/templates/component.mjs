@@ -1,11 +1,19 @@
 // Templates for `npm run generate -- component|native <name>`. They follow
 // docs/conventions/component-anatomy.md exactly. Every TODO(generator) marker must be resolved
 // before the work is done (see .github/skills/create-component/SKILL.md).
+// The scaffold exposes only `disabled`, from the shared vocabulary of
+// docs/conventions/component-api.md, to wire every layer. Never add speculative props, styling
+// knobs or custom properties here: each public API comes from the approved docs/design/<name>.md.
 
 export const contract = (n, platforms) => `import { defineContract } from '../contract.js';
 
 /**
  * ${n.title}: TODO(generator) describe the component and link its WAI-ARIA pattern.
+ *
+ * TODO(generator) API: keep only the props, events, slots, parts and custom properties approved in
+ * docs/design/${n.kebab}.md, with the shared names of docs/conventions/component-api.md (label,
+ * labelHidden, helperText, errorText, required, disabled, readOnly, invalid; size 'sm' | 'md' | 'lg';
+ * value/defaultValue pairs with one typed proposal event). Remove \`disabled\` if it is not interactive.
  */
 export const ${n.camel}Contract = defineContract({
   name: '${n.kebab}',
@@ -156,7 +164,7 @@ describe('${n.tag}: contract drift', () => {
 });
 
 describe('${n.tag}', () => {
-  it('reflects styling props', async () => {
+  it('reflects the disabled state', async () => {
     const el = await fixture<Cosm${n.pascal}>('<${n.tag} disabled>Content</${n.tag}>');
     expect(el.hasAttribute('disabled')).toBe(true);
   });
