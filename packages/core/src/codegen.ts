@@ -571,7 +571,7 @@ const themeColor = (token: string) =>
   /^[a-z][a-z0-9]*$/.test(token) ? `theme.colors.${token}` : `theme.colors['${token}']`;
 
 /** Paint props whose Cosmos color tokens become `useTheme()` colors; other strings stay literal. */
-const themedPaintProps: Readonly<Record<string, readonly string[]>> = { icon: ['stroke', 'fill'] };
+const themedPaintProps: Readonly<Record<string, readonly string[]>> = { icon: ['color'] };
 
 function native(contract: ComponentContract, values: ControlValues, content: string) {
   content = contentFor(contract, content);

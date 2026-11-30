@@ -31,8 +31,14 @@ describe('Icon: shared scenarios', () => {
     it(scenario.name, async () => {
       const el = await render({ icon: house, ...scenario.props });
       expect(el.size).toBe(scenario.expected.size);
-      expect(el.decorative).toBe(scenario.expected.decorative);
-      expect(el.label).toBe(scenario.expected.label);
+      expect(el.color).toBe(scenario.expected.color);
+      expect(el.variant).toBe(scenario.expected.variant);
+      expect(el.shadowRoot?.querySelector('svg')?.getAttribute('fill')).toBe(
+        scenario.expected.filled ? 'currentColor' : 'none'
+      );
+      expect(el.shadowRoot?.querySelector('svg')?.getAttribute('aria-hidden')).toBe(
+        scenario.expected.decorative ? 'true' : null
+      );
     });
   }
 });
@@ -46,17 +52,19 @@ describe('Icon: contract drift', () => {
 });
 
 describe('Icon', () => {
-  it('forwards the structured definition and false decorative value unchanged', async () => {
-    const el = await render({ icon: house, decorative: false, label: 'Home' });
+  it('forwards the structured definition and label unchanged', async () => {
+    const el = await render({ icon: house, label: 'Home' });
     expect(el.icon).toBe(house);
-    expect(el.decorative).toBe(false);
+    expect(el.shadowRoot?.querySelector('svg')?.getAttribute('role')).toBe('img');
     expect(el.shadowRoot?.querySelector('svg')?.getAttribute('aria-label')).toBe('Home');
   });
 
-  it('forwards numeric size and independent paints', async () => {
-    const el = await render({ icon: house, size: 32, stroke: 'red', fill: 'blue', strokeWidth: 0 });
+  it('forwards numeric size, variant and color', async () => {
+    const el = await render({ icon: house, size: 32, variant: 'filled', color: 'red' });
     expect(el.size).toBe(32);
-    expect(el.shadowRoot?.querySelector('svg')?.getAttribute('stroke-width')).toBe('0');
-    expect(el.fill).toBe('blue');
+    expect(el.variant).toBe('filled');
+    expect(el.getAttribute('variant')).toBe('filled');
+    expect(el.color).toBe('red');
+    expect(el.shadowRoot?.querySelector('svg')?.getAttribute('color')).toBe('red');
   });
 });

@@ -573,7 +573,7 @@ export class CosmListbox extends CosmElement {
       >
         ${
           option.icon
-            ? html`<cosm-icon part="icon" class="icon" .icon=${option.icon} decorative size="sm"></cosm-icon>`
+            ? html`<cosm-icon part="icon" class="icon" .icon=${option.icon} size="sm"></cosm-icon>`
             : nothing
         }
         <span part="content" class="content">
@@ -585,9 +585,7 @@ export class CosmListbox extends CosmElement {
           }
         </span>
         <span part="indicator" class="indicator" aria-hidden="true">
-          ${
-            isSelected ? html`<cosm-icon .icon=${check} decorative size="sm"></cosm-icon>` : nothing
-          }
+          ${isSelected ? html`<cosm-icon .icon=${check} size="sm"></cosm-icon>` : nothing}
         </span>
       </div>`;
     };

@@ -36,8 +36,8 @@ const favorite = es ? 'Favorito' : 'Favorite';
         <cosm-icon-button label={es ? 'Buscar (desactivado)' : 'Search (disabled)'} disabled>
           <cosm-icon data-icon-button-example="search" />
         </cosm-icon-button>
-        <cosm-icon-button label={favorite} mode="toggle" default-pressed>
-          <cosm-icon data-icon-button-example="heart" />
+        <cosm-icon-button label={favorite} mode="toggle" default-pressed data-favorite-icon-button>
+          <cosm-icon data-icon-button-example="heart" variant="filled" />
         </cosm-icon-button>
         <cosm-icon-button label={es ? 'Fijar' : 'Pin'} mode="toggle" data-controlled-icon-button>
           <cosm-icon data-icon-button-example="pin" />
@@ -59,6 +59,16 @@ const favorite = es ? 'Favorito' : 'Favorite';
     'cosm-icon[data-icon-button-example]'
   )) {
     icon.icon = icons[icon.dataset.iconButtonExample as keyof typeof icons];
+  }
+  // The favorite heart is filled while pressed; the label stays stable.
+  for (const button of document.querySelectorAll<HTMLElement>('[data-favorite-icon-button]')) {
+    button.addEventListener('cosm-pressed-change', event => {
+      const icon = button.querySelector<HTMLElementTagNameMap['cosm-icon']>('cosm-icon');
+      if (icon)
+        icon.variant = (event as CustomEvent<{ pressed: boolean }>).detail.pressed
+          ? 'filled'
+          : 'outline';
+    });
   }
   for (const button of document.querySelectorAll<HTMLElement>('[data-controlled-icon-button]')) {
     Reflect.set(button, 'pressed', false);

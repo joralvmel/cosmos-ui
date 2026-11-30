@@ -459,9 +459,9 @@ export class CosmCheckbox extends CosmElement {
         >
           ${
             this.indeterminate
-              ? html`<cosm-icon .icon=${minus} decorative size="sm"></cosm-icon>`
+              ? html`<cosm-icon .icon=${minus} size="sm"></cosm-icon>`
               : this.#checked
-                ? html`<cosm-icon .icon=${check} decorative size="sm"></cosm-icon>`
+                ? html`<cosm-icon .icon=${check} size="sm"></cosm-icon>`
                 : nothing
           }
         </span>

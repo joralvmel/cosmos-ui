@@ -150,7 +150,7 @@ function decorativeIcon(icon: IconDefinition, color: string, size: number) {
       importantForAccessibility="no-hide-descendants"
       aria-hidden
     >
-      <Icon icon={icon} stroke={color} size={size} />
+      <Icon icon={icon} color={color} size={size} />
     </View>
   );
 }

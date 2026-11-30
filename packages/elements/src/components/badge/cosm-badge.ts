@@ -23,7 +23,7 @@ const styles = css`
     --_font-size: var(--cosm-text-sm, 0.875rem);
     --_padding-inline: var(--cosm-space-sm, 0.5rem);
     --_padding-block: var(--cosm-space-xs, 0.25rem);
-    --_gap: var(--cosm-space-2xs, 0.125rem);
+    --_gap: var(--cosm-space-xs, 0.25rem);
     display: inline-block;
     max-inline-size: 100%;
     color: var(--cosm-badge-color, var(--_tone-text));
@@ -68,13 +68,13 @@ const styles = css`
     --_font-size: var(--cosm-text-xs, 0.75rem);
     --_padding-inline: var(--cosm-space-xs, 0.25rem);
     --_padding-block: var(--cosm-space-2xs, 0.125rem);
-    --_gap: var(--cosm-space-2xs, 0.125rem);
+    --_gap: var(--cosm-space-xs, 0.25rem);
   }
   :host([size='lg']) {
     --_font-size: var(--cosm-text-md, 1rem);
     --_padding-inline: var(--cosm-space-md, 0.75rem);
     --_padding-block: var(--cosm-space-sm, 0.5rem);
-    --_gap: var(--cosm-space-xs, 0.25rem);
+    --_gap: var(--cosm-space-sm, 0.5rem);
   }
   .base {
     box-sizing: border-box;
@@ -170,7 +170,7 @@ export class CosmBadge extends CosmElement {
       ${
         this.startIcon
           ? html`<span part="icon" class="icon" aria-hidden="true"
-            ><cosm-icon .icon=${this.startIcon} size=${this.size} decorative></cosm-icon
+            ><cosm-icon .icon=${this.startIcon} size=${this.size}></cosm-icon
           ></span>`
           : nothing
       }

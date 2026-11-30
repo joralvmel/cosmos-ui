@@ -921,8 +921,8 @@ describe('Playground', () => {
     const category = root.querySelector<CosmSelect>('[data-icon-category]');
     const searchInput = root.querySelector<CosmTextField>('[data-icon-search]');
     const size = root.querySelector<CosmSelect>('[data-icon-size]');
-    const style = root.querySelector<CosmSelect>('[data-icon-style]');
-    if (!category || !searchInput || !size || !style) throw new Error('Missing catalog controls');
+    if (!category || !searchInput || !size) throw new Error('Missing catalog controls');
+    expect(root.querySelector('[data-icon-style]')).toBeNull();
     const gallery = root.querySelector<HTMLElement>('.cosm-icon-gallery');
     if (!gallery) throw new Error('Missing gallery');
     expect(gallery.hasAttribute('data-cosm-preview')).toBe(true);
@@ -944,10 +944,9 @@ describe('Playground', () => {
     expect(controller.values.icon).toBe('heart');
     await editTextField(searchInput, 'love');
     proposeSelect(size, '32');
-    proposeSelect(style, 'filled');
     await vi.waitFor(() => expect(target.icon).toBe(heart));
     expect(target.size).toBe(32);
-    expect(target.fill).toBe('currentColor');
+    expect(target.color).toBe('currentColor');
     expect(root.querySelector('cosm-icon[data-playground-target]')).toBe(target);
     for (const technology of ['html', 'react', 'angular', 'native'] as const) {
       controller.select(technology);
@@ -959,12 +958,11 @@ describe('Playground', () => {
     await vi.waitFor(() => {
       const thumbnail = root.querySelector('.cosm-icon-gallery')?.querySelector('cosm-icon');
       expect(thumbnail?.size).toBe(32);
-      expect(thumbnail?.fill).toBe('currentColor');
+      expect(thumbnail?.color).toBe('currentColor');
     });
     proposeSelect(size, 'custom');
     expect(root.querySelector<HTMLInputElement>('[data-icon-custom-size]')?.hidden).toBe(false);
     controller.set('size', 37);
-    controller.set('fill', 'none');
     expect(size.value).toBe('custom');
     const customSize = root.querySelector<HTMLInputElement>('[data-icon-custom-size]');
     if (!customSize) throw new Error('Missing custom size control');
@@ -975,53 +973,47 @@ describe('Playground', () => {
     expect(target.size).toBe(41);
     expect(root.querySelectorAll('[data-prop="size"]')).toHaveLength(1);
     expect(root.querySelector('details [data-prop="size"]')).toBeNull();
-    expect(style.value).toBe('outline');
     expect(root.querySelector('.cosm-icon-gallery')?.querySelector('cosm-icon')?.size).toBe(41);
-    for (const [name, color] of [
-      ['stroke', 'var(--cosm-primary)'],
-      ['fill', 'var(--cosm-danger)'],
-    ] as const) {
-      const control = root.querySelector<CosmSelect>(`cosm-select[data-prop="${name}"]`);
-      if (!control) throw new Error(`Missing ${name} control`);
-      expect(control.closest('.cosm-icon-toolbar')).not.toBeNull();
-      proposeSelect(control, color);
-    }
-    expect(style.value).toBe('filled');
-    expect(target.stroke).toBe('var(--cosm-primary)');
-    expect(target.fill).toBe('var(--cosm-danger)');
+    const color = root.querySelector<CosmSelect>('cosm-select[data-prop="color"]');
+    if (!color) throw new Error('Missing color control');
+    expect(color.closest('.cosm-icon-toolbar')).not.toBeNull();
+    expect(color.items.some(option => option.value === 'none')).toBe(false);
+    proposeSelect(color, 'var(--cosm-danger)');
+    expect(target.color).toBe('var(--cosm-danger)');
     const thumbnail = root.querySelector('.cosm-icon-gallery')?.querySelector('cosm-icon');
-    expect(thumbnail?.stroke).toBe('var(--cosm-primary)');
-    expect(thumbnail?.fill).toBe('var(--cosm-danger)');
+    expect(thumbnail?.color).toBe('var(--cosm-danger)');
     for (const technology of ['html', 'react', 'angular', 'native'] as const) {
-      expect(controller.code(technology)).toContain(
-        technology === 'native' ? 'theme.colors.primary' : 'var(--cosm-primary)'
-      );
       expect(controller.code(technology)).toContain(
         technology === 'native' ? 'theme.colors.danger' : 'var(--cosm-danger)'
       );
     }
-    proposeSelect(style, 'outline');
-    expect(root.querySelector<CosmSelect>('[data-prop="fill"]')?.value).toBe('none');
     expect(root.querySelector('details')).toBeNull();
-    const width = root.querySelector<HTMLInputElement>(
-      '.cosm-icon-toolbar [data-prop="strokeWidth"]'
+    const variant = root.querySelector<CosmSelect>('cosm-select[data-prop="variant"]');
+    if (!variant) throw new Error('Missing variant control');
+    expect(variant.closest('.cosm-icon-toolbar')).not.toBeNull();
+    expect(variant.value).toBe('outline');
+    for (const technology of ['html', 'react', 'angular', 'native'] as const)
+      expect(controller.code(technology)).not.toContain('variant');
+    proposeSelect(variant, 'filled');
+    expect(target.variant).toBe('filled');
+    await target.updateComplete;
+    expect(target.getAttribute('variant')).toBe('filled');
+    expect(target.shadowRoot?.querySelector('svg')?.getAttribute('fill')).toBe('currentColor');
+    expect(root.querySelector('.cosm-icon-gallery')?.querySelector('cosm-icon')?.variant).toBe(
+      'filled'
     );
+    for (const technology of ['html', 'react', 'angular', 'native'] as const)
+      expect(controller.code(technology)).toContain('variant="filled"');
+    for (const removed of ['stroke', 'fill', 'strokeWidth', 'decorative'])
+      expect(root.querySelector(`[data-prop="${removed}"]`)).toBeNull();
     const label = root.querySelector<CosmTextField>(
       '.cosm-icon-toolbar cosm-text-field[data-prop="label"]'
     );
-    const decorative = root.querySelector<CosmSwitch>(
-      '.cosm-icon-toolbar [data-prop="decorative"]'
-    );
-    if (!width || !label || !decorative) throw new Error('Missing icon controls');
-    width.value = '1.5';
-    width.dispatchEvent(new Event('input'));
+    if (!label) throw new Error('Missing icon controls');
     await editTextField(label, 'Favorite');
     await vi.waitFor(() => expect(target.label).toBe('Favorite'));
-    await activateSwitch(decorative);
-    expect(target.strokeWidth).toBe(1.5);
-    expect(target.label).toBe('Favorite');
     expect(controller.code('html')).toContain('label="Favorite"');
-    expect(target.decorative).toBe(false);
+    expect(target.shadowRoot?.querySelector('svg')?.getAttribute('role')).toBe('img');
     proposeSelect(theme, SELECT_NONE_VALUE);
     proposeSelect(mode, SELECT_NONE_VALUE);
     expect(gallery.hasAttribute('data-fixed')).toBe(false);
@@ -1196,18 +1188,15 @@ describe('Playground', () => {
     });
 
     expect(target.icon).toBe(house);
-    const decorative = root.querySelector<CosmSwitch>('cosm-switch[data-prop="decorative"]');
-    if (!decorative) throw new Error('missing decorative control');
-    await activateSwitch(decorative);
-    expect(decorative.checked).toBe(true);
-    expect(target.decorative).toBe(true);
-    expect(root.textContent).toContain('Enter a label');
+    expect(root.querySelector('[data-prop="decorative"]')).toBeNull();
     controller.set('label', 'Home');
-    await activateSwitch(decorative);
-    expect(target.decorative).toBe(false);
-    expect(controller.code('html')).toContain('element.decorative = false');
-    expect(controller.code('react')).toContain('decorative={false}');
-    expect(controller.code('angular')).toContain('[decorative]="false"');
+    await target.updateComplete;
+    expect(target.shadowRoot?.querySelector('svg')?.getAttribute('aria-label')).toBe('Home');
+    expect(controller.code('react')).toContain('label="Home"');
+    expect(controller.code('react')).not.toContain('decorative');
+    controller.set('label', '');
+    await target.updateComplete;
+    expect(target.shadowRoot?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
 
     const icon = root.querySelector<CosmSelect>('[data-prop="icon"]');
     if (!icon) throw new Error('missing icon control');
@@ -1307,7 +1296,7 @@ describe('Playground', () => {
     expect(target.label).toBe('Account name');
   });
 
-  it('keeps stroke and fill independent and emits valid native theme colors', () => {
+  it('applies one color and emits valid native theme colors', () => {
     const root = document.createElement('div');
     root.innerHTML = '<div data-cosm-preview><cosm-icon data-playground-target></cosm-icon></div>';
     document.body.append(root);
@@ -1321,25 +1310,24 @@ describe('Playground', () => {
       referenceValues: { IconDefinition: { house, heart } },
       storage: { getItem: () => null, setItem: () => {} },
     });
-    controller.set('stroke', 'var(--cosm-primary)');
-    controller.set('fill', 'var(--cosm-danger)');
-    expect(target.stroke).toBe('var(--cosm-primary)');
-    expect(target.fill).toBe('var(--cosm-danger)');
-    expect(controller.code('react')).toContain('stroke="var(--cosm-primary)"');
+    controller.set('color', 'var(--cosm-primary)');
+    expect(target.color).toBe('var(--cosm-primary)');
+    expect(controller.code('react')).toContain('color="var(--cosm-primary)"');
     const native = controller.code('native');
     expect(native).toContain("import { Icon, useTheme } from '@joralvmel/cosmos-native';");
-    expect(native).toContain('stroke={theme.colors.primary}');
-    expect(native).toContain('fill={theme.colors.danger}');
+    expect(native).toContain('color={theme.colors.primary}');
     expect(native).not.toContain('var(');
 
-    controller.set('fill', 'var(--my-brand)');
-    expect(target.fill).toBe('var(--cosm-danger)');
-    expect(root.textContent).toContain('Enter a valid size, stroke width or paint');
-    expect(controller.code('native')).toContain('fill={theme.colors.danger}');
+    for (const invalid of ['var(--my-brand)', 'none', 'url(https://example.com/a)']) {
+      controller.set('color', invalid);
+      expect(target.color).toBe('var(--cosm-primary)');
+      expect(root.textContent).toContain('Enter a valid size or color');
+    }
+    expect(controller.code('native')).toContain('color={theme.colors.primary}');
   });
 
   it.each([
-    ['none', true],
+    ['none', false],
     ['currentColor', true],
     ['var(--cosm-fg-muted)', true],
     ['#ff000080', true],
@@ -1350,7 +1338,7 @@ describe('Playground', () => {
     ['var(--brand)', false],
     ['color-mix(in srgb, red, blue)', false],
     ['oklch(0.7 0.1 200)', false],
-  ])('treats %s as portable paint: %s', (value, expected) => {
+  ])('treats %s as a portable color: %s', (value, expected) => {
     expect(isPortablePaint(value)).toBe(expected);
   });
 

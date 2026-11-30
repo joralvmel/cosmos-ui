@@ -41,6 +41,7 @@ differences are migrated through the [API cleanup proposal](../design/component-
 
 ## Breaking changes
 
-While packages are in `0.x`, cleanup may remove or rename APIs when the user approves it. Each
+While packages are in `0.x`, cleanup may remove or rename APIs when the user approves it. Use a
+`minor` changeset for these changes. Each
 removal needs a contract update, platform parity, shared scenarios, drift tests, Playground and docs
 updates, regenerated AI references and a changeset migration note.

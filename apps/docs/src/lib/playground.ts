@@ -44,20 +44,14 @@ export interface PlaygroundLabels {
   iconLoading?: string;
   iconError?: string;
   iconInvalid?: string;
-  iconLabelRequired?: string;
   iconGallery?: string;
   iconMore?: string;
   iconPreviewError?: string;
   iconCategory?: string;
   iconAllCategories?: string;
   iconPreviewSize?: string;
-  iconStyle?: string;
-  iconStroke?: string;
-  iconFill?: string;
+  iconColor?: string;
   iconInherited?: string;
-  iconOutline?: string;
-  iconFilled?: string;
-  iconFillNote?: string;
   iconSelected?: string;
   iconCategories?: Readonly<Record<string, string>>;
   highlightError?: string;
@@ -172,7 +166,7 @@ export interface PlaygroundController {
 }
 
 /**
- * Paints the generated snippets can express on every platform: `none`, `currentColor`, Cosmos color
+ * Colors the generated snippets can express on every platform: `currentColor`, Cosmos color
  * tokens (`var(--cosm-primary)` → `theme.colors.primary` on native) and plain hex/rgb/hsl/named
  * colors. Other CSS (custom variables, `color-mix()`, `oklch()`) would be invalid React Native code.
  */
@@ -180,8 +174,9 @@ export function isPortablePaint(value: string): boolean {
   const paint = value.trim();
   const token = /^var\(--cosm-([a-z0-9-]+)\)$/.exec(paint)?.[1];
   if (token !== undefined) return (semanticColors as readonly string[]).includes(token);
+  if (/^none$/i.test(paint)) return false;
   return (
-    /^(?:none|currentColor|[a-z]+|#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8}))$/i.test(paint) ||
+    /^(?:currentColor|[a-z]+|#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8}))$/i.test(paint) ||
     /^(?:rgba?|hsla?)\([0-9.,%\s/+-]+\)$/i.test(paint)
   );
 }
@@ -444,23 +439,18 @@ export function initPlayground(
     if (contract.name === 'dialog' && spec.type === 'reference') continue;
     if (iconToolbar && name === 'size') continue;
     const paintLabel =
-      contract.name === 'icon' && name === 'stroke'
-        ? (labels.iconStroke ?? 'Outline color (stroke)')
-        : contract.name === 'icon' && name === 'fill'
-          ? (labels.iconFill ?? 'Fill color (fill)')
-          : name;
-    if (iconToolbar && (name === 'stroke' || name === 'fill')) {
+      contract.name === 'icon' && name === 'color' ? (labels.iconColor ?? 'Color') : name;
+    if (iconToolbar && name === 'color') {
       const color = select(
         paintLabel,
         [
           ['currentColor', labels.iconInherited ?? 'Inherited (currentColor)'],
-          ['none', labels.none ?? 'None'],
           ...semanticColors.map(
             token => [`var(--cosm-${token})`, `--cosm-${token}`] as [string, string]
           ),
         ],
         String(values[name]),
-        labels.none ?? 'None'
+        labels.iconInherited ?? 'Inherited (currentColor)'
       );
       color.control.dataset.prop = name;
       color.control.title = spec.description;
@@ -714,15 +704,6 @@ export function initPlayground(
         customSize.hidden = true;
         const sizeGroup = element('div', { class: 'cosm-icon-size' });
         sizeGroup.append(size.wrapper, customSize);
-        const style = select(
-          labels.iconStyle ?? 'Style',
-          [
-            ['outline', labels.iconOutline ?? 'Outline'],
-            ['filled', labels.iconFilled ?? 'Filled paths'],
-          ],
-          'outline'
-        );
-        style.control.dataset.iconStyle = '';
         const previewSize = () =>
           typeof values.size === 'number'
             ? values.size
@@ -735,9 +716,8 @@ export function initPlayground(
           const iconSize = previewSize();
           for (const icon of gallery.querySelectorAll('cosm-icon')) {
             icon.size = iconSize;
-            icon.fill = String(values.fill ?? 'none');
-            icon.stroke = String(values.stroke ?? 'currentColor');
-            icon.strokeWidth = Number(values.strokeWidth ?? 2);
+            icon.color = String(values.color ?? 'currentColor');
+            icon.variant = values.variant === 'filled' ? 'filled' : 'outline';
           }
         };
         refreshControls.push(() => {
@@ -748,7 +728,6 @@ export function initPlayground(
           size.control.value = custom ? 'custom' : value;
           customSize.hidden = !custom;
           if (custom) customSize.value = value;
-          style.control.value = values.fill === 'none' ? 'outline' : 'filled';
           paintPreviews();
         });
         size.control.addEventListener('cosm-change', event => {
@@ -758,10 +737,6 @@ export function initPlayground(
         });
         customSize.addEventListener('input', () => {
           controller.set('size', Number(customSize.value));
-        });
-        style.control.addEventListener('cosm-change', event => {
-          const value = (event as CustomEvent<{ value: string | null }>).detail.value;
-          if (value !== null) controller.set('fill', value === 'filled' ? 'currentColor' : 'none');
         });
         const appendPreviews = () => {
           const next = matches.slice(shown, shown + 24);
@@ -818,17 +793,11 @@ export function initPlayground(
         };
         searchInput.addEventListener('cosm-change', filter);
         category.control.addEventListener('cosm-change', filter);
-        catalogControls.append(searchInput, category.control, sizeGroup, style.control);
+        catalogControls.append(searchInput, category.control, sizeGroup);
         fieldset.append(
           catalogControls,
           results,
-          element('p', { class: 'cosm-icon-note', 'data-icon-selection': '' }),
-          element(
-            'p',
-            { class: 'cosm-icon-note' },
-            labels.iconFillNote ??
-              'Filled paths use SVG fill; this is not a designed solid icon set.'
-          )
+          element('p', { class: 'cosm-icon-note', 'data-icon-selection': '' })
         );
         if (catalog.preview) {
           appendPreviews();
@@ -853,10 +822,6 @@ export function initPlayground(
     } else {
       control = element('input', { type: spec.type === 'number' ? 'number' : 'text' });
       if (values[name] !== undefined) control.value = String(values[name]);
-      if (contract.name === 'icon' && name === 'strokeWidth') {
-        control.min = '0';
-        control.step = 'any';
-      }
       if (contract.name === 'dialog' && name === 'maxWidth') {
         control.min = '0';
         control.step = 'any';
@@ -1374,35 +1339,26 @@ export function initPlayground(
         referenceStatus.textContent = '';
       }
       if (contract.name === 'icon') {
-        const label = name === 'label' ? value : values.label;
-        const decorative = name === 'decorative' ? value : values.decorative;
-        if (decorative === false && (typeof label !== 'string' || !label.trim())) {
-          referenceStatus.textContent =
-            labels.iconLabelRequired ?? 'Enter a label before making the icon informative.';
-          return;
-        }
         const invalidSize =
           name === 'size' &&
           !(typeof value === 'number' && Number.isFinite(value) && value > 0) &&
           value !== 'sm' &&
           value !== 'md' &&
           value !== 'lg';
-        const invalidWidth =
-          name === 'strokeWidth' &&
-          !(typeof value === 'number' && Number.isFinite(value) && value >= 0);
-        const invalidPaint =
-          (name === 'stroke' || name === 'fill') &&
+        const invalidColor =
+          name === 'color' &&
           (typeof value !== 'string' ||
             !value.trim() ||
             /url\s*\(|javascript:|[;{}\\]/i.test(value) ||
-            [...value].some(character => character.charCodeAt(0) < 32) ||
+            [...value].some(
+              character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127
+            ) ||
             !isPortablePaint(value) ||
             (typeof CSS !== 'undefined' &&
               typeof CSS.supports === 'function' &&
-              !CSS.supports('fill', value)));
-        if (invalidSize || invalidWidth || invalidPaint) {
-          referenceStatus.textContent =
-            labels.iconInvalid ?? 'Enter a valid size, stroke width or paint.';
+              !CSS.supports('color', value)));
+        if (invalidSize || invalidColor) {
+          referenceStatus.textContent = labels.iconInvalid ?? 'Enter a valid size or color.';
           return;
         }
         referenceStatus.textContent = '';

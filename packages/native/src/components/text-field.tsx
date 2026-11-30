@@ -182,7 +182,7 @@ function DecorativeIcon({ icon, color }: { icon: IconDefinition; color?: string 
       importantForAccessibility="no-hide-descendants"
       aria-hidden
     >
-      <Icon icon={icon} {...(color ? { stroke: color } : {})} />
+      <Icon icon={icon} {...(color ? { color } : {})} />
     </View>
   );
 }

@@ -9,7 +9,7 @@ import { COSMOS_COMPONENTS, CosmIconComponent } from '../src/index.js';
 @Component({
   imports: [CosmIconComponent],
   template:
-    '<cosm-icon [icon]="definition" [size]="32" stroke="red" fill="blue" [strokeWidth]="0" [decorative]="false" label="Home"></cosm-icon>',
+    '<cosm-icon [icon]="definition" [size]="32" variant="filled" color="red" label="Home"></cosm-icon>',
 })
 class HostComponent {
   readonly definition = house;
@@ -18,17 +18,17 @@ class HostComponent {
 afterEach(() => TestBed.resetTestingModule());
 
 describe('CosmIconComponent', () => {
-  it('forwards the definition, enum, label, and false boolean input', async () => {
+  it('forwards the definition, size, variant, color and label inputs', async () => {
     const fixture = TestBed.createComponent(HostComponent);
     await fixture.whenStable();
     const el = fixture.nativeElement.querySelector('cosm-icon') as CosmIcon;
     await el.updateComplete;
     expect(el.icon).toBe(house);
     expect(el.size).toBe(32);
-    expect(el.stroke).toBe('red');
-    expect(el.fill).toBe('blue');
-    expect(el.strokeWidth).toBe(0);
-    expect(el.decorative).toBe(false);
+    expect(el.variant).toBe('filled');
+    expect(el.getAttribute('variant')).toBe('filled');
+    expect(el.shadowRoot?.querySelector('svg')?.getAttribute('fill')).toBe('currentColor');
+    expect(el.color).toBe('red');
     expect(el.label).toBe('Home');
     expect(el.shadowRoot?.querySelector('svg')?.getAttribute('aria-label')).toBe('Home');
   });

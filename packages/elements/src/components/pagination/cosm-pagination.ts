@@ -12,6 +12,7 @@ import { css, html, LitElement, nothing } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { CosmElement } from '../../internal/cosm-element.js';
+import { setCurrentPage } from '../../internal/current-page.js';
 import { define } from '../../internal/define.js';
 import { boxSizing } from '../../internal/styles.js';
 import '../button/cosm-button.js';
@@ -167,6 +168,7 @@ export class CosmPagination extends CosmElement {
   #previousView: ReturnType<typeof getPaginationView> | undefined;
   #restoreFocus = false;
   #focusedPage: string | null = null;
+  #pointerActivation = false;
 
   constructor() {
     super();
@@ -225,8 +227,14 @@ export class CosmPagination extends CosmElement {
   }
 
   protected override async updated(): Promise<void> {
+    for (const button of this.renderRoot.querySelectorAll<HTMLElementTagNameMap['cosm-button']>(
+      'cosm-button[data-page]'
+    ))
+      setCurrentPage(button, button.hasAttribute('data-current'));
     if (!this.#restoreFocus) return;
     this.#restoreFocus = false;
+    const focusVisible = !this.#pointerActivation;
+    this.#pointerActivation = false;
     const focusedPage = this.#focusedPage;
     const controls = [
       ...this.renderRoot.querySelectorAll<HTMLElement>('cosm-button, cosm-icon-button'),
@@ -258,7 +266,10 @@ export class CosmPagination extends CosmElement {
         control => control.hasAttribute('data-current') && !control.hasAttribute('data-unavailable')
       ) ??
       controls.find(control => !control.hasAttribute('data-unavailable'));
-    target?.focus({ preventScroll: true });
+    // Restoring focus after a pointer activation should not show the keyboard focus ring.
+    target?.focus({ preventScroll: true, focusVisible } as FocusOptions & {
+      focusVisible: boolean;
+    });
   }
 
   get page(): number {
@@ -278,6 +289,14 @@ export class CosmPagination extends CosmElement {
     this.requestUpdate();
     this.emit<PaginationChangeDetail>('cosm-change', { page });
   }
+
+  #onPointerDown = (): void => {
+    this.#pointerActivation = true;
+  };
+
+  #onKeyDown = (): void => {
+    this.#pointerActivation = false;
+  };
 
   #navigation(kind: 'first' | 'previous' | 'next' | 'last') {
     const previous = kind === 'first' || kind === 'previous';
@@ -326,7 +345,8 @@ export class CosmPagination extends CosmElement {
         }<span class="entering">${content}</span>`
       )}</span>`;
     };
-    return html`<nav part="base" aria-label=${this.label} dir=${this.direction}>
+    return html`<nav part="base" aria-label=${this.label} dir=${this.direction}
+      @pointerdown=${this.#onPointerDown} @keydown=${this.#onKeyDown}>
       ${this.showFirstLast ? this.#navigation('first') : nothing}
       ${this.#navigation('previous')}
       ${
@@ -341,7 +361,7 @@ export class CosmPagination extends CosmElement {
                   : html`<cosm-button part=${item === this.page ? 'page current' : 'page'}
                 data-page=${item} ?data-current=${item === this.page}
                 ?data-unavailable=${this.disabled}
-                .currentPage=${item === this.page} .label=${view.pageName(item)}
+                .label=${view.pageName(item)}
                 .variant=${item === this.page ? this.variant : 'ghost'}
                 .size=${this.size} .disabled=${this.disabled} .type=${'button'}
                 @cosm-press=${(event: Event) => this.#activate(event, item)}

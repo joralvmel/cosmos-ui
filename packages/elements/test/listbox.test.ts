@@ -150,9 +150,8 @@ describe('cosm-listbox', () => {
     );
     expect(option?.getAttribute('aria-labelledby')).toBeTruthy();
     expect(option?.getAttribute('aria-describedby')).toBeTruthy();
-    expect(element.shadowRoot?.querySelector('[part="icon"]')?.getAttribute('decorative')).not.toBe(
-      null
-    );
+    const icon = element.shadowRoot?.querySelector<HTMLElement>('[part="icon"]');
+    expect(icon?.shadowRoot?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
     expect(element.shadowRoot?.querySelector('[part="indicator"]')).toBeTruthy();
     expect(element.shadowRoot?.querySelector('[part="description"]')?.textContent).toBe(
       'First item'

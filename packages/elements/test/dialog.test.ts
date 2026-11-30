@@ -224,7 +224,12 @@ describe('cosm-dialog: contract drift', () => {
     const { el } = await setup({ closeLabel: 'Cerrar', defaultOpen: true, movable: true });
     const close = el.shadowRoot?.querySelector<HTMLElement & { label: string }>('[part="close"]');
     expect(close?.label).toBe('Cerrar');
-    expect(close?.querySelector('cosm-icon')?.decorative).toBe(true);
+    expect(
+      close
+        ?.querySelector('cosm-icon')
+        ?.shadowRoot?.querySelector('svg')
+        ?.getAttribute('aria-hidden')
+    ).toBe('true');
     for (const name of Object.keys(dialogContract.parts)) {
       expect(el.shadowRoot?.querySelector(`[part="${name}"]`), name).toBeTruthy();
     }
@@ -296,7 +301,12 @@ describe('cosm-dialog: contract drift', () => {
     await right?.updateComplete;
     expect(group?.getAttribute('aria-label')).toBe('Mover diálogo');
     expect(right?.label).toBe('Mover a la derecha');
-    expect(right?.querySelector('cosm-icon')?.decorative).toBe(true);
+    expect(
+      right
+        ?.querySelector('cosm-icon')
+        ?.shadowRoot?.querySelector('svg')
+        ?.getAttribute('aria-hidden')
+    ).toBe('true');
     right?.shadowRoot?.querySelector('button')?.focus();
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 639 });
     window.dispatchEvent(new Event('resize'));

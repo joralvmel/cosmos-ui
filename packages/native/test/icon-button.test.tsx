@@ -244,7 +244,7 @@ describe('IconButton (native)', () => {
   it('hides the entire decorative subtree even when the child has an accessible label', async () => {
     const button = await render(
       <IconButton label="Favorite">
-        <Icon icon={heart} decorative={false} label="Child icon name" />
+        <Icon icon={heart} label="Child icon name" />
       </IconButton>
     );
     const surface = button.querySelector('div');

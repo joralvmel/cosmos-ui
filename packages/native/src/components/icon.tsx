@@ -20,14 +20,14 @@ export interface IconProps extends ContractIconProps {
 export const iconPropNames = [
   'icon',
   'size',
-  'stroke',
-  'fill',
-  'strokeWidth',
+  'variant',
+  'color',
   'label',
-  'decorative',
 ] as const satisfies readonly (keyof ContractIconProps)[];
 
 const dimensions = { sm: 16, md: 20, lg: 24 } as const;
+/** Standard Lucide stroke width in viewBox units; scales with the icon. */
+const strokeWidth = 2;
 const svgNodes = {
   path: Path,
   circle: Circle,
@@ -38,25 +38,37 @@ const svgNodes = {
   rect: Rect,
 };
 
-/** Native icon renderer using react-native-svg and the active Cosmos foreground color. */
+function resolveColor(value: unknown): string {
+  if (
+    typeof value !== 'string' ||
+    !value.trim() ||
+    /url\s*\(|javascript:|[;{}\\]/i.test(value) ||
+    [...value].some(character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)
+  )
+    throw new TypeError('Icon color must be a supported color without a URL.');
+  const css = (globalThis as { CSS?: { supports: (property: string, value: string) => boolean } })
+    .CSS;
+  const processed = Platform.OS === 'web' ? undefined : processColor(value);
+  const supported =
+    Platform.OS === 'web'
+      ? !css || css.supports('color', value)
+      : processed !== undefined && processed !== null;
+  if (!supported) throw new TypeError('Icon color must be a supported color without a URL.');
+  return value;
+}
+
+/** Native icon renderer using react-native-svg and the inherited or theme foreground color. */
 export function Icon({
   icon,
   size = iconContract.props.size.default,
-  stroke = iconContract.props.stroke.default,
-  fill = iconContract.props.fill.default,
-  strokeWidth = iconContract.props.strokeWidth.default,
+  variant = iconContract.props.variant.default,
+  color = iconContract.props.color.default,
   label,
-  decorative = iconContract.props.decorative.default,
 }: IconProps) {
   const theme = useTheme();
   const inheritedColor = useContext(IconColorContext);
-  const foreground =
-    inheritedColor === 'currentColor' ? theme.colors.fg : (inheritedColor ?? theme.colors.fg);
   if (!isIconDefinition(icon)) {
     throw new TypeError('Icon requires a valid IconDefinition in its "icon" property.');
-  }
-  if (!decorative && !label?.trim()) {
-    throw new TypeError('Icon requires a non-empty "label" when decorative is false.');
   }
   if (
     !(typeof size === 'number' && Number.isFinite(size) && size > 0) &&
@@ -65,56 +77,48 @@ export function Icon({
     size !== 'lg'
   )
     throw new TypeError('Icon size must be sm, md, lg or a positive finite number.');
-  if (!Number.isFinite(strokeWidth) || strokeWidth < 0)
-    throw new TypeError('Icon strokeWidth must be a nonnegative finite number.');
-  const paint = (value: string) => {
-    if (value === 'currentColor') value = foreground;
-    if (
-      typeof value !== 'string' ||
-      !value.trim() ||
-      /url\s*\(|javascript:|[;{}\\]/i.test(value) ||
-      [...value].some(character => character.charCodeAt(0) < 32)
-    )
-      throw new TypeError('Icon paint must be a supported color without a URL.');
-    if (value === 'none') return value;
-    const css = (globalThis as { CSS?: { supports: (property: string, value: string) => boolean } })
-      .CSS;
-    const supported =
-      Platform.OS === 'web'
-        ? !css || css.supports('fill', value)
-        : processColor(value) !== undefined && processColor(value) !== null;
-    if (!supported) throw new TypeError('Icon paint must be a supported color without a URL.');
-    return value;
-  };
+  if (!(iconContract.props.variant.values as readonly unknown[]).includes(variant))
+    throw new TypeError('Icon variant must be outline or filled.');
+  // currentColor follows the parent control (IconButton, TextField, etc.) or the theme foreground.
+  const paint = resolveColor(
+    color === 'currentColor'
+      ? inheritedColor === undefined || inheritedColor === 'currentColor'
+        ? theme.colors.fg
+        : inheritedColor
+      : color
+  );
+  const name = typeof label === 'string' ? label.trim() : '';
+  const decorative = !name;
   const dimension = typeof size === 'number' ? size : dimensions[size];
   const accessibility =
     Platform.OS === 'web'
       ? {
           'aria-hidden': decorative ? true : undefined,
           role: decorative ? undefined : ('img' as const),
-          'aria-label': decorative ? undefined : label,
+          'aria-label': decorative ? undefined : name,
           // RN Web maps focusable=false to tabindex=-1, which still permits pointer focus.
           // Passive SVGs need no focus prop: they are not focusable by default.
         }
       : {
           accessible: !decorative,
           accessibilityRole: decorative ? undefined : ('image' as const),
-          accessibilityLabel: decorative ? undefined : label,
+          accessibilityLabel: decorative ? undefined : name,
           accessibilityElementsHidden: decorative,
           importantForAccessibility: decorative
             ? ('no-hide-descendants' as const)
             : ('yes' as const),
         };
 
-  // Root color also resolves currentColor fills (e.g. brain-circuit dots), as on the web.
+  // Root color also resolves currentColor node fills (e.g. brain-circuit dots), as on the web;
+  // explicit node fills keep their own paint. The filled variant only changes the inherited root fill.
   return (
     <Svg
       width={dimension}
       height={dimension}
       viewBox={icon.viewBox}
-      color={paint('currentColor')}
-      fill={paint(fill)}
-      stroke={paint(stroke)}
+      color={paint}
+      fill={variant === 'filled' ? paint : 'none'}
+      stroke={paint}
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"

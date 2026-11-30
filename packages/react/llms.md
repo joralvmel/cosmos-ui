@@ -99,7 +99,6 @@ Triggers an action or submits a form.
 | `fullWidth` | boolean | `false` | Stretches the button to the width of its container. |
 | `type` | 'button' \| 'submit' \| 'reset' | `button` | Form behavior of the button. |
 | `label` | string | — | Accessible name when the visible content is not descriptive (icon-only buttons). |
-| `currentPage` | boolean | `false` | Identifies this action as the current page in a composed pagination control; not a toggle. |
 
 Events: `onPress` → `ButtonPressDetail`.
 
@@ -114,17 +113,15 @@ export function Example() {
 ```
 ### `Icon`
 
-Renders a structured SVG icon. Decorative icons are hidden from assistive technology; informative icons require a text label.
+Renders a structured SVG icon. Icons are decorative and hidden from assistive technology unless a nonempty label makes them informative.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `icon` | IconDefinition | Required | Structured icon definition, commonly imported from @joralvmel/cosmos-icons. |
 | `size` | 'sm' \| 'md' \| 'lg' \| number | `md` | Semantic size (16, 20 or 24) or a positive finite number in pixels / native units. |
-| `stroke` | string | `currentColor` | Stroke paint; currentColor inherits on web and resolves to the theme foreground on native. |
-| `fill` | string | `none` | Root fill paint. Explicit node fills take precedence. |
-| `strokeWidth` | number | `2` | Finite nonnegative stroke width in SVG viewBox units. |
-| `label` | string | — | Accessible name required when decorative is false. |
-| `decorative` | boolean | `true` | Hides the icon from assistive technology when true. |
+| `variant` | 'outline' \| 'filled' | `outline` | Appearance. outline draws only the stroke; filled also fills the shapes with the icon color (for example a favorite star or heart). Explicit node fills in the definition always win. |
+| `color` | string | `currentColor` | Icon color (stroke, currentColor fills and the filled variant). currentColor inherits the surrounding text color on web and the parent control or theme foreground on native; otherwise a supported color without URLs. |
+| `label` | string | — | Accessible name. A nonempty label makes the icon an informative image; without one the icon is decorative and hidden from assistive technology. |
 
 Events: none.
 

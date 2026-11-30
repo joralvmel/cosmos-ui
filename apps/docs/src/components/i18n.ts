@@ -155,8 +155,7 @@ const strings = {
       iconLoading: 'Loading icon…',
       iconError: 'Could not load the selected icon.',
       iconInvalid:
-        'Enter a valid size, stroke width or paint: none, currentColor, a Cosmos token such as var(--cosm-primary), or a hex, rgb or hsl color.',
-      iconLabelRequired: 'Enter a label before making the icon informative.',
+        'Enter a valid size or color: currentColor, a Cosmos token such as var(--cosm-primary), or a hex, rgb or hsl color.',
       iconGallery: 'Icon gallery',
       iconMore: 'Show more icons',
       iconPreviewError: 'Preview unavailable',
@@ -164,15 +163,9 @@ const strings = {
       iconCategory: 'Category',
       iconAllCategories: 'All categories',
       iconPreviewSize: 'Preview size',
-      iconStyle: 'Style',
-      iconStroke: 'Outline color (stroke)',
-      iconFill: 'Fill color (fill)',
+      iconColor: 'Color',
       iconInherited: 'Inherited (currentColor)',
       iconSelected: 'Selected icon',
-      iconOutline: 'Outline',
-      iconFilled: 'Filled paths',
-      iconFillNote:
-        'Lucide is an outline set. Filled paths change SVG fill, not a designed solid variant.',
       highlightError: 'Syntax highlighting unavailable; you can still copy the code.',
       iconCategories: {
         accessibility: 'Accessibility',
@@ -370,8 +363,7 @@ const strings = {
       iconLoading: 'Cargando icono…',
       iconError: 'No se pudo cargar el icono seleccionado.',
       iconInvalid:
-        'Introduce un tamaño, grosor o color válido: none, currentColor, un token de Cosmos como var(--cosm-primary) o un color hex, rgb o hsl.',
-      iconLabelRequired: 'Introduce una etiqueta antes de hacer informativo el icono.',
+        'Introduce un tamaño o color válido: currentColor, un token de Cosmos como var(--cosm-primary) o un color hex, rgb o hsl.',
       iconGallery: 'Galería de iconos',
       iconMore: 'Mostrar más iconos',
       iconPreviewError: 'Vista previa no disponible',
@@ -380,15 +372,9 @@ const strings = {
       iconCategory: 'Categoría',
       iconAllCategories: 'Todas las categorías',
       iconPreviewSize: 'Tamaño de vista previa',
-      iconStyle: 'Estilo',
-      iconStroke: 'Color del contorno (stroke)',
-      iconFill: 'Color del relleno (fill)',
+      iconColor: 'Color',
       iconInherited: 'Heredado (currentColor)',
       iconSelected: 'Icono seleccionado',
-      iconOutline: 'Contorno',
-      iconFilled: 'Trazados rellenos',
-      iconFillNote:
-        'Lucide es un conjunto de contornos. Rellenar trazados cambia fill, no crea una variante solid diseñada.',
       highlightError: 'Resaltado no disponible; puedes seguir copiando el código.',
       iconCategories: {
         accessibility: 'Accesibilidad',

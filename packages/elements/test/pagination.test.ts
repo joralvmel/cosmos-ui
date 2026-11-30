@@ -22,6 +22,8 @@ async function settle(el: CosmPagination) {
 }
 const pageButton = (el: CosmPagination, page: number) =>
   el.renderRoot.querySelector<CosmButton>(`[data-page="${page}"]`);
+const currentOf = (button: CosmButton | null) =>
+  button?.shadowRoot?.querySelector('button')?.getAttribute('aria-current') ?? null;
 
 describe('cosm-pagination: shared scenarios', () => {
   for (const scenario of paginationScenariosFor('web')) {
@@ -69,11 +71,35 @@ describe('cosm-pagination', () => {
     await settle(el);
     expect(pageButton(el, 11)).toBe(center);
     expect(pageButton(el, 11)?.label).toBe('Page 11');
-    expect(pageButton(el, 11)?.currentPage).toBe(true);
+    expect(currentOf(pageButton(el, 11))).toBe('page');
+    expect(currentOf(pageButton(el, 10))).toBeNull();
+    expect('currentPage' in (pageButton(el, 11) ?? {})).toBe(false);
     expect(pageButton(el, 11)?.querySelector('[aria-hidden="true"]')?.textContent).toBe('10');
     expect(el.shadowRoot?.activeElement).toBe(pageButton(el, 11));
     expect(change).toHaveBeenCalledOnce();
     expect(change.mock.calls[0]?.[0].detail.page).toBe(11);
+  });
+
+  it('restores pointer-activated page focus without keyboard focus visibility', async () => {
+    const el = await fixture<CosmPagination>(
+      '<cosm-pagination label="Results" total-pages="20" page="10"></cosm-pagination>'
+    );
+    await settle(el);
+    const clicked = pageButton(el, 11);
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    el.addEventListener('cosm-change', event => {
+      el.page = (event as unknown as CustomEvent<{ page: number }>).detail.page;
+    });
+    clicked?.focus();
+    el.renderRoot
+      .querySelector('nav')
+      ?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    clicked?.click();
+    await settle(el);
+    await Promise.resolve();
+    expect(el.shadowRoot?.activeElement).toBe(pageButton(el, 11));
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true, focusVisible: false });
+    focus.mockRestore();
   });
 
   it('keeps focus on the same logical page when its slot changes', async () => {
@@ -101,7 +127,8 @@ describe('cosm-pagination', () => {
     expect(el.page).toBe(6);
     el.page = 20;
     await settle(el);
-    expect(pageButton(el, 20)?.currentPage).toBe(true);
+    expect(currentOf(pageButton(el, 20))).toBe('page');
+    expect(currentOf(pageButton(el, 6))).toBeNull();
     expect(change).not.toHaveBeenCalled();
   });
   it('restores a removed focused page but does not steal focus from result content', async () => {

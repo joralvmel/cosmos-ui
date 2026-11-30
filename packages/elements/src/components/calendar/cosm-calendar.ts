@@ -603,7 +603,6 @@ export class CosmCalendar extends CosmElement {
           <cosm-icon
             .icon=${localeInfo.direction === 'rtl' ? chevronRight : chevronLeft}
             size="sm"
-            decorative
           ></cosm-icon>
         </cosm-button>
         <h2 part="heading" class="heading" id=${this.#headingId} aria-live="polite" aria-atomic="true">
@@ -642,7 +641,6 @@ export class CosmCalendar extends CosmElement {
           <cosm-icon
             .icon=${localeInfo.direction === 'rtl' ? chevronLeft : chevronRight}
             size="sm"
-            decorative
           ></cosm-icon>
         </cosm-button>
       </div>
@@ -686,7 +684,6 @@ export class CosmCalendar extends CosmElement {
                   <cosm-icon
                     .icon=${localeInfo.direction === 'rtl' ? chevronRight : chevronLeft}
                     size="sm"
-                    decorative
                   ></cosm-icon>
                 </cosm-button>
                 <span aria-live="polite">${yearPageLabel}</span>
@@ -701,7 +698,6 @@ export class CosmCalendar extends CosmElement {
                   <cosm-icon
                     .icon=${localeInfo.direction === 'rtl' ? chevronLeft : chevronRight}
                     size="sm"
-                    decorative
                   ></cosm-icon>
                 </cosm-button>
               </div>

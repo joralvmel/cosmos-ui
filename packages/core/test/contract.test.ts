@@ -6,6 +6,7 @@ import {
   type ContractProps,
   contracts,
   defaults,
+  dialogContract,
   eventNames,
   generateSnippets,
   getPressableState,
@@ -43,8 +44,8 @@ describe('contract helpers', () => {
       disabled: false,
       loading: false,
       fullWidth: false,
-      currentPage: false,
     });
+    expect(propNames(buttonContract, 'native')).not.toContain('currentPage');
   });
 
   it('derives typed props from the contract', () => {
@@ -66,46 +67,49 @@ describe('contract helpers', () => {
   it('preserves explicit false values and emits reference-aware examples', () => {
     const snippets = generateSnippets(
       iconContract,
-      { icon: 'house', decorative: false, label: 'Home' },
+      { icon: 'house', label: 'Home' },
       'unused content'
     );
     expect(snippets.html).toContain("import { house } from '@joralvmel/cosmos-icons/house'");
-    expect(snippets.html).toContain('element.decorative = false');
-    expect(snippets.html).not.toContain('decorative="false"');
-    expect(snippets.react).toContain('decorative={false}');
-    expect(snippets.angular).toContain('[decorative]="false"');
+    expect(snippets.react).toContain('label="Home"');
+    expect(snippets.react).not.toContain('decorative');
     expect(snippets.native).toContain('icon={house}');
     expect(snippets.react).not.toContain('unused content');
+    const dialog = generateSnippets(dialogContract, { closeOnEscape: false }, '');
+    expect(dialog.html).toContain('dialog.closeOnEscape = false');
+    expect(dialog.html).not.toContain('close-on-escape="false"');
+    expect(dialog.react).toContain('closeOnEscape={false}');
+    expect(dialog.angular).toContain('[closeOnEscape]="false"');
   });
 
   it('turns CSS color tokens into useTheme colors only in the native example', () => {
     const snippets = generateSnippets(
       iconContract,
-      {
-        icon: 'heart',
-        stroke: 'var(--cosm-primary)',
-        fill: 'var(--cosm-danger-subtle)',
-        strokeWidth: 3,
-      },
+      { icon: 'heart', color: 'var(--cosm-danger-subtle)' },
       ''
     );
-    expect(snippets.react).toContain('stroke="var(--cosm-primary)"');
+    expect(snippets.react).toContain('color="var(--cosm-danger-subtle)"');
     expect(snippets.native).toContain("import { Icon, useTheme } from '@joralvmel/cosmos-native';");
     expect(snippets.native).toContain('const theme = useTheme();');
-    expect(snippets.native).toContain('stroke={theme.colors.primary}');
-    expect(snippets.native).toContain("fill={theme.colors['danger-subtle']}");
-    expect(snippets.native).toContain('strokeWidth={3}');
+    expect(snippets.native).toContain("color={theme.colors['danger-subtle']}");
     expect(snippets.native).not.toContain('var(');
-    const plain = generateSnippets(iconContract, { icon: 'heart', fill: '#ff0000' }, '');
-    expect(plain.native).toContain('fill="#ff0000"');
+    const plain = generateSnippets(iconContract, { icon: 'heart', color: '#ff0000' }, '');
+    expect(plain.native).toContain('color="#ff0000"');
     expect(plain.native).not.toContain('useTheme');
     const label = generateSnippets(
       iconContract,
-      { icon: 'heart', decorative: false, label: 'var(--cosm-primary)' },
+      { icon: 'heart', label: 'var(--cosm-primary)' },
       ''
     );
     expect(label.native).toContain('label="var(--cosm-primary)"');
     expect(label.native).not.toContain('useTheme');
+    const filled = generateSnippets(iconContract, { icon: 'heart', variant: 'filled' }, '');
+    expect(filled.html).toContain('variant="filled"');
+    expect(filled.react).toContain('variant="filled"');
+    expect(filled.angular).toContain('variant="filled"');
+    expect(filled.native).toContain('variant="filled"');
+    const outline = generateSnippets(iconContract, { icon: 'heart', variant: 'outline' }, '');
+    expect(outline.react).not.toContain('variant=');
   });
 });
 
@@ -133,7 +137,22 @@ describe('contracts registry', () => {
         false,
         true,
         true,
+        true,
+        true,
+        true,
+        false,
       ]);
+      for (const scenario of iconScenarios) {
+        expect(scenario.expected.decorative).toBe(!scenario.props.label?.trim());
+        expect(scenario.expected.variant).toBe(scenario.props.variant ?? 'outline');
+        expect(scenario.expected.filled).toBe(scenario.expected.variant === 'filled');
+      }
+      expect(iconContract.props.variant).toMatchObject({
+        values: ['outline', 'filled'],
+        default: 'outline',
+        reflect: true,
+      });
+      expect(propNames(iconContract, 'web')).toEqual(['icon', 'size', 'variant', 'color', 'label']);
       expect(iconContract.events).toEqual({});
       expect(iconContract.states).toEqual([]);
     });

@@ -66,7 +66,11 @@ export default function IconButtonScreen() {
           defaultPressed={false}
           onPressedChange={({ pressed }) => setFavorite(pressed)}
         >
-          <Icon icon={heart} fill={favorite ? 'currentColor' : 'none'} />
+          <Icon
+            icon={heart}
+            variant={favorite ? 'filled' : 'outline'}
+            color={favorite ? theme.colors.danger : 'currentColor'}
+          />
         </IconButton>
         <IconButton
           label="Controlled favorite (owner refuses)"
@@ -74,7 +78,7 @@ export default function IconButtonScreen() {
           pressed={false}
           onPressedChange={({ pressed }) => setProposedPressed(pressed)}
         >
-          <Icon icon={heart} strokeWidth={3} />
+          <Icon icon={heart} />
         </IconButton>
         <IconButton label="Disabled settings" disabled>
           <Icon icon={settings} />

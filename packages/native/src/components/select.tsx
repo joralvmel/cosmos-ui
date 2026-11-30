@@ -215,7 +215,7 @@ export function Select({
                   testID={testID ? `${testID}-chevron` : undefined}
                   style={{ transform: [{ rotate: expanded ? '180deg' : '0deg' }] }}
                 >
-                  <Icon icon={chevronDown} stroke={theme.colors.fg} size={18} />
+                  <Icon icon={chevronDown} color={theme.colors.fg} size={18} />
                 </View>
               </Pressable>
             )}

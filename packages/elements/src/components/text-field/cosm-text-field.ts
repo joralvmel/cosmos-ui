@@ -716,7 +716,7 @@ export class CosmTextField extends CosmElement {
             ? html`<span part="start" class="decoration">
               ${
                 this.startIcon
-                  ? html`<cosm-icon class="start-icon" .icon=${this.startIcon} decorative size="md"></cosm-icon>`
+                  ? html`<cosm-icon class="start-icon" .icon=${this.startIcon} size="md"></cosm-icon>`
                   : nothing
               }
               ${this.prefix ? html`<span class="affix">${this.prefix}</span>` : nothing}
@@ -753,7 +753,7 @@ export class CosmTextField extends CosmElement {
               ${this.suffix ? html`<span class="affix">${this.suffix}</span>` : nothing}
               ${
                 this.endIcon
-                  ? html`<cosm-icon class="end-icon" .icon=${this.endIcon} decorative size="md"></cosm-icon>`
+                  ? html`<cosm-icon class="end-icon" .icon=${this.endIcon} size="md"></cosm-icon>`
                   : nothing
               }
             </span>`
@@ -767,7 +767,7 @@ export class CosmTextField extends CosmElement {
               type="button"
               aria-label=${this.clearLabel}
               @click=${this.#clear}
-            ><cosm-icon .icon=${x} decorative size="sm"></cosm-icon></button>`
+            ><cosm-icon .icon=${x} size="sm"></cosm-icon></button>`
             : nothing
         }
         ${
@@ -781,7 +781,7 @@ export class CosmTextField extends CosmElement {
               }
               aria-pressed=${this.#passwordVisible ? 'true' : 'false'}
               @click=${this.#togglePassword}
-            ><cosm-icon .icon=${this.#passwordVisible ? eyeOff : eye} decorative size="sm"></cosm-icon
+            ><cosm-icon .icon=${this.#passwordVisible ? eyeOff : eye} size="sm"></cosm-icon
             ></button>`
             : nothing
         }

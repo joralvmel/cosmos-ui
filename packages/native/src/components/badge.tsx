@@ -77,7 +77,7 @@ export function Badge({
     md: theme.space.xs,
     lg: theme.space.sm,
   }[size];
-  const gap = size === 'lg' ? theme.space.xs : theme.space['2xs'];
+  const gap = size === 'lg' ? theme.space.sm : theme.space.xs;
 
   return (
     <View
@@ -106,7 +106,7 @@ export function Badge({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          <Icon icon={startIcon} size={size} stroke={iconColor} />
+          <Icon icon={startIcon} size={size} color={iconColor} />
         </View>
       ) : null}
       <Text

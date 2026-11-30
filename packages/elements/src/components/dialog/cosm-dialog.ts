@@ -794,13 +794,13 @@ export class CosmDialog extends CosmElement {
                   this.#movementExpanded = !this.#movementExpanded;
                   this.requestUpdate();
                 }}>
-                <cosm-icon .icon=${move} .decorative=${true}></cosm-icon>
+                <cosm-icon .icon=${move}></cosm-icon>
               </cosm-icon-button>`
                   : nothing
               }
               <cosm-icon-button part="close" .label=${this.closeLabel} variant="ghost" tone="neutral"
                 @cosm-press=${() => this.#propose(false, 'close-button')}>
-                <cosm-icon .icon=${x} .decorative=${true}></cosm-icon>
+                <cosm-icon .icon=${x}></cosm-icon>
               </cosm-icon-button>
               ${
                 movable
@@ -809,7 +809,7 @@ export class CosmDialog extends CosmElement {
                   control => html`<cosm-icon-button part=${`move-${control.direction}`}
                   .label=${control.label?.trim() || control.fallback} variant="ghost" tone="neutral"
                   @cosm-press=${() => this.#move(control.direction)}>
-                    <cosm-icon .icon=${control.icon} .decorative=${true}></cosm-icon>
+                    <cosm-icon .icon=${control.icon}></cosm-icon>
                   </cosm-icon-button>`
                 )}
               </div>`

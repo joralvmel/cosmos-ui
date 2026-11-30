@@ -64,7 +64,7 @@ function indicator(icon: typeof check | typeof minus, color: string, dimension: 
       importantForAccessibility="no-hide-descendants"
       aria-hidden
     >
-      <Icon icon={icon} size={Math.min(16, dimension * 0.72)} stroke={color} />
+      <Icon icon={icon} size={Math.min(16, dimension * 0.72)} color={color} />
     </View>
   );
 }
