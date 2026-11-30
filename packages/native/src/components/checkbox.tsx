@@ -35,7 +35,7 @@ export interface CheckboxProps extends ContractCheckboxProps {
 /** Props handled by the native component; checked against the contract by the drift test. */
 export const checkboxPropNames = [
   'label',
-  'hideLabel',
+  'labelHidden',
   'checked',
   'defaultChecked',
   'indeterminate',
@@ -43,7 +43,7 @@ export const checkboxPropNames = [
   'disabled',
   'required',
   'invalid',
-  'helpText',
+  'helperText',
   'errorText',
 ] as const satisfies readonly (keyof ContractCheckboxProps)[];
 
@@ -72,7 +72,7 @@ function indicator(icon: typeof check | typeof minus, color: string, dimension: 
 /** Native checkbox with controlled/autonomous state and a minimum 44pt touch target. */
 export function Checkbox({
   label,
-  hideLabel = checkboxContract.props.hideLabel.default,
+  labelHidden = checkboxContract.props.labelHidden.default,
   checked,
   defaultChecked = checkboxContract.props.defaultChecked.default,
   indeterminate = checkboxContract.props.indeterminate.default,
@@ -80,7 +80,7 @@ export function Checkbox({
   disabled = checkboxContract.props.disabled.default,
   required = checkboxContract.props.required.default,
   invalid = checkboxContract.props.invalid.default,
-  helpText,
+  helperText,
   errorText,
   children,
   onCheckedChange,
@@ -105,9 +105,10 @@ export function Checkbox({
   const controlled = checked !== undefined;
   const currentChecked = controlled ? checked : ownedChecked;
   const currentIndeterminate = Boolean(indeterminate && !mixedState.dismissed);
-  const currentInvalid = invalid || Boolean(errorText);
-  const dimension = typeof size === 'number' ? size : sizeDimensions[size];
-  const description = [helpText, errorText].filter(Boolean).join('. ');
+  const visibleErrorText = errorText?.trim() ? errorText : undefined;
+  const currentInvalid = invalid || Boolean(visibleErrorText);
+  const dimension = sizeDimensions[size];
+  const description = [helperText, visibleErrorText].filter(Boolean).join('. ');
   const activate = () => {
     if (disabled) return;
     const next = !currentChecked;
@@ -223,7 +224,7 @@ export function Checkbox({
               : null}
         </View>
         <View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>
-          {!hideLabel && (
+          {!labelHidden && (
             <Text
               accessible={false}
               style={[{ color: theme.colors.fg, fontSize: theme.text.md }, labelStyle]}
@@ -241,13 +242,13 @@ export function Checkbox({
           )}
         </View>
       </Pressable>
-      {helpText ? <Text style={[descriptionStyle, helpTextStyle]}>{helpText}</Text> : null}
-      {errorText ? (
+      {helperText ? <Text style={[descriptionStyle, helpTextStyle]}>{helperText}</Text> : null}
+      {visibleErrorText ? (
         <Text
           accessibilityLiveRegion="polite"
           style={[{ ...descriptionStyle, color: theme.colors.danger }, errorTextStyle]}
         >
-          {errorText}
+          {visibleErrorText}
         </Text>
       ) : null}
     </View>

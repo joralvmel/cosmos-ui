@@ -52,7 +52,7 @@ export default function RadioGroupScreen() {
   const [required, setRequired] = useState(true);
   const [invalid, setInvalid] = useState(false);
   const [disabled, setDisabled] = useState(false);
-  const [indicatorSize, setIndicatorSize] = useState<'sm' | 'md' | 'lg' | 28>('md');
+  const [indicatorSize, setIndicatorSize] = useState<'sm' | 'md' | 'lg'>('md');
   const [lastProposal, setLastProposal] = useState('No selection proposal yet');
   const controlRow = { flexDirection: 'row', flexWrap: 'wrap', gap: theme.space.sm } as const;
 
@@ -70,11 +70,9 @@ export default function RadioGroupScreen() {
       <View style={controlRow}>
         <Control
           label="Indicator size"
-          value={typeof indicatorSize === 'number' ? `${indicatorSize} pt` : indicatorSize}
+          value={indicatorSize}
           onPress={() =>
-            setIndicatorSize(current =>
-              current === 'sm' ? 'md' : current === 'md' ? 'lg' : current === 'lg' ? 28 : 'sm'
-            )
+            setIndicatorSize(current => (current === 'sm' ? 'md' : current === 'md' ? 'lg' : 'sm'))
           }
         />
         <Control
@@ -117,9 +115,8 @@ export default function RadioGroupScreen() {
         value={value}
         orientation={orientation}
         required={required}
-        invalid={invalid}
         disabled={disabled}
-        helpText="You can update this preference later."
+        helperText="You can update this preference later."
         errorText={invalid ? 'Review your contact method.' : undefined}
         onValueChange={({ value: proposed }) => {
           setLastProposal(`Proposed value: ${proposed ?? 'none'}`);
@@ -139,7 +136,7 @@ export default function RadioGroupScreen() {
         options={options}
         value="email"
         disabled
-        helpText="The selected value remains visible but cannot be changed."
+        helperText="The selected value remains visible but cannot be changed."
       />
     </ScrollView>
   );

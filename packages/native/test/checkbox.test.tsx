@@ -153,13 +153,35 @@ describe('Checkbox (native)', () => {
     expect(styleOf(box).borderColor).toBe('orange');
   });
 
+  it('ignores whitespace-only errorText while invalid stays independent', async () => {
+    Object.assign(Platform, { OS: 'web' });
+    let subject: HTMLElement | null | undefined = await render(
+      <Checkbox label="Choose option" helperText="Optional." errorText="   " testID="subject" />
+    );
+    expect(subject?.hasAttribute('aria-invalid')).toBe(false);
+    expect(subject?.getAttribute('aria-describedby')).toBe('Optional.');
+    expect(container?.querySelector('[aria-live="polite"]')).toBeNull();
+    subject = await rerender(
+      <Checkbox label="Choose option" invalid errorText="   " testID="subject" />
+    );
+    expect(subject?.getAttribute('aria-invalid')).toBe('true');
+    expect(container?.querySelector('[aria-live="polite"]')).toBeNull();
+    subject = await rerender(
+      <Checkbox label="Choose option" errorText="Selection is required." testID="subject" />
+    );
+    expect(subject?.getAttribute('aria-invalid')).toBe('true');
+    expect(container?.querySelector('[aria-live="polite"]')?.textContent).toBe(
+      'Selection is required.'
+    );
+  });
+
   it('exposes checkbox role, accessible label, mixed state and descriptive text', async () => {
     Object.assign(Platform, { OS: 'android' });
     const subject = await render(
       <Checkbox
         label="Choose option"
         indeterminate
-        helpText="Optional information."
+        helperText="Optional information."
         errorText="Selection is required."
         testID="subject"
       />
@@ -170,8 +192,8 @@ describe('Checkbox (native)', () => {
     expect(subject?.getAttribute('aria-description')).toContain('Selection is required');
   });
 
-  it('keeps touch targets at least 44pt for small and numeric sizes', async () => {
-    for (const size of ['sm', 12] as const) {
+  it('keeps touch targets at least 44pt for every semantic size', async () => {
+    for (const size of ['sm', 'md', 'lg'] as const) {
       const subject = await render(<Checkbox label="Accept terms" size={size} testID="subject" />);
       expect(styleOf(subject as Element).minHeight).toBe(44);
       await act(async () => root?.render(null));
@@ -223,9 +245,9 @@ describe('Checkbox (native)', () => {
     expect(subject?.getAttribute('aria-checked')).toBe('false');
   });
 
-  it('rejects invalid custom sizes', async () => {
-    await expect(render(<Checkbox label="Accept terms" size={0} />)).rejects.toThrow(
-      /Checkbox size/
-    );
+  it('rejects numeric sizes', async () => {
+    await expect(
+      render(<Checkbox label="Accept terms" size={20 as unknown as 'md'} />)
+    ).rejects.toThrow(/Checkbox size must be sm, md or lg/);
   });
 });

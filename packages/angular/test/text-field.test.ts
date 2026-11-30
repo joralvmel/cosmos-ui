@@ -22,10 +22,11 @@ class HostComponent {}
 @Component({
   imports: [CosmTextFieldComponent],
   template:
-    '<cosm-text-field label="Icons" [iconFocusScope]="scope()" [style.--cosm-text-field-start-icon-color]="color()"></cosm-text-field>',
+    '<cosm-text-field label="Icons" [helperText]="helper()" [errorText]="error()" [style.--cosm-text-field-start-icon-color]="color()"></cosm-text-field>',
 })
 class IconHostComponent {
-  scope = signal<'input' | 'control'>('input');
+  helper = signal('Use a work address');
+  error = signal('Enter a valid email.');
   color = signal('red');
 }
 
@@ -58,21 +59,23 @@ function componentOf<T>(fixture: ComponentFixture<T>): CosmTextFieldComponent {
 }
 
 describe('CosmTextFieldComponent', () => {
-  it('updates icon focus scope and CSS color bindings without taking ownership of behavior', async () => {
+  it('forwards helper/error text and CSS color bindings without taking ownership of behavior', async () => {
     await TestBed.configureTestingModule({ imports: [IconHostComponent] }).compileComponents();
     const fixture = TestBed.createComponent(IconHostComponent);
     fixture.detectChanges();
     await fixture.whenStable();
     const el = componentOf(fixture).element;
     await el.updateComplete;
-    expect(el.getAttribute('icon-focus-scope')).toBe('input');
+    expect(el.helperText).toBe('Use a work address');
+    expect(el.errorText).toBe('Enter a valid email.');
+    expect(innerInput(el).getAttribute('aria-invalid')).toBe('true');
     expect(el.style.getPropertyValue('--cosm-text-field-start-icon-color')).toBe('red');
-    fixture.componentInstance.scope.set('control');
+    fixture.componentInstance.error.set('');
     fixture.componentInstance.color.set('blue');
     fixture.detectChanges();
     await fixture.whenStable();
     await el.updateComplete;
-    expect(el.iconFocusScope).toBe('control');
+    expect(innerInput(el).hasAttribute('aria-invalid')).toBe(false);
     expect(el.style.getPropertyValue('--cosm-text-field-start-icon-color')).toBe('blue');
   });
 
@@ -140,6 +143,10 @@ describe('CosmTextFieldComponent', () => {
         expect(innerInput(el).selectionStart).toBe(scenario.expected.selectionStart);
       if (scenario.expected.passwordVisible !== undefined)
         expect(innerInput(el).type).toBe(scenario.expected.passwordVisible ? 'text' : 'password');
+      if (scenario.expected.invalid !== undefined)
+        expect(innerInput(el).getAttribute('aria-invalid')).toBe(
+          scenario.expected.invalid ? 'true' : null
+        );
     });
   }
 

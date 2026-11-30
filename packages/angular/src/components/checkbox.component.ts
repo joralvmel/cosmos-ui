@@ -50,8 +50,8 @@ export class CosmCheckboxComponent implements ControlValueAccessor {
   @Input({ required: true }) set label(value: Props['label']) {
     this.element.label = value;
   }
-  @Input({ transform: booleanAttribute }) set hideLabel(value: boolean) {
-    this.element.hideLabel = value;
+  @Input({ transform: booleanAttribute }) set labelHidden(value: boolean) {
+    this.element.labelHidden = value;
   }
   /** A direct checked input is controlled; Angular Forms writes use `writeValue`. */
   @Input() set checked(value: Props['checked']) {
@@ -76,8 +76,8 @@ export class CosmCheckboxComponent implements ControlValueAccessor {
   @Input({ transform: booleanAttribute }) set invalid(value: boolean) {
     this.element.invalid = value;
   }
-  @Input() set helpText(value: Props['helpText']) {
-    this.element.helpText = value ?? '';
+  @Input() set helperText(value: Props['helperText']) {
+    this.element.helperText = value ?? '';
   }
   @Input() set errorText(value: Props['errorText']) {
     this.element.errorText = value ?? '';

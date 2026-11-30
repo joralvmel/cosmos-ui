@@ -84,8 +84,8 @@ export class CosmRadioGroupComponent implements ControlValueAccessor {
   @Input({ transform: booleanAttribute }) set invalid(value: boolean) {
     this.element.invalid = value;
   }
-  @Input() set helpText(value: Props['helpText']) {
-    this.element.helpText = value ?? '';
+  @Input() set helperText(value: Props['helperText']) {
+    this.element.helperText = value ?? '';
   }
   @Input() set errorText(value: Props['errorText']) {
     this.element.errorText = value ?? '';

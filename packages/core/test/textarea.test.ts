@@ -25,6 +25,13 @@ describe('textarea contract', () => {
     });
   });
 
+  it('uses the shared form-field vocabulary', () => {
+    const names = propNames(textareaContract, 'web');
+    expect(names).toEqual(expect.arrayContaining(['helperText', 'errorText', 'invalid']));
+    expect(names).not.toContain('helpText');
+    expect(names).not.toContain('error');
+  });
+
   it('maps value proposals and exposes web-only form names', () => {
     expect(eventNames(textareaContract, 'dom')).toEqual(['cosm-change']);
     expect(eventNames(textareaContract, 'react')).toEqual(['onChange']);

@@ -25,7 +25,7 @@ export const switchContract = defineContract({
       required: true,
       description: 'Required nonempty accessible name; remains stable in both states.',
     },
-    hideLabel: {
+    labelHidden: {
       type: 'boolean',
       default: false,
       reflect: true,
@@ -43,13 +43,12 @@ export const switchContract = defineContract({
       description: 'Initial autonomous checked value; later changes do not reset it.',
     },
     size: {
-      type: 'union',
-      variants: [{ type: 'enum', values: ['sm', 'md', 'lg'] }, { type: 'number' }],
+      type: 'enum',
+      values: ['sm', 'md', 'lg'],
       default: 'md',
       reflect: true,
       platforms: ['web', 'react', 'angular'],
-      description:
-        'Web visual size preset or positive finite CSS-pixel size. Native uses system Switch sizing; numeric sizes do not scale it.',
+      description: 'Small, medium or large web switch. Native uses system Switch sizing.',
     },
     disabled: {
       type: 'boolean',
@@ -64,7 +63,7 @@ export const switchContract = defineContract({
       description:
         'Externally supplied invalid presentation. Does not change checked state or form validity; native uses danger colors without an equivalent system invalid trait.',
     },
-    helpText: {
+    helperText: {
       type: 'string',
       description: 'Optional consumer-localized supporting text associated with the switch.',
     },

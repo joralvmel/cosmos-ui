@@ -13,7 +13,7 @@ export const textareaContract = defineContract({
   name: 'textarea',
   tag: 'cosm-textarea',
   description:
-    'Accepts multiline plain text with an accessible label, optional help and error text, and native form behavior on the web.',
+    'Accepts multiline plain text with an accessible label, optional helper and error text, and native form behavior on the web.',
   role: 'textbox',
   pattern: 'https://html.spec.whatwg.org/multipage/form-elements.html#the-textarea-element',
   props: {
@@ -65,20 +65,21 @@ export const textareaContract = defineContract({
       type: 'string',
       description: 'Short input hint; it never replaces the accessible label.',
     },
-    helpText: {
+    helperText: {
       type: 'string',
       description: 'Optional supporting text associated with the editable control.',
     },
-    error: {
+    errorText: {
       type: 'string',
-      description: 'Optional externally supplied error text associated with the editable control.',
+      description:
+        'Optional consumer-localized error text associated with the editable control; a nonempty trimmed value also exposes invalid state.',
     },
     invalid: {
       type: 'boolean',
       default: false,
       reflect: true,
       description:
-        'External invalid state, independent of browser constraints or consumer business validation.',
+        'External invalid state when the visible error is supplied elsewhere, independent of browser constraints or consumer business validation.',
     },
     required: {
       type: 'boolean',

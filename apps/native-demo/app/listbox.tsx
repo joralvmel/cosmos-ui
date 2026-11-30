@@ -36,7 +36,7 @@ const groupedItems: readonly ListboxItem<IconDefinition>[] = [
 const flatItems: readonly ListboxItem<IconDefinition>[] = groupedItems.flatMap(item =>
   'options' in item ? item.options : [item]
 );
-const sizeOptions = ['sm', 'md', 'lg', 56] as const;
+const sizeOptions = ['sm', 'md', 'lg'] as const;
 const variants = ['plain', 'outlined'] as const;
 
 interface ControlProps {
@@ -157,7 +157,7 @@ export default function ListboxScreen() {
         />
         <Control
           label="Size"
-          value={String(currentSize)}
+          value={currentSize}
           onPress={() => setSizeIndex(index => (index + 1) % sizeOptions.length)}
         />
         <Control

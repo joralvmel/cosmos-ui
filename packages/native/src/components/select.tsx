@@ -53,7 +53,7 @@ export const selectPropNames = [
   'disabled',
   'required',
   'invalid',
-  'helpText',
+  'helperText',
   'errorText',
 ] as const satisfies readonly (keyof ContractSelectProps)[];
 
@@ -72,7 +72,7 @@ export function Select({
   disabled = selectContract.props.disabled.default,
   required = selectContract.props.required.default,
   invalid = selectContract.props.invalid.default,
-  helpText,
+  helperText,
   errorText,
   onValueChange,
   style,
@@ -88,7 +88,8 @@ export function Select({
   const options = useMemo(() => getListboxOptions(items), [items]);
   const currentValue = value === undefined ? ownedValue : value;
   const selected = options.find(option => option.value === currentValue);
-  const currentInvalid = invalid || Boolean(errorText);
+  const visibleErrorText = errorText?.trim() ? errorText : undefined;
+  const currentInvalid = invalid || Boolean(visibleErrorText);
 
   if (typeof label !== 'string' || !label.trim()) {
     throw new TypeError('Select requires a non-empty label.');
@@ -127,7 +128,7 @@ export function Select({
   }
   const triggerMinHeight = Math.max(MIN_TOUCH_TARGET, controlHeight, customMinHeight ?? 0);
   const textSize = theme.text[size];
-  const description = errorText || helpText;
+  const description = visibleErrorText || helperText;
   const optionValues = currentValue === null ? [] : [currentValue];
 
   return (
@@ -237,9 +238,9 @@ export function Select({
       </View>
       {description ? (
         <Text
-          accessibilityLiveRegion={errorText ? 'polite' : 'none'}
+          accessibilityLiveRegion={visibleErrorText ? 'polite' : 'none'}
           style={{
-            color: errorText ? theme.colors.danger : theme.colors['fg-muted'],
+            color: visibleErrorText ? theme.colors.danger : theme.colors['fg-muted'],
             fontSize: theme.text.sm,
           }}
         >

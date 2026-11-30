@@ -1,11 +1,6 @@
-/** Validates the shared semantic or custom visual-size contract. */
+/** Validates the shared semantic visual-size contract (`sm`, `md` or `lg`). */
 export function validateSize(size: unknown, component: string): void {
-  if (
-    size !== 'sm' &&
-    size !== 'md' &&
-    size !== 'lg' &&
-    !(typeof size === 'number' && Number.isFinite(size) && size > 0)
-  ) {
-    throw new TypeError(`${component} size must be sm, md, lg or a positive finite number.`);
+  if (size !== 'sm' && size !== 'md' && size !== 'lg') {
+    throw new TypeError(`${component} size must be sm, md or lg.`);
   }
 }

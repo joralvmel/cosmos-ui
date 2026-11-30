@@ -91,16 +91,17 @@ export const selectContract = defineContract({
       type: 'boolean',
       default: false,
       reflect: true,
-      description: 'Externally supplied invalid presentation state.',
+      description:
+        'Externally supplied invalid presentation state when the visible error is supplied elsewhere.',
     },
-    helpText: {
+    helperText: {
       type: 'string',
       description: 'Optional supporting text associated with the control.',
     },
     errorText: {
       type: 'string',
       description:
-        'Optional consumer-localized error text; a nonempty value also exposes invalid state.',
+        'Optional consumer-localized error text; a nonempty trimmed value also exposes invalid state.',
     },
     name: {
       type: 'string',

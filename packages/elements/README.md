@@ -30,10 +30,8 @@ import '@joralvmel/cosmos-elements/button';
 The Custom Elements Manifest is published as `@joralvmel/cosmos-elements/custom-elements.json`.
 
 Text-field start/end icons support independent `--cosm-text-field-start-icon-color` and
-`--cosm-text-field-end-icon-color` hooks, with optional `-focus-color` equivalents replacing
-`-color`. `icon-focus-scope="control"` (default) includes the input and action buttons;
-`"input"` limits those focus colors to the editable input. Unset hooks preserve existing colors;
-affixes and action icons are unaffected.
+`--cosm-text-field-end-icon-color` hooks. Unset hooks preserve existing colors; affixes and action
+icons are unaffected.
 
 Text fields default to `20ch` wide, capped at the container width. Set CSS `width` to fit your
 layout. Clear/reveal actions and decorations take space inside the field without changing its width.

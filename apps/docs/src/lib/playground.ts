@@ -58,7 +58,6 @@ export interface PlaygroundLabels {
   advanced?: string;
   none?: string;
   customSize?: string;
-  customHeight?: string;
   textFieldInvalid?: string;
   iconButtonLabel?: string;
   iconButtonInvalid?: string;
@@ -100,8 +99,6 @@ export interface PlaygroundLabels {
   listboxLabel?: string;
   radioGroupLabel?: string;
   radioGroupExamples?: Record<string, string>;
-  radioGroupCustomSize?: string;
-  radioGroupSizeInvalid?: string;
   radioGroupInvalid?: string;
   listboxInvalid?: string;
   selectLabel?: string;
@@ -401,26 +398,6 @@ export function initPlayground(
     'startIcon',
     'endIcon',
   ]);
-  const customHeightLabel = element('label');
-  const radioGroup = contract.name === 'radio-group';
-  customHeightLabel.append(
-    element(
-      'span',
-      {},
-      radioGroup
-        ? (labels.radioGroupCustomSize ?? 'Custom indicator size (px)')
-        : (labels.customHeight ?? 'Custom minimum height')
-    )
-  );
-  const customHeight = element('input', {
-    type: 'number',
-    min: radioGroup ? '0' : '1',
-    step: 'any',
-    value: radioGroup ? '28' : '56',
-  });
-  if (radioGroup) customHeight.dataset.radioGroupCustomSize = '';
-  customHeightLabel.append(customHeight);
-  customHeightLabel.hidden = true;
   const referenceStatus = element('span', { role: 'status', 'aria-live': 'polite' });
   let referenceRequest = 0;
   const refreshControls: (() => void)[] = [];
@@ -488,12 +465,9 @@ export function initPlayground(
       spec.type === 'union'
         ? spec.variants.flatMap(variant => (variant.type === 'enum' ? variant.values : []))
         : [];
-    const fieldSize =
-      (contract.name === 'text-field' || contract.name === 'listbox' || radioGroup) &&
-      name === 'size';
     const enumUnion =
       spec.type === 'union' && spec.variants.every(variant => variant.type === 'enum');
-    if (spec.type === 'string' || (spec.type === 'union' && !enumUnion && !fieldSize)) {
+    if (spec.type === 'string' || (spec.type === 'union' && !enumUnion)) {
       const control = element('cosm-text-field');
       control.classList.add('cosm-playground-text-control');
       control.label = paintLabel;
@@ -519,7 +493,7 @@ export function initPlayground(
     const label = element('label');
     label.append(element('span', {}, paintLabel));
     let control: HTMLInputElement | HTMLSelectElement | CosmSelect;
-    if (spec.type === 'enum' || spec.type === 'reference' || fieldSize || enumUnion) {
+    if (spec.type === 'enum' || spec.type === 'reference' || enumUnion) {
       const catalog =
         spec.type === 'reference' ? options.referenceCatalogs?.[spec.reference] : undefined;
       if (catalog?.preview) label.hidden = true;
@@ -555,9 +529,6 @@ export function initPlayground(
               ? (labels.selectValues?.[value] ?? value)
               : value,
         ]);
-      }
-      if (fieldSize) {
-        choicesWithLabels.push(['custom', labels.customSize ?? 'Custom']);
       }
       if (catalog) {
         const nativeSelect = element('select');
@@ -641,7 +612,7 @@ export function initPlayground(
           },
           `${choices.length} ${labels.iconResults ?? 'icons found'}`
         );
-        searchInput.helpText = results.textContent ?? '';
+        searchInput.helperText = results.textContent ?? '';
         const iconSelect = control as HTMLSelectElement;
         const gallery = element('div', {
           class: 'cosm-icon-gallery',
@@ -780,7 +751,7 @@ export function initPlayground(
           for (const item of matches)
             iconSelect.append(element('option', { value: item.name }, item.name));
           results.textContent = `${matches.length} ${labels.iconResults ?? 'icons found'}`;
-          searchInput.helpText = results.textContent;
+          searchInput.helperText = results.textContent;
           if (catalog.preview) {
             gallery.replaceChildren();
             shown = 0;
@@ -838,14 +809,6 @@ export function initPlayground(
         const selected = normalizeSelectValue(
           (event as CustomEvent<{ value: string | null }>).detail.value
         );
-        if (fieldSize) {
-          customHeightLabel.hidden = selected !== 'custom';
-          controller.set(
-            name,
-            selected === 'custom' ? Number(customHeight.value) : (selected ?? undefined)
-          );
-          return;
-        }
         const value =
           selected === null
             ? undefined
@@ -857,16 +820,6 @@ export function initPlayground(
         controller.set(name, value);
       });
       refreshControls.push(() => {
-        if (fieldSize) {
-          const current = String(values[name] ?? '');
-          control.value = control.items.some(option => option.value === current)
-            ? current
-            : 'custom';
-          customHeightLabel.hidden = control.value !== 'custom';
-          if (control.value === 'custom' && values[name] !== undefined)
-            customHeight.value = String(values[name]);
-          return;
-        }
         const current = String(values[name] ?? '');
         control.value =
           control.items.some(option => option.value === current) && current ? current : null;
@@ -875,14 +828,6 @@ export function initPlayground(
     } else {
       control.addEventListener('input', () => {
         const input = control;
-        if (fieldSize) {
-          customHeightLabel.hidden = control.value !== 'custom';
-          controller.set(
-            name,
-            control.value === 'custom' ? Number(customHeight.value) : control.value
-          );
-          return;
-        }
         const value =
           spec.type === 'boolean' && contract.states.some(state => state.prop === name)
             ? input.value === ''
@@ -910,11 +855,7 @@ export function initPlayground(
       else if (iconToolbar && name !== 'icon') iconToolbar.append(label);
       else fieldset.append(label);
     }
-    if (fieldSize) fieldset.append(customHeightLabel);
   }
-  customHeight.addEventListener('input', () => {
-    controller.set('size', Number(customHeight.value));
-  });
   if (contract.name === 'dialog') {
     const sample = select(
       labels.dialogSampleLabel ?? 'Example',
@@ -1244,8 +1185,8 @@ export function initPlayground(
           if (typeof next.label !== 'string' || !next.label.trim()) {
             throw new TypeError(labels.listboxInvalid ?? 'Enter a non-empty label.');
           }
-          if (typeof next.size !== 'string' && typeof next.size !== 'number') {
-            throw new TypeError(labels.listboxInvalid ?? 'Enter a positive option height.');
+          if (typeof next.size !== 'string') {
+            throw new TypeError(labels.listboxInvalid ?? 'Choose a semantic size.');
           }
           validateListboxSize(next.size);
           if (next.selectionMode !== 'single' && next.selectionMode !== 'multiple') {
@@ -1294,12 +1235,7 @@ export function initPlayground(
         }
       }
       if (contract.name === 'text-field' || contract.name === 'switch') {
-        const invalidSize =
-          name === 'size' &&
-          value !== 'sm' &&
-          value !== 'md' &&
-          value !== 'lg' &&
-          !(typeof value === 'number' && Number.isFinite(value) && value > 0);
+        const invalidSize = name === 'size' && value !== 'sm' && value !== 'md' && value !== 'lg';
         const actionLabels = ['clearLabel', 'revealPasswordLabel', 'hidePasswordLabel'];
         const invalidLabel =
           (name === 'label' || actionLabels.includes(name)) &&
@@ -1311,9 +1247,9 @@ export function initPlayground(
         if (invalidSize || invalidLabel || invalidLength) {
           referenceStatus.textContent =
             contract.name === 'switch'
-              ? (labels.switchInvalid ?? 'Use a non-empty label and a positive size.')
+              ? (labels.switchInvalid ?? 'Use a non-empty label and a semantic size.')
               : (labels.textFieldInvalid ??
-                'Enter a non-empty label or a valid positive size/length.');
+                'Enter a non-empty label, a semantic size or a valid length.');
           return;
         }
         referenceStatus.textContent = '';
@@ -1375,7 +1311,7 @@ export function initPlayground(
             validateSize(value, 'RadioGroup');
           } catch (error) {
             if (!(error instanceof TypeError)) throw error;
-            referenceStatus.textContent = labels.radioGroupSizeInvalid ?? error.message;
+            referenceStatus.textContent = error.message;
             return;
           }
         }

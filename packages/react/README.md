@@ -60,9 +60,8 @@ import { Textarea } from '@joralvmel/cosmos-react';
 ```
 
 For independent icon colors, put the text-field CSS hooks on a `className` or `style`:
-`--cosm-text-field-start-icon-color`, `--cosm-text-field-start-icon-focus-color`, and the corresponding
-`end-icon` hooks. `iconFocusScope="control"` (default) includes input/action focus; `"input"` limits
-focus colors to the editable input. Focus overrides are optional and do not recolor action icons.
+`--cosm-text-field-start-icon-color` and `--cosm-text-field-end-icon-color`. They do not recolor
+affixes or action icons.
 
 ## License
 

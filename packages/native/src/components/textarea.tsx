@@ -55,8 +55,8 @@ export const textareaPropNames = [
   'variant',
   'size',
   'placeholder',
-  'helpText',
-  'error',
+  'helperText',
+  'errorText',
   'invalid',
   'required',
   'disabled',
@@ -76,8 +76,8 @@ export function Textarea({
   variant = textareaContract.props.variant.default,
   size = textareaContract.props.size.default,
   placeholder,
-  helpText,
-  error,
+  helperText,
+  errorText,
   invalid = textareaContract.props.invalid.default,
   required = textareaContract.props.required.default,
   disabled = textareaContract.props.disabled.default,
@@ -99,8 +99,11 @@ export function Textarea({
   const descriptionId = useId();
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const currentValue = value !== undefined ? value : ownedValue;
-  const isInvalid = invalid || Boolean(error);
-  const description = [required ? 'Required' : '', helpText, error].filter(Boolean).join('. ');
+  const shownError = errorText?.trim() ? errorText : undefined;
+  const isInvalid = invalid || Boolean(shownError);
+  const description = [required ? 'Required' : '', helperText, shownError]
+    .filter(Boolean)
+    .join('. ');
   const fontSize = theme.text[size];
   const lineHeight = fontSize * 1.5;
   const padding = theme.space.sm;
@@ -112,7 +115,7 @@ export function Textarea({
           'aria-invalid': isInvalid,
           'aria-readonly': readOnly || undefined,
           'aria-describedby':
-            [helpText && `${descriptionId}-help`, error && `${descriptionId}-error`]
+            [helperText && `${descriptionId}-help`, shownError && `${descriptionId}-error`]
               .filter(Boolean)
               .join(' ') || undefined,
         }
@@ -211,7 +214,7 @@ export function Textarea({
           ]}
         />
       </View>
-      {helpText && (
+      {helperText && (
         <Text
           nativeID={`${descriptionId}-help`}
           style={[
@@ -219,10 +222,10 @@ export function Textarea({
             helpStyle,
           ]}
         >
-          {helpText}
+          {helperText}
         </Text>
       )}
-      {error && (
+      {shownError && (
         <Text
           nativeID={`${descriptionId}-error`}
           accessibilityLiveRegion="polite"
@@ -231,7 +234,7 @@ export function Textarea({
             errorStyle,
           ]}
         >
-          {error}
+          {shownError}
         </Text>
       )}
     </View>

@@ -15,17 +15,6 @@ import '../icon/cosm-icon.js';
 type Props = ContractProps<typeof checkboxContract, 'web'>;
 export type CheckboxSize = NonNullable<Props['size']>;
 
-const sizeConverter = {
-  fromAttribute(value: string | null): CheckboxSize {
-    if (value === null) return 'md';
-    const number = Number(value);
-    return value.trim() !== '' && Number.isFinite(number) ? number : (value as CheckboxSize);
-  },
-  toAttribute(value: CheckboxSize): string {
-    return String(value);
-  },
-};
-
 let instance = 0;
 
 const styles = css`
@@ -63,8 +52,8 @@ const styles = css`
   }
   .box {
     display: grid;
-    width: var(--cosm-checkbox-size, var(--_custom-size, var(--_checkbox-size)));
-    height: var(--cosm-checkbox-size, var(--_custom-size, var(--_checkbox-size)));
+    width: var(--cosm-checkbox-size, var(--_checkbox-size));
+    height: var(--cosm-checkbox-size, var(--_checkbox-size));
     flex: none;
     place-items: center;
     box-sizing: border-box;
@@ -111,7 +100,7 @@ const styles = css`
   .message {
     display: block;
     overflow-wrap: anywhere;
-    margin-inline-start: calc(var(--cosm-checkbox-size, var(--_custom-size, var(--_checkbox-size))) + var(--cosm-checkbox-gap, var(--cosm-space-sm, 0.5rem)));
+    margin-inline-start: calc(var(--cosm-checkbox-size, var(--_checkbox-size)) + var(--cosm-checkbox-gap, var(--cosm-space-sm, 0.5rem)));
     margin-block-start: var(--cosm-space-2xs, 0.125rem);
     color: var(--cosm-fg-muted, oklch(0.48 0.01 268));
     font-size: var(--cosm-text-xs, 0.75rem);
@@ -199,15 +188,15 @@ export class CosmCheckbox extends CosmElement {
 
   static override properties = {
     label: {},
-    hideLabel: { type: Boolean, reflect: true, attribute: 'hide-label' },
+    labelHidden: { type: Boolean, reflect: true, attribute: 'label-hidden' },
     checked: { type: Boolean, noAccessor: true },
     defaultChecked: { type: Boolean, attribute: 'default-checked' },
     indeterminate: { type: Boolean, reflect: true },
-    size: { reflect: true, converter: sizeConverter },
+    size: { reflect: true },
     disabled: { type: Boolean, reflect: true },
     required: { type: Boolean, reflect: true },
     invalid: { type: Boolean, reflect: true },
-    helpText: { attribute: 'help-text' },
+    helperText: { attribute: 'helper-text' },
     errorText: { attribute: 'error-text' },
     name: { reflect: true },
     value: {},
@@ -216,14 +205,14 @@ export class CosmCheckbox extends CosmElement {
   static override styles = [boxSizing, focusRing, styles];
 
   declare label: NonNullable<Props['label']>;
-  declare hideLabel: NonNullable<Props['hideLabel']>;
+  declare labelHidden: NonNullable<Props['labelHidden']>;
   declare defaultChecked: NonNullable<Props['defaultChecked']>;
   declare indeterminate: NonNullable<Props['indeterminate']>;
   declare size: CheckboxSize;
   declare disabled: NonNullable<Props['disabled']>;
   declare required: NonNullable<Props['required']>;
   declare invalid: NonNullable<Props['invalid']>;
-  declare helpText: NonNullable<Props['helpText']>;
+  declare helperText: NonNullable<Props['helperText']>;
   declare errorText: NonNullable<Props['errorText']>;
   declare name: Props['name'];
   declare value: NonNullable<Props['value']>;
@@ -243,7 +232,7 @@ export class CosmCheckbox extends CosmElement {
     super();
     const props = checkboxContract.props;
     this.label = '';
-    this.hideLabel = props.hideLabel.default;
+    this.labelHidden = props.labelHidden.default;
     this.#checked = props.defaultChecked.default;
     this.defaultChecked = props.defaultChecked.default;
     this.indeterminate = props.indeterminate.default;
@@ -251,7 +240,7 @@ export class CosmCheckbox extends CosmElement {
     this.disabled = props.disabled.default;
     this.required = props.required.default;
     this.invalid = props.invalid.default;
-    this.helpText = '';
+    this.helperText = '';
     this.errorText = '';
     this.name = undefined;
     this.value = props.value.default;
@@ -340,7 +329,7 @@ export class CosmCheckbox extends CosmElement {
       throw new TypeError('Checkbox requires a non-empty label.');
     }
     for (const [name, value] of [
-      ['hideLabel', this.hideLabel],
+      ['labelHidden', this.labelHidden],
       ['indeterminate', this.indeterminate],
       ['disabled', this.disabled],
       ['required', this.required],
@@ -355,8 +344,6 @@ export class CosmCheckbox extends CosmElement {
     ) {
       throw new TypeError('Checkbox name and value must be strings.');
     }
-    if (typeof this.size === 'number') this.style.setProperty('--_custom-size', `${this.size}px`);
-    else this.style.removeProperty('--_custom-size');
     if (!this.#initialized) {
       if (!this.checkedControlled) this.#setChecked(this.defaultChecked);
       this.#initialized = true;
@@ -422,12 +409,13 @@ export class CosmCheckbox extends CosmElement {
   };
 
   protected override render() {
-    const invalid = this.invalid || Boolean(this.errorText);
+    const errorText = this.errorText?.trim() ? this.errorText : '';
+    const invalid = this.invalid || Boolean(errorText);
     const input = this.#input();
     const nativeInvalid = this.#showNativeError && !(input?.validity.valid ?? true);
-    const shownError = this.errorText || (nativeInvalid ? input?.validationMessage : '') || '';
+    const shownError = errorText || (nativeInvalid ? input?.validationMessage : '') || '';
     const describedBy = [
-      this.helpText ? `${this.#id}-help` : '',
+      this.helperText ? `${this.#id}-help` : '',
       shownError ? `${this.#id}-error` : '',
     ]
       .filter(Boolean)
@@ -465,14 +453,14 @@ export class CosmCheckbox extends CosmElement {
                 : nothing
           }
         </span>
-        <span part="label" class=${this.hideLabel ? 'label label-hidden' : 'label'}>
+        <span part="label" class=${this.labelHidden ? 'label label-hidden' : 'label'}>
           ${this.label}<slot></slot>
         </span>
       </label>
       ${
-        this.helpText
+        this.helperText
           ? html`<span part="help-text" class="message" id=${`${this.#id}-help`}
-            >${this.helpText}</span
+            >${this.helperText}</span
           >`
           : nothing
       }

@@ -42,7 +42,9 @@ popup está expandido; el chevron gira al abrirlo.
 
 Web, React y Angular usan el mismo Web Component asociado a formularios. Admite `name`, validación
 de `required`, fieldsets deshabilitados y reinicio del formulario. React Native no tiene el ciclo
-de vida de formularios HTML; proporciona directamente texto localizado de ayuda o error.
+de vida de formularios HTML; proporciona directamente texto localizado de ayuda o error. Un `errorText` no vacío también marca el
+control como no válido; un `errorText` formado solo por espacios se ignora, e `invalid` sigue
+disponible para errores mostrados en otro lugar.
 
 <SelectExamples kind="states" />
 

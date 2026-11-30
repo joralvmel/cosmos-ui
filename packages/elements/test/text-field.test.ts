@@ -80,6 +80,10 @@ describe('cosm-text-field: shared scenarios', () => {
         expect(el.shadowRoot?.activeElement ?? document.activeElement).toBe(input(el));
       if (scenario.expected.passwordVisible !== undefined)
         expect(input(el).type).toBe(scenario.expected.passwordVisible ? 'text' : 'password');
+      if (scenario.expected.invalid !== undefined)
+        expect(input(el).getAttribute('aria-invalid')).toBe(
+          scenario.expected.invalid ? 'true' : null
+        );
     });
   }
 });
@@ -97,27 +101,9 @@ describe('cosm-text-field: contract drift', () => {
 });
 
 describe('cosm-text-field', () => {
-  it('restores whole-control scope when the optional attribute or property is cleared', async () => {
+  it('associates the label and helper/error text with the editable control', async () => {
     const el = await fixture<CosmTextField>(
-      '<cosm-text-field label="Icons" icon-focus-scope="input"></cosm-text-field>'
-    );
-    el.removeAttribute('icon-focus-scope');
-    await el.updateComplete;
-    expect(el.iconFocusScope).toBe('control');
-    el.iconFocusScope = undefined;
-    await el.updateComplete;
-    expect(el.hasAttribute('icon-focus-scope')).toBe(false);
-  });
-
-  it('rejects unsupported icon focus scopes rather than silently ignoring focus colors', async () => {
-    const el = await fixture<CosmTextField>('<cosm-text-field label="Icons"></cosm-text-field>');
-    el.setAttribute('icon-focus-scope', 'unsupported');
-    await expect(el.updateComplete).rejects.toThrow('iconFocusScope must be control or input');
-  });
-
-  it('associates the label and supporting/error content with the editable control', async () => {
-    const el = await fixture<CosmTextField>(
-      '<cosm-text-field label="Email" help-text="Use a work address" error="Not valid" invalid></cosm-text-field>'
+      '<cosm-text-field label="Email" helper-text="Use a work address" error-text="Not valid"></cosm-text-field>'
     );
     const field = input(el);
     const label = el.shadowRoot?.querySelector<HTMLLabelElement>('[part="label"]');
@@ -170,14 +156,13 @@ describe('cosm-text-field', () => {
     ).toEqual(['search', 'search']);
   });
 
-  it('uses the requested numeric minimum height without changing semantic size', async () => {
+  it('reflects semantic sizes and rejects numeric sizes', async () => {
     const el = await fixture<CosmTextField>(
-      '<cosm-text-field label="Custom size"></cosm-text-field>'
+      '<cosm-text-field label="Size" size="lg"></cosm-text-field>'
     );
-    el.size = 56;
-    await el.updateComplete;
-    expect(el.size).toBe(56);
-    expect(el.style.getPropertyValue('--_minimum-height')).toBe('56px');
+    expect(el.size).toBe('lg');
+    (el as unknown as { size: unknown }).size = 56;
+    await expect(el.updateComplete).rejects.toThrow('Text field size must be sm, md or lg.');
   });
 
   it('exposes native validity and associated constraint errors', async () => {

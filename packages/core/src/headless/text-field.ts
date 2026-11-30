@@ -3,7 +3,7 @@ export interface TextFieldStateInput {
   disabled?: boolean | undefined;
   readOnly?: boolean | undefined;
   invalid?: boolean | undefined;
-  error?: string | undefined;
+  errorText?: string | undefined;
   clearable?: boolean | undefined;
   passwordReveal?: boolean | undefined;
   type?: 'text' | 'email' | 'password' | 'tel' | 'url' | 'search' | undefined;
@@ -14,7 +14,7 @@ export interface TextFieldState {
   editable: boolean;
   /** Whether the field is disabled rather than merely read-only. */
   disabled: boolean;
-  /** External invalid state or a non-empty external error message. */
+  /** External invalid state or a nonempty trimmed error message. */
   invalid: boolean;
   /** Whether an enabled clear action should be shown for the current text. */
   showClearAction: boolean;
@@ -28,7 +28,7 @@ export function getTextFieldState({
   disabled = false,
   readOnly = false,
   invalid = false,
-  error,
+  errorText,
   clearable = false,
   passwordReveal = false,
   type = 'text',
@@ -38,7 +38,7 @@ export function getTextFieldState({
   return {
     editable,
     disabled,
-    invalid: invalid || Boolean(error),
+    invalid: invalid || Boolean(errorText?.trim()),
     showClearAction: editable && clearable && value.length > 0,
     showPasswordReveal: editable && passwordReveal && type === 'password',
   };

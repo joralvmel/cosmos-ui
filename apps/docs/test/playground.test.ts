@@ -528,11 +528,11 @@ describe('Playground', () => {
       expect(controller.code(platform)).toContain('Activar notificaciones');
     }
 
-    controller.set('size', 27);
+    controller.set('size', 'lg');
     controller.set('checked', false);
-    expect(controller.code('html')).toContain('size="27"');
-    expect(controller.code('react')).toContain('size={27}');
-    expect(controller.code('angular')).toContain('[size]="27"');
+    expect(controller.code('html')).toContain('size="lg"');
+    expect(controller.code('react')).toContain('size="lg"');
+    expect(controller.code('angular')).toContain('size="lg"');
     expect(controller.code('native')).not.toMatch(/\b(?:size|name|value)=/);
     expect(controller.code('native')).toContain('checked={false}');
     const invalid = root.querySelector<CosmSwitch>('cosm-switch[data-prop="invalid"]');
@@ -553,28 +553,24 @@ describe('Playground', () => {
     await activateSwitch(disabled);
     await target.updateComplete;
     expect(target.disabled).toBe(false);
-    const size = root.querySelector<CosmTextField>('cosm-text-field[data-prop="size"]');
-    if (!size) throw new Error('Missing Switch size editor');
-    await editTextField(size, '0');
-    await size.updateComplete;
-    expect(size.value).toBe('27');
-    expect(target.size).toBe(27);
-    await editTextField(size, '31');
+    const size = root.querySelector<CosmSelect>('cosm-select[data-prop="size"]');
+    if (!size) throw new Error('Missing Switch size select');
+    expect(size.items.map(item => item.value)).toEqual(['sm', 'md', 'lg']);
+    proposeSelect(size, 'sm');
     await target.updateComplete;
-    expect(target.size).toBe(31);
-    expect(controller.code('react')).toContain('size={31}');
-    controller.set('size', 27);
-    for (const invalid of [0, -1, Number.POSITIVE_INFINITY, 'wide']) {
+    expect(target.size).toBe('sm');
+    expect(controller.code('react')).toContain('size="sm"');
+    for (const invalid of [0, 27, Number.POSITIVE_INFINITY, 'wide']) {
       controller.set('size', invalid);
-      expect(target.size).toBe(27);
-      expect(root.textContent).toContain('non-empty label and a positive size');
+      expect(target.size).toBe('sm');
+      expect(root.textContent).toContain('non-empty label and a semantic size');
     }
     controller.set('label', '');
     expect(target.label).toBe('Activar notificaciones');
-    controller.set('size', 'sm');
+    controller.set('size', 'lg');
     await target.updateComplete;
-    expect(target.size).toBe('sm');
-    expect(root.textContent).not.toContain('non-empty label and a positive size');
+    expect(target.size).toBe('lg');
+    expect(root.textContent).not.toContain('non-empty label and a semantic size');
   });
 
   it('initializes the checkbox with a localized accessible label in the preview and snippets', async () => {
@@ -625,14 +621,11 @@ describe('Playground', () => {
     });
     const size = root.querySelector<CosmSelect>('[data-prop="size"]');
     if (!size) throw new Error('Missing indicator size control');
-    proposeSelect(size, 'custom');
-    const custom = root.querySelector<HTMLInputElement>('[data-radio-group-custom-size]');
-    if (!custom) throw new Error('Missing custom size control');
-    custom.value = '27.5';
-    custom.dispatchEvent(new Event('input'));
-    custom.value = '0';
-    custom.dispatchEvent(new Event('input'));
-    expect(controller.values.size).toBe(27.5);
+    expect(size.items.map(item => item.value)).toEqual(['sm', 'md', 'lg']);
+    expect(root.querySelector('[data-radio-group-custom-size]')).toBeNull();
+    proposeSelect(size, 'lg');
+    controller.set('size', 27.5);
+    expect(controller.values.size).toBe('lg');
     controller.set('options', 'plans');
     controller.set('defaultValue', 'plus');
     controller.set('value', 'premium');
@@ -645,18 +638,18 @@ describe('Playground', () => {
     await frequency?.updateComplete;
     expect(frequency?.value).toBeNull();
     expect(frequency?.defaultValue).toBeUndefined();
-    expect(frequency?.size).toBe(27.5);
-    expect(frequency?.getAttribute('size')).toBe('27.5');
+    expect(frequency?.size).toBe('lg');
+    expect(frequency?.getAttribute('size')).toBe('lg');
     expect(
       root
         .querySelector<CosmSelect>('[data-prop="value"]')
         ?.items.some(item => item.value === 'premium')
     ).toBe(false);
     expect(controller.code('native')).toContain('options={frequency}');
-    expect(controller.code('native')).toContain('size={27.5}');
+    expect(controller.code('native')).toContain('size="lg"');
   });
 
-  it('resolves collection controls, ownership and numeric sizes in the listbox preview', async () => {
+  it('resolves collection controls, ownership and semantic sizes in the listbox preview', async () => {
     const root = document.createElement('div');
     const target = document.createElement('cosm-listbox');
     target.dataset.playgroundTarget = '';
@@ -677,14 +670,14 @@ describe('Playground', () => {
     });
     controller.set('selectionMode', 'multiple');
     controller.set('selectedValues', 'apple-cherry');
-    controller.set('size', 57);
+    controller.set('size', 'lg');
     const current = root.querySelector('cosm-listbox');
     if (!current) throw new Error('Missing remounted Listbox');
     await current.updateComplete;
     expect(current.selectedValues).toEqual(['apple', 'cherry']);
-    expect(current.size).toBe(57);
+    expect(current.size).toBe('lg');
     expect(controller.code('html')).toContain('element.selectedValues = appleCherry;');
-    expect(controller.code('react')).toContain('size={57}');
+    expect(controller.code('react')).toContain('size="lg"');
     controller.set('selectionMode', 'single');
     expect(controller.values.selectionMode).toBe('multiple');
     expect(root.querySelector('[role="status"]')?.textContent).toBeTruthy();
@@ -697,8 +690,8 @@ describe('Playground', () => {
     expect(controller.code('native')).not.toContain('selectedValues={');
     controller.set('locale', '');
     expect(controller.values.locale).toBeUndefined();
-    controller.set('size', 0);
-    expect(controller.values.size).toBe(57);
+    controller.set('size', 57);
+    expect(controller.values.size).toBe('lg');
   });
 
   it('resolves Select collections, labels and controlled values across platform snippets', async () => {
@@ -1252,20 +1245,16 @@ describe('Playground', () => {
 
     const size = root.querySelector<CosmSelect>('cosm-select[data-prop="size"]');
     if (!size) throw new Error('missing size select');
-    proposeSelect(size, 'custom');
-    const height = root.querySelector<HTMLInputElement>('input[type="number"][step="any"]');
-    if (!height) throw new Error('missing custom height');
-    expect(height.parentElement?.hidden).toBe(false);
-    height.value = '72';
-    height.dispatchEvent(new Event('input'));
-    expect(target.size).toBe(72);
-    height.value = '-1';
-    height.dispatchEvent(new Event('input'));
-    expect(target.size).toBe(72);
-    expect(root.textContent).toContain('valid positive size');
+    expect(size.items.map(item => item.value)).toEqual(['sm', 'md', 'lg']);
+    expect(root.querySelector('input[type="number"][step="any"]')).toBeNull();
+    proposeSelect(size, 'lg');
+    expect(target.size).toBe('lg');
+    controller.set('size', 72);
+    expect(target.size).toBe('lg');
+    expect(root.textContent).toContain('semantic size');
     proposeSelect(size, 'sm');
-    expect(height.parentElement?.hidden).toBe(true);
     expect(target.size).toBe('sm');
+    expect(root.querySelector('[data-prop="iconFocusScope"]')).toBeNull();
 
     const icon = root.querySelector<CosmSelect>('cosm-select[data-prop="startIcon"]');
     if (!icon) throw new Error('missing icon select');
@@ -1506,13 +1495,13 @@ describe('Playground', () => {
     if (!search) throw new Error('missing gallery search');
     await search.updateComplete;
     expect(search.label).toBe('Search icons');
-    expect(search.helpText).toBe('50 icons found');
+    expect(search.helperText).toBe('50 icons found');
     const input = search.shadowRoot?.querySelector('input');
     expect(
       search.shadowRoot?.getElementById(input?.getAttribute('aria-describedby') ?? '')?.textContent
     ).toBe('50 icons found');
     await editTextField(search, 'no-matching-icons');
-    expect(search.helpText).toBe('0 icons found');
+    expect(search.helperText).toBe('0 icons found');
     expect(root.querySelectorAll('.cosm-icon-choice')).toHaveLength(0);
     expect(more?.hidden).toBe(true);
     expect(root.textContent).toContain('0 icons found');

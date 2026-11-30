@@ -6,8 +6,6 @@ const s = t(Astro.currentLocale).textFieldIcons;
 const hooks = [
   ['start-icon-color', s.start],
   ['end-icon-color', s.end],
-  ['start-icon-focus-color', s.startFocus],
-  ['end-icon-focus-color', s.endFocus],
 ];
 const colors = [
   ['primary', s.primary],
@@ -43,15 +41,6 @@ const colors = [
         />
       ))
     }
-    <div
-      data-icon-focus-scope
-      data-label={s.scope}
-      data-placeholder={s.control}
-      data-items={JSON.stringify([
-        { value: 'control', label: s.control },
-        { value: 'input', label: s.input },
-      ])}
-    />
   </div>
   <cosm-text-field
     label={s.label}
@@ -85,12 +74,7 @@ const colors = [
       control.items = JSON.parse(placeholder.dataset.items ?? '[]');
       if (placeholder.dataset.iconColor !== undefined)
         control.dataset.iconColor = placeholder.dataset.iconColor;
-      if (placeholder.hasAttribute('data-icon-focus-scope')) {
-        control.dataset.iconFocusScope = '';
-        control.value = 'control';
-      } else {
-        control.value = null;
-      }
+      control.value = null;
       placeholder.replaceWith(control);
       return control;
     };
@@ -106,23 +90,6 @@ const colors = [
         else field.style.removeProperty(property);
       });
     }
-    const focusScopePlaceholder = root.querySelector<HTMLElement>('[data-icon-focus-scope]');
-    if (!focusScopePlaceholder)
-      throw new Error('Icon color demo requires a focus-scope selector.');
-    const focusScope = createSelect(focusScopePlaceholder);
-    focusScope.value = 'control';
-    focusScope.addEventListener(
-      'cosm-change',
-      event => {
-        const value = normalizeSelectValue(
-          (event as CustomEvent<{ value: string | null }>).detail.value
-        );
-        if (value !== 'control' && value !== 'input')
-          throw new TypeError('Unknown icon focus scope.');
-        focusScope.value = value;
-        field.iconFocusScope = value;
-      }
-    );
   }
 </script>
 

@@ -119,6 +119,8 @@ describe('TextField (native): shared scenarios', () => {
       if (scenario.expected.focused) expect(document.activeElement).toBe(input());
       if (scenario.expected.passwordVisible !== undefined)
         expect(input().type === 'text').toBe(scenario.expected.passwordVisible);
+      if (scenario.expected.invalid !== undefined)
+        expect(input().getAttribute('aria-invalid') === 'true').toBe(scenario.expected.invalid);
       // DOM stand-ins cannot establish native IME or cursor behavior; device verification is required.
     });
   }
@@ -135,7 +137,7 @@ describe('TextField (native): contract drift', () => {
 });
 
 describe('TextField (native)', () => {
-  it.each(['android', 'ios'])('renders configured inherited icon colors on %s', async platform => {
+  it.each(['android', 'ios'])('renders configured icon colors on %s', async platform => {
     Platform.OS = platform;
     await render(
       <TextField
@@ -145,7 +147,7 @@ describe('TextField (native)', () => {
         clearable
         clearLabel="Clear"
         defaultValue="Text"
-        appearance={{ startIconColor: 'red', startIconFocusColor: 'blue', endIconColor: 'green' }}
+        appearance={{ startIconColor: 'red', endIconColor: 'green' }}
       />
     );
     const icons = container.querySelectorAll('svg');
@@ -153,8 +155,8 @@ describe('TextField (native)', () => {
     expect(icons[0]?.getAttribute('stroke')).toBe('red');
     expect(icons[0]?.getAttribute('color')).toBe('red');
     await act(async () => input().focus());
-    expect(icons[0]?.getAttribute('stroke')).toBe('blue');
-    expect(icons[0]?.getAttribute('color')).toBe('blue');
+    expect(icons[0]?.getAttribute('stroke')).toBe('red');
+    expect(icons[0]?.getAttribute('color')).toBe('red');
     expect(icons[1]?.getAttribute('stroke')).toBe('green');
     expect(icons[2]?.getAttribute('stroke')).toBe(action);
   });
@@ -257,9 +259,8 @@ describe('TextField (native)', () => {
         labelHidden
         required
         readOnly
-        invalid
-        helpText="Help"
-        error="Error"
+        helperText="Help"
+        errorText="Error"
       />
     );
     expect(input().getAttribute('aria-label')).toBe('Account');
@@ -291,7 +292,7 @@ describe('TextField (native)', () => {
   });
   it('keeps native label consumer supplied and makes descriptions available without inventing states', async () => {
     Platform.OS = 'android';
-    await render(<TextField label="Account" required invalid readOnly error="Check account" />);
+    await render(<TextField label="Account" required readOnly errorText="Check account" />);
     expect(input().getAttribute('aria-label')).toBe('Account');
     expect(input().getAttribute('aria-description')).toBe('Check account');
     expect(input().hasAttribute('aria-required')).toBe(false);
@@ -303,7 +304,7 @@ describe('TextField (native)', () => {
     await render(
       <TextField
         label="Search"
-        size={20}
+        size="sm"
         startIcon={search}
         prefix="$"
         suffix="kg"
@@ -341,11 +342,11 @@ describe('TextField (native)', () => {
     __setColorScheme('dark');
     await render(
       <CosmosThemeProvider theme="nebula">
-        <TextField label="Themed" variant="filled" size={80} />
+        <TextField label="Themed" variant="filled" size="lg" />
       </CosmosThemeProvider>
     );
     expect(styleOf(input().parentElement as HTMLElement)).toMatchObject({
-      minHeight: 80,
+      minHeight: Math.max(44, getNativeTheme('nebula', 'dark').control.lg),
       backgroundColor: getNativeTheme('nebula', 'dark').colors['surface-raised'],
     });
   });
@@ -358,7 +359,7 @@ describe('TextField (native)', () => {
     expect(() => validate({ clearable: true, clearLabel: '  ' })).toThrow(TypeError);
     expect(() => validate({ minLength: -1 })).toThrow(TypeError);
     expect(() => validate({ maxLength: 1.5 })).toThrow(TypeError);
-    expect(() => validate({ size: Number.NaN })).toThrow(TypeError);
+    expect(() => validate({ size: 56 as unknown as 'md' })).toThrow(/size must be sm, md or lg/);
     expect(() => validate({ autoComplete: 'unsupported-hint' })).toThrow(TypeError);
     Platform.OS = 'android';
     expect(() => validate({ autoComplete: 'url' })).toThrow(TypeError);

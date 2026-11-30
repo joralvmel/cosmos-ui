@@ -39,19 +39,20 @@ sets the number of visible lines independently of visual size.
 
 ## States
 
-Help and error text stay associated with the editor. Set `invalid` for external validation state;
-`error` both presents the message and marks the control invalid.
+`helperText` and `errorText` stay associated with the editor. A nonempty `errorText` both presents
+the message and marks the control invalid (whitespace-only text is ignored); set `invalid` alone only when the visible error is shown
+elsewhere.
 
 On Web, hovering an enabled valid control changes its border color. Focusing it also applies a
 subtle themed background and visible focus ring; disabled and invalid controls do not receive the
 hover treatment.
 
 <Preview>
-  <cosm-textarea label="Project notes" help-text="Keep the message concise." rows="3" />
+  <cosm-textarea label="Project notes" helper-text="Keep the message concise." rows="3" />
 </Preview>
 
 <Preview>
-  <cosm-textarea label="Required message" required error="Add a message before continuing." invalid />
+  <cosm-textarea label="Required message" required error-text="Add a message before continuing." />
 </Preview>
 
 <Preview>
@@ -66,7 +67,7 @@ hover treatment.
 
 - Supply a non-empty `label`; `labelHidden` hides it visually without removing its accessible
   name. A placeholder is never a substitute for the label.
-- `helpText` and `error` are connected to the native editor with `aria-describedby`. Invalid state
+- `helperText` and `errorText` are connected to the native editor with `aria-describedby`. Invalid state
   is exposed with `aria-invalid`.
 - The editor retains native textarea keyboard behavior, including newline insertion with Enter,
   native focus, required validation and disabled/read-only semantics.

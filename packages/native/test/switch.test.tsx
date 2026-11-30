@@ -114,8 +114,8 @@ describe('Switch (native)', () => {
       <Switch
         label="Enable notifications"
         defaultChecked
-        helpText="Change this setting at any time."
-        hideLabel
+        helperText="Change this setting at any time."
+        labelHidden
         testID="subject"
       />
     );

@@ -41,19 +41,20 @@ aplicación actualice `value`.
 
 ## Estados
 
-El texto de ayuda y de error permanece asociado al editor. Usa `invalid` para indicar una
-validación externa; `error` muestra el mensaje y marca el control como no válido.
+`helperText` y `errorText` permanecen asociados al editor. Un `errorText` no vacío muestra el
+mensaje y marca el control como no válido (el texto formado solo por espacios se ignora); usa `invalid` solo cuando el error visible se muestra en
+otro lugar.
 
 En la web, al pasar el puntero sobre un control habilitado y válido cambia el color del borde.
 Al enfocarlo también se aplica un fondo tenue del tema y un indicador de foco visible; los
 controles deshabilitados o no válidos no reciben el estilo de hover.
 
 <Preview>
-  <cosm-textarea label="Notas del proyecto" help-text="Escribe un mensaje conciso." rows="3" />
+  <cosm-textarea label="Notas del proyecto" helper-text="Escribe un mensaje conciso." rows="3" />
 </Preview>
 
 <Preview>
-  <cosm-textarea label="Mensaje obligatorio" required error="Añade un mensaje para continuar." invalid />
+  <cosm-textarea label="Mensaje obligatorio" required error-text="Añade un mensaje para continuar." />
 </Preview>
 
 <Preview>
@@ -68,7 +69,7 @@ controles deshabilitados o no válidos no reciben el estilo de hover.
 
 - Proporciona un `label` no vacío. `labelHidden` lo oculta visualmente sin quitar el nombre
   accesible. El texto de marcador de posición nunca sustituye a la etiqueta.
-- `helpText` y `error` se asocian al editor nativo mediante `aria-describedby`. El estado no válido
+- `helperText` y `errorText` se asocian al editor nativo mediante `aria-describedby`. El estado no válido
   se comunica con `aria-invalid`.
 - El editor conserva el comportamiento de teclado nativo de textarea, incluida la inserción de
   líneas con Enter, el foco nativo y la semántica de obligatoriedad, deshabilitación y solo lectura.

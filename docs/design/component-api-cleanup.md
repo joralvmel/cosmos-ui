@@ -1,7 +1,8 @@
 # Component API cleanup proposal
 
-Status: pilot approved and implemented (`button`, `icon-button`, `icon`, `badge`); later phases remain
-proposed. This matrix is a review aid for the API cleanup; rows marked *Proposed* do not approve removals.
+Status: pilot (`button`, `icon-button`, `icon`, `badge`) and form-control phase (`text-field`,
+`textarea`, `checkbox`, `radio-group`, `switch`, `select`, `listbox`) approved and implemented; later
+phases remain proposed. This matrix is a review aid for the API cleanup; rows marked *Proposed* do not approve removals.
 Apply the [component API design](../conventions/component-api.md) rules one component group at a time.
 
 ## Recommended order
@@ -24,12 +25,12 @@ Apply the [component API design](../conventions/component-api.md) rules one comp
 | `icon` | `label`, `decorative` | **Done (pilot).** `decorative` removed; a nonempty trimmed `label` makes the icon an informative image, otherwise it is hidden. | One prop expresses the accessible intent. | Breaking: remove `decorative`; blank labels no longer throw. |
 | `badge` | `startIcon` | **Kept (pilot)** as an `IconDefinition` for React Native parity; no slot conversion. | A web-only slot would break native parity. | None. |
 | `badge` | 11 custom properties | **Kept (pilot)**; revisit in a later phase. | Typography belongs mostly to shared tokens. | None yet. |
-| Form controls | `helpText`, `error`, `errorText`, `hideLabel`, `labelHidden` | Use `helperText`, `errorText` and `labelHidden` everywhere. | One vocabulary across fields. | Breaking renames with migration notes. |
-| Form controls | `invalid` and error text | Keep `invalid`; nonempty `errorText` also makes the control invalid. | Allows external error messages and concise visible errors. | Behavior clarification. |
-| Form controls | Numeric `size` unions | Replace with `sm`, `md`, `lg` unless a component has a demonstrated sizing need. | Arbitrary dimensions duplicate CSS sizing. | Breaking for numeric sizes. |
-| `text-field` | `iconFocusScope` and focus-specific icon colors | Remove; keep normal icon color custom properties. | Exposes internal focus regions with little consumer value. | Breaking for these overrides. |
+| Form controls | `helpText`, `error`, `errorText`, `hideLabel`, `labelHidden` | **Done (form controls).** `helpText` → `helperText` (Text Field, Textarea, Checkbox, Radio Group, Switch, Select), `error` → `errorText` (Text Field, Textarea) and `hideLabel` → `labelHidden` (Checkbox, Switch) on every platform; HTML attributes are `helper-text`, `error-text` and `label-hidden`. CSS part names and native style props are unchanged. No props were added; Switch still has no `errorText`/`required`/`readOnly` and Listbox no helper/error/invalid/required. | One vocabulary across fields. | Breaking renames with migration notes. |
+| Form controls | `invalid` and error text | **Done (form controls).** `invalid` stays for external state; a nonempty trimmed `errorText` also makes Text Field, Textarea, Checkbox, Radio Group and Select invalid; whitespace-only error text is neither rendered nor treated as an error on any platform. | Allows external error messages and concise visible errors. | Behavior clarification; drop redundant `invalid` next to `errorText`. |
+| Form controls | Numeric `size` unions | **Done (form controls).** Text Field, Checkbox, Radio Group, Switch (web, React, Angular) and Listbox accept only `sm`, `md`, `lg`; numeric sizes throw. Use the existing custom properties (`--cosm-checkbox-size`, `--cosm-radio-group-control-size`, `--cosm-switch-*`, `--cosm-listbox-option-height`) for other web dimensions. Textarea and Select were already semantic. | Arbitrary dimensions duplicate CSS sizing. | Breaking for numeric sizes. |
+| `text-field` | `iconFocusScope` and focus-specific icon colors | **Done (form controls).** Removed `iconFocusScope`, `--cosm-text-field-start-icon-focus-color`, `--cosm-text-field-end-icon-focus-color` and native `appearance.startIconFocusColor` / `endIconFocusColor`; `--cosm-text-field-start-icon-color`, `--cosm-text-field-end-icon-color` and native `startIconColor` / `endIconColor` remain. | Exposes internal focus regions with little consumer value. | Breaking for these overrides. |
 | `text-field` | `startIcon`, `endIcon`, `prefix`, `suffix` | Review with slots; keep text affixes if native parity requires props. | Separate decorative content from field state. | Decide per platform. |
-| `text-field` | `clearable`, `passwordReveal` and action labels | Keep; built-in actions need localized labels. | The component owns these actions and their state. | None. |
+| `text-field` | `clearable`, `passwordReveal` and action labels | **Kept (form controls).** | The component owns these actions and their state. | None. |
 | `popover` | `gap`, `arrow`, `flip`, `shift`, `closeOnEscape`, `closeOnOutsidePress`, `initialFocus`, `restoreFocus` | Keep placement (`side`, `align`), trigger and close action; make positioning and focus policy defaults. Review each removal with accessibility tests. | Too many implementation and policy knobs. | Breaking where removed. |
 | `dialog` | `movable` and six movement labels | Remove from the core Dialog API, or defer to a separate feature after demand is shown. | Rare behavior with large API, keyboard and localization cost. | Breaking for movable dialogs. |
 | `dialog` | `maxWidth`, `fullWidth`, `responsiveFullscreen`, `presentation`, `size` | Keep semantic `size` and presentation; replace width knobs with custom properties. | Avoid overlapping sizing controls. | Breaking where removed. |
@@ -39,6 +40,9 @@ Apply the [component API design](../conventions/component-api.md) rules one comp
 ## Decisions
 
 - Breaking changes are accepted in `0.x` when each one has a migration note (approved).
-- Pilot group approved and implemented; form controls and overlays still need their own approval.
+- Pilot group approved and implemented.
+- Form-control phase approved and implemented: shared vocabulary, `errorText`-derived invalid state,
+  semantic sizes and removal of Text Field focus-scope styling. No props were added.
+- Data controls and overlays still need their own approval.
 - `icon-button` keeps explicit `mode`.
 - Badge keeps `startIcon` as an `IconDefinition` and its custom properties in the pilot.

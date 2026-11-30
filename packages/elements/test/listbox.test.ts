@@ -302,14 +302,14 @@ describe('cosm-listbox', () => {
     expect(autonomous.currentSelectedValues).toEqual(['apple']);
   });
 
-  it('supports locale-aware typeahead, read-only exploration and custom minimum height', async () => {
+  it('supports locale-aware typeahead, read-only exploration and semantic sizes', async () => {
     const element = await createListbox({
       readOnly: true,
-      size: 53,
+      size: 'lg',
       locale: 'en',
       labelHidden: true,
     });
-    expect(element.style.getPropertyValue('--_minimum-height')).toBe('53px');
+    expect(element.getAttribute('size')).toBe('lg');
     expect(element.shadowRoot?.querySelector('[part="label"]')?.className).toContain(
       'label-hidden'
     );

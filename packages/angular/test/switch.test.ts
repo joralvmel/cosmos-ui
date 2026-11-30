@@ -75,15 +75,15 @@ describe('CosmSwitchComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const component = componentOf(fixture);
-    component.hideLabel = true;
+    component.labelHidden = true;
     component.disabled = true;
     component.invalid = true;
-    component.helpText = 'You can change this preference at any time.';
+    component.helperText = 'You can change this preference at any time.';
     await component.element.updateComplete;
-    expect(component.element.hideLabel).toBe(true);
+    expect(component.element.labelHidden).toBe(true);
     expect(component.element.disabled).toBe(true);
     expect(innerInput(component.element).getAttribute('aria-invalid')).toBe('true');
-    expect(component.element.helpText).toBe('You can change this preference at any time.');
+    expect(component.element.helperText).toBe('You can change this preference at any time.');
     expect(COSMOS_COMPONENTS).toContain(CosmSwitchComponent);
   });
 

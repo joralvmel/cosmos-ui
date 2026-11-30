@@ -28,12 +28,12 @@ export interface SwitchProps extends ContractSwitchProps {
 /** Props handled by the native component; checked against the contract by the drift test. */
 export const switchPropNames = [
   'label',
-  'hideLabel',
+  'labelHidden',
   'checked',
   'defaultChecked',
   'disabled',
   'invalid',
-  'helpText',
+  'helperText',
 ] as const satisfies readonly (keyof ContractSwitchProps)[];
 
 const MIN_TOUCH_TARGET = 44;
@@ -41,12 +41,12 @@ const MIN_TOUCH_TARGET = 44;
 /** Native binary switch with controlled proposals and the platform's system-sized control. */
 export function Switch({
   label,
-  hideLabel = switchContract.props.hideLabel.default,
+  labelHidden = switchContract.props.labelHidden.default,
   checked,
   defaultChecked = switchContract.props.defaultChecked.default,
   disabled = switchContract.props.disabled.default,
   invalid = switchContract.props.invalid.default,
-  helpText,
+  helperText,
   onCheckedChange,
   style,
   labelStyle,
@@ -99,7 +99,7 @@ export function Switch({
           {...webColors}
           testID={testID ? `${testID}-control` : undefined}
           accessibilityLabel={label}
-          accessibilityHint={helpText || undefined}
+          accessibilityHint={helperText || undefined}
           value={currentChecked}
           disabled={disabled}
           trackColor={{
@@ -111,11 +111,11 @@ export function Switch({
           onValueChange={handleValueChange}
           style={{ minHeight: MIN_TOUCH_TARGET, minWidth: MIN_TOUCH_TARGET }}
         />
-        {!hideLabel ? (
+        {!labelHidden ? (
           <Text style={[textStyle, { flexShrink: 1 }, labelStyle]}>{label}</Text>
         ) : null}
       </View>
-      {helpText ? (
+      {helperText ? (
         <Text
           style={[
             {
@@ -125,7 +125,7 @@ export function Switch({
             helpTextStyle,
           ]}
         >
-          {helpText}
+          {helperText}
         </Text>
       ) : null}
     </View>

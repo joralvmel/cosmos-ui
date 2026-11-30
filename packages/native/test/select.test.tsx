@@ -150,12 +150,28 @@ describe('Select (native): contract drift', () => {
 });
 
 describe('Select (native)', () => {
+  it('ignores whitespace-only errorText while invalid stays independent', async () => {
+    runtime.nativeWeb = true;
+    await renderSelect({ ...baseProps, helperText: 'Choose one fruit.', errorText: '   ' });
+    expect(trigger()?.getAttribute('aria-invalid')).toBe('false');
+    expect(container?.textContent).toContain('Choose one fruit.');
+    expect(container?.querySelector('[aria-live="polite"]')).toBeNull();
+    await rerenderSelect({ ...baseProps, invalid: true, errorText: '   ' });
+    expect(trigger()?.getAttribute('aria-invalid')).toBe('true');
+    expect(container?.querySelector('[aria-live="polite"]')).toBeNull();
+    await rerenderSelect({ ...baseProps, errorText: 'A fruit is required.' });
+    expect(trigger()?.getAttribute('aria-invalid')).toBe('true');
+    expect(container?.querySelector('[aria-live="polite"]')?.textContent).toBe(
+      'A fruit is required.'
+    );
+  });
+
   it('exposes an accessible combobox with required and disabled state and a 44-point target', async () => {
     runtime.nativeWeb = false;
     await renderSelect({
       ...baseProps,
       required: true,
-      helpText: 'Choose one fruit.',
+      helperText: 'Choose one fruit.',
     });
     const control = trigger();
     const colors = getNativeTheme('cosmos', 'light').colors;

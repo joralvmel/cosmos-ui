@@ -98,7 +98,7 @@ describe('codegen', () => {
   it('declares listbox collections and selection arrays on every platform', () => {
     const snippets = generateSnippets(
       listboxContract,
-      { selectionMode: 'multiple', selectedValues: 'apple-cherry', size: 57 },
+      { selectionMode: 'multiple', selectedValues: 'apple-cherry', size: 'lg' },
       ''
     );
     for (const source of Object.values(snippets)) {
@@ -113,7 +113,7 @@ describe('codegen', () => {
     expect(snippets.html).not.toContain('as const');
     expect(snippets.react).toContain('selectedValues={appleCherry}');
     expect(snippets.angular).toContain('[items]="grouped"');
-    expect(snippets.native).toContain('size={57}');
+    expect(snippets.native).toContain('size="lg"');
   });
 
   it('generates typed Radio Group options and nullable values on every platform', () => {
@@ -206,7 +206,7 @@ describe('codegen', () => {
       switchContract,
       {
         label: 'Enable notifications',
-        size: 28,
+        size: 'lg',
         checked: false,
         name: 'notifications',
         value: 'yes',
@@ -214,14 +214,14 @@ describe('codegen', () => {
       'ignored child content'
     );
     expect(snippets.html).toContain(
-      '<cosm-switch label="Enable notifications" size="28" name="notifications" value="yes"></cosm-switch>'
+      '<cosm-switch label="Enable notifications" size="lg" name="notifications" value="yes"></cosm-switch>'
     );
     expect(snippets.html).toContain('element.checked = false;');
     expect(snippets.react).toContain('label="Enable notifications"');
     expect(snippets.react).toContain('checked={false}');
-    expect(snippets.react).toContain('size={28}');
+    expect(snippets.react).toContain('size="lg"');
     expect(snippets.angular).toContain('[checked]="false"');
-    expect(snippets.angular).toContain('[size]="28"');
+    expect(snippets.angular).toContain('size="lg"');
     expect(snippets.native).toContain('label="Enable notifications"');
     expect(snippets.native).toContain('checked={false}');
     expect(snippets.native).not.toMatch(/\b(?:size|name|value)=/);

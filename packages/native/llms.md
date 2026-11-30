@@ -6,9 +6,7 @@ On React Native Web, TextField draws its focus indicator on the outer control, w
 browser outline around the editable input.
 Icons do not take focus independently of their owning controls. TextField reserves at least
 44 units of editable width when long affixes and actions compete for space.
-Its `appearance` accepts `startIconColor`, `startIconFocusColor`, `endIconColor` and
-`endIconFocusColor` (native colors). Focus overrides are optional and fall back per icon.
-`iconFocusScope` is `control` (input and action buttons, default) or `input`; action icons,
+Its `appearance` accepts `startIconColor` and `endIconColor` (native colors); action icons,
 affixes and editable text retain their own colors.
 
 Checkbox, TextField and Select highlight enabled valid controls on pointer hover without simulating
@@ -110,7 +108,7 @@ export function Example() {
 ```
 ### `TextField`
 
-Accepts a single line of text with an accessible label, optional help and error text, and native form validation on the web.
+Accepts a single line of text with an accessible label, optional helper and error text, and native form validation on the web.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -120,11 +118,11 @@ Accepts a single line of text with an accessible label, optional help and error 
 | `defaultValue` | string | `` | Initial value for autonomous use. Web form reset restores this value; it does not control subsequent edits. |
 | `type` | 'text' \| 'email' \| 'password' \| 'tel' \| 'url' \| 'search' | `text` | Single-line input type. Native maps it to supported keyboard, autofill and secure-entry behavior. |
 | `variant` | 'outlined' \| 'filled' | `outlined` | Visual treatment of the editable control. |
-| `size` | 'sm' \| 'md' \| 'lg' \| number | `md` | Semantic size or a positive finite minimum editable-control height in CSS pixels on web and logical units on native. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Small, medium or large editable control. |
 | `placeholder` | string | — | Short input hint; it never replaces the accessible label. |
-| `helpText` | string | — | Optional supporting text associated with the editable control. |
-| `error` | string | — | Optional externally supplied error text associated with the editable control. |
-| `invalid` | boolean | `false` | External invalid state, independent of browser constraints or consumer business validation. |
+| `helperText` | string | — | Optional supporting text associated with the editable control. |
+| `errorText` | string | — | Optional consumer-localized error text associated with the editable control; a nonempty trimmed value also exposes invalid state. |
+| `invalid` | boolean | `false` | External invalid state when the visible error is supplied elsewhere, independent of browser constraints or consumer business validation. |
 | `required` | boolean | `false` | Exposes required semantics. On web, participates in native HTML constraint validation. |
 | `disabled` | boolean | `false` | Disables editing and interaction. On web, follows disabled fieldsets and excludes the value from form submission. |
 | `readOnly` | boolean | `false` | Prevents editing while remaining focusable and form-submittable on web; distinct from disabled. |
@@ -134,7 +132,6 @@ Accepts a single line of text with an accessible label, optional help and error 
 | `inputMode` | 'none' \| 'text' \| 'decimal' \| 'numeric' \| 'tel' \| 'search' \| 'email' \| 'url' | — | Input or keyboard hint (none, text, decimal, numeric, tel, search, email or url); it does not add numeric or multiline field behavior. |
 | `startIcon` | IconDefinition | — | Optional structured decorative icon before the editable text. |
 | `endIcon` | IconDefinition | — | Optional structured decorative icon after the editable text. |
-| `iconFocusScope` | 'control' \| 'input' | `control` | When configured icon focus colors apply: control includes the input and clear/reveal buttons; input includes only the editable input. Does not change icons without a focus-color override. |
 | `prefix` | string | — | Optional non-interactive text decoration before the editable text. |
 | `suffix` | string | — | Optional non-interactive text decoration after the editable text. |
 | `clearable` | boolean | `false` | Shows a clear action for non-empty editable fields. Supply clearLabel when enabled. |
@@ -250,7 +247,7 @@ Selects one or more values from a named vertical collection, with groups, descri
 | `selectedValues` | ListboxValues | — | Controlled selected values, including an empty array. Activation only proposes changes until the owner updates this prop. Missing collection values are retained, not automatically selected or removed. |
 | `defaultSelectedValues` | ListboxValues | — | Initial autonomous selected values (empty by default). Later changes do not reset selection. |
 | `variant` | 'plain' \| 'outlined' | `plain` | Plain composes inside a panel; outlined adds a standalone container boundary. |
-| `size` | 'sm' \| 'md' \| 'lg' \| number | `md` | Semantic size or a positive finite minimum option height in CSS pixels/native logical units. Content may grow; native touch targets remain at least 44. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Small, medium or large option rows. Content may grow; native touch targets remain at least 44. |
 | `disabled` | boolean | `false` | Prevents interaction and removes the list from keyboard navigation. |
 | `readOnly` | boolean | `false` | Allows exploring options without proposing or committing selection changes. |
 | `locale` | string | — | BCP 47 locale for typeahead. Web inherits the nearest language; native uses the runtime locale when omitted. Invalid locale identifiers are rejected. |
@@ -280,17 +277,17 @@ Selects an independent boolean value with accessible labeling and native form be
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | string | Required | Required accessible name, visible unless hideLabel is true. |
-| `hideLabel` | boolean | `false` | Visually hides the label while keeping it available to assistive technology. |
+| `label` | string | Required | Required accessible name, visible unless labelHidden is true. |
+| `labelHidden` | boolean | `false` | Visually hides the label while keeping it available to assistive technology. |
 | `checked` | boolean | `false` | Controlled checked value when supplied, including false; activation proposes changes without self-committing. |
 | `defaultChecked` | boolean | `false` | Initial autonomous checked value; later changes do not reset it. |
 | `indeterminate` | boolean | `false` | Presentation-only mixed state. Autonomous activation clears it; controlled use leaves it to the owner. |
-| `size` | 'sm' \| 'md' \| 'lg' \| number | `md` | Semantic visual-box size or positive finite number in CSS pixels on web and logical units on native. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Small, medium or large visual box. |
 | `disabled` | boolean | `false` | Prevents user interaction and excludes the value from web form submission. |
 | `required` | boolean | `false` | Exposes required semantics and participates in native web form validation. Native has no automatic validation. |
-| `invalid` | boolean | `false` | Externally supplied invalid presentation state; web form validity remains based on required. |
-| `helpText` | string | — | Optional consumer-localized supporting text associated with the checkbox. |
-| `errorText` | string | — | Optional consumer-localized error description; a nonempty value also exposes invalid state. |
+| `invalid` | boolean | `false` | Externally supplied invalid presentation state when the visible error is supplied elsewhere; web form validity remains based on required. |
+| `helperText` | string | — | Optional consumer-localized supporting text associated with the checkbox. |
+| `errorText` | string | — | Optional consumer-localized error description; a nonempty trimmed value also exposes invalid state. |
 
 Events: `onCheckedChange` → `CheckboxCheckedChangeDetail`.
 
@@ -315,12 +312,12 @@ Toggles a binary setting immediately with a stable accessible name and form beha
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `label` | string | Required | Required nonempty accessible name; remains stable in both states. |
-| `hideLabel` | boolean | `false` | Visually hides the label while retaining its accessible name. |
+| `labelHidden` | boolean | `false` | Visually hides the label while retaining its accessible name. |
 | `checked` | boolean | `false` | Controlled checked value when supplied, including false; activation proposes changes without self-committing. |
 | `defaultChecked` | boolean | `false` | Initial autonomous checked value; later changes do not reset it. |
 | `disabled` | boolean | `false` | Prevents user interaction and excludes the value from web form submission. |
 | `invalid` | boolean | `false` | Externally supplied invalid presentation. Does not change checked state or form validity; native uses danger colors without an equivalent system invalid trait. |
-| `helpText` | string | — | Optional consumer-localized supporting text associated with the switch. |
+| `helperText` | string | — | Optional consumer-localized supporting text associated with the switch. |
 
 Events: `onCheckedChange` → `SwitchCheckedChangeDetail`.
 
@@ -386,7 +383,7 @@ export function Example() {
 ```
 ### `Textarea`
 
-Accepts multiline plain text with an accessible label, optional help and error text, and native form behavior on the web.
+Accepts multiline plain text with an accessible label, optional helper and error text, and native form behavior on the web.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -398,9 +395,9 @@ Accepts multiline plain text with an accessible label, optional help and error t
 | `variant` | 'outlined' \| 'filled' | `outlined` | Visual treatment of the editable control. |
 | `size` | 'sm' \| 'md' \| 'lg' | `md` | Visual size of the editable control, independent of rows. |
 | `placeholder` | string | — | Short input hint; it never replaces the accessible label. |
-| `helpText` | string | — | Optional supporting text associated with the editable control. |
-| `error` | string | — | Optional externally supplied error text associated with the editable control. |
-| `invalid` | boolean | `false` | External invalid state, independent of browser constraints or consumer business validation. |
+| `helperText` | string | — | Optional supporting text associated with the editable control. |
+| `errorText` | string | — | Optional consumer-localized error text associated with the editable control; a nonempty trimmed value also exposes invalid state. |
+| `invalid` | boolean | `false` | External invalid state when the visible error is supplied elsewhere, independent of browser constraints or consumer business validation. |
 | `required` | boolean | `false` | Exposes required semantics. On web, participates in native HTML constraint validation. |
 | `disabled` | boolean | `false` | Disables editing and interaction. On web, follows disabled fieldsets and excludes the value from form submission. |
 | `readOnly` | boolean | `false` | Prevents editing while remaining focusable and form-submittable on web; distinct from disabled. |
@@ -431,13 +428,13 @@ Selects one option from a labeled collection, with optional selection and native
 | `options` | RadioGroupOptions | Required | Readonly flat options with unique nonempty values and labels, optional descriptions and disabled states. |
 | `value` | RadioGroupValue | — | Controlled selected value; null means no selection, and a supplied null remains controlled. |
 | `defaultValue` | RadioGroupValue | — | Initial autonomous selection; null by default. |
-| `size` | 'sm' \| 'md' \| 'lg' \| number | `md` | Indicator size token or positive finite number in CSS pixels on web and logical units on native. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Small, medium or large radio indicator. |
 | `orientation` | 'vertical' \| 'horizontal' | `vertical` | Vertical list or wrapping horizontal options. |
 | `disabled` | boolean | `false` | Prevents interaction and excludes the value from Web form submission. |
 | `required` | boolean | `false` | Requires a selection in Web form validation; Native exposes descriptive semantics. |
-| `invalid` | boolean | `false` | Externally supplied invalid presentation state. |
-| `helpText` | string | — | Optional supporting text associated with the group. |
-| `errorText` | string | — | Optional consumer-localized error text; a nonempty value also exposes invalid state. |
+| `invalid` | boolean | `false` | Externally supplied invalid presentation state when the visible error is supplied elsewhere. |
+| `helperText` | string | — | Optional supporting text associated with the group. |
+| `errorText` | string | — | Optional consumer-localized error text; a nonempty trimmed value also exposes invalid state. |
 
 Events: `onValueChange` → `RadioGroupChangeDetail`.
 
@@ -471,9 +468,9 @@ Selects one option from an accessible collection, with native Web form behavior.
 | `size` | 'sm' \| 'md' \| 'lg' | `md` | Small, medium, or large control size. |
 | `disabled` | boolean | `false` | Prevents interaction and excludes the value from Web form submission. |
 | `required` | boolean | `false` | Requires a selection in Web form validation; Native exposes descriptive semantics. |
-| `invalid` | boolean | `false` | Externally supplied invalid presentation state. |
-| `helpText` | string | — | Optional supporting text associated with the control. |
-| `errorText` | string | — | Optional consumer-localized error text; a nonempty value also exposes invalid state. |
+| `invalid` | boolean | `false` | Externally supplied invalid presentation state when the visible error is supplied elsewhere. |
+| `helperText` | string | — | Optional supporting text associated with the control. |
+| `errorText` | string | — | Optional consumer-localized error text; a nonempty trimmed value also exposes invalid state. |
 
 Events: `onValueChange` → `SelectChangeDetail`.
 

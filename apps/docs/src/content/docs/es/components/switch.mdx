@@ -14,7 +14,7 @@ import StatusBadge from '../../../../components/StatusBadge.astro';
 `<cosm-switch>` activa o desactiva inmediatamente una preferencia binaria, como las notificaciones.
 No es una acción para enviar un formulario ni una casilla para confirmar una decisión aparte. Su
 `label` obligatorio de texto simple mantiene el mismo nombre accesible en ambos estados. El
-`helpText` opcional permanece junto a la etiqueta cuando cambia el estado.
+`helperText` opcional permanece junto a la etiqueta cuando cambia el estado.
 
 ## Playground
 
@@ -31,18 +31,17 @@ Autónomo / false / true: un interruptor binario no representa las tres opciones
 ## Variantes
 
 Switch tiene un único aspecto estándar de pista y control deslizante, sin iconos ni texto de
-encendido/apagado. Web, React y Angular admiten tamaños semánticos y un tamaño personalizado finito
-y positivo:
+encendido/apagado. Web, React y Angular admiten los tamaños `sm`, `md` y `lg`:
 
 <Preview>
   <cosm-switch label="Pequeño" size="sm"></cosm-switch>
   <cosm-switch label="Mediano" size="md"></cosm-switch>
   <cosm-switch label="Grande" size="lg"></cosm-switch>
-  <cosm-switch label="Personalizado" size="28"></cosm-switch>
 </Preview>
 
-El tamaño numérico indica la altura de la pista en píxeles CSS. React Native no expone la propiedad
-`size` y conserva el tamaño del control integrado del sistema.
+Usa `--cosm-switch-width`, `--cosm-switch-height` y `--cosm-switch-thumb-size` para otras
+dimensiones en la web. React Native no expone la propiedad `size` y conserva el tamaño del control
+integrado del sistema.
 
 ## Estados
 
@@ -53,18 +52,18 @@ El tamaño numérico indica la altura de la pista en píxeles CSS. React Native 
   <cosm-switch
     label="Inválido, desactivado"
     invalid
-    help-text="Esta preferencia no está disponible para tu cuenta."
+    helper-text="Esta preferencia no está disponible para tu cuenta."
   ></cosm-switch>
   <cosm-switch
     label="Inválido, activado"
     invalid
     default-checked
-    help-text="Elige otra preferencia de notificaciones."
+    helper-text="Elige otra preferencia de notificaciones."
   ></cosm-switch>
   <cosm-switch
     label="Etiqueta visual oculta"
-    hide-label
-    help-text="El nombre accesible sigue disponible."
+    label-hidden
+    helper-text="El nombre accesible sigue disponible."
   ></cosm-switch>
 </Preview>
 
@@ -75,7 +74,7 @@ controles desactivados no emiten propuestas.
 
 `invalid` es un estado visual proporcionado externamente: la pista usa colores de peligro en ambas
 posiciones y web expone `aria-invalid`. No cambia `checked`, la validez ni el envío del formulario.
-Explica el problema con un `helpText` localizado. React Native conserva el Switch del sistema y
+Explica el problema con un `helperText` localizado. React Native conserva el Switch del sistema y
 colorea la pista; no existe un estado de accesibilidad invalid equivalente en el control nativo.
 
 El formulario web incluye `name=value` solo cuando el control está activado y habilitado. Al
@@ -96,11 +95,11 @@ el radio, el espaciado y el foco:
 
 ## Accesibilidad
 
-- Proporciona un `label` no vacío de texto simple; `hideLabel` lo oculta visualmente, pero conserva
+- Proporciona un `label` no vacío de texto simple; `labelHidden` lo oculta visualmente, pero conserva
   el nombre accesible.
 - El control web usa una entrada nativa de casilla con `role="switch"`. `Tab` mueve el foco y
   `Space` cambia el estado. El foco de teclado tiene un indicador visible.
-- `helpText` se asocia al control y permanece presente cuando cambia el estado.
+- `helperText` se asocia al control y permanece presente cuando cambia el estado.
 - Los estados activado y desactivado usan la semántica nativa de cada plataforma. Native usa el
   `Switch` integrado de React Native, con el tamaño del sistema y un área circundante de al menos
   44pt.

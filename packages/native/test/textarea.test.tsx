@@ -66,6 +66,8 @@ describe('Textarea (native): shared scenarios', () => {
       expect(editor()?.value).toBe(scenario.expected.value);
       expect(changes).toEqual(scenario.expected.changes);
       expect(editor()?.disabled).toBe(scenario.expected.disabled);
+      if (scenario.expected.invalid !== undefined)
+        expect(editor()?.getAttribute('aria-invalid') === 'true').toBe(scenario.expected.invalid);
     });
   }
 });
@@ -102,13 +104,12 @@ describe('Textarea (native)', () => {
     expect(onValueChange).toHaveBeenCalledOnce();
   });
 
-  it('exposes accessibility relationships and external invalid state on React Native Web', async () => {
+  it('exposes accessibility relationships and error-derived invalid state on React Native Web', async () => {
     await render({
       label: 'Message',
       labelHidden: true,
-      helpText: 'Plain text only',
-      error: 'Check the content',
-      invalid: true,
+      helperText: 'Plain text only',
+      errorText: 'Check the content',
       required: true,
       readOnly: true,
     });

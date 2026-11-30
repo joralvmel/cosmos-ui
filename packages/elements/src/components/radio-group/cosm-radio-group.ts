@@ -18,14 +18,6 @@ type Props = ContractProps<typeof radioGroupContract, 'web', RadioGroupReference
 type Value = Props['value'];
 type Size = NonNullable<Props['size']>;
 
-const sizeConverter = {
-  fromAttribute(value: string | null): Size {
-    if (value === null) return radioGroupContract.props.size.default;
-    const number = Number(value);
-    return value.trim() !== '' && Number.isFinite(number) ? number : (value as Size);
-  },
-};
-
 let instance = 0;
 
 const styles = css`
@@ -89,8 +81,8 @@ const styles = css`
   }
   .control {
     display: grid;
-    width: var(--cosm-radio-group-control-size, var(--_radio-custom-size, var(--_radio-size)));
-    height: var(--cosm-radio-group-control-size, var(--_radio-custom-size, var(--_radio-size)));
+    width: var(--cosm-radio-group-control-size, var(--_radio-size));
+    height: var(--cosm-radio-group-control-size, var(--_radio-size));
     flex: none;
     place-items: center;
     box-sizing: border-box;
@@ -236,11 +228,11 @@ export class CosmRadioGroup extends CosmElement {
     value: { attribute: false, noAccessor: true },
     defaultValue: { attribute: false },
     orientation: { reflect: true },
-    size: { reflect: true, converter: sizeConverter },
+    size: { reflect: true },
     disabled: { type: Boolean, reflect: true },
     required: { type: Boolean, reflect: true },
     invalid: { type: Boolean, reflect: true },
-    helpText: { attribute: 'help-text' },
+    helperText: { attribute: 'helper-text' },
     errorText: { attribute: 'error-text' },
     name: { reflect: true },
   };
@@ -255,7 +247,7 @@ export class CosmRadioGroup extends CosmElement {
   declare disabled: NonNullable<Props['disabled']>;
   declare required: NonNullable<Props['required']>;
   declare invalid: NonNullable<Props['invalid']>;
-  declare helpText: Props['helpText'];
+  declare helperText: Props['helperText'];
   declare errorText: Props['errorText'];
   declare name: Props['name'];
 
@@ -281,7 +273,7 @@ export class CosmRadioGroup extends CosmElement {
     this.disabled = props.disabled.default;
     this.required = props.required.default;
     this.invalid = props.invalid.default;
-    this.helpText = '';
+    this.helperText = '';
     this.errorText = '';
     this.name = undefined;
     this.#internals =
@@ -372,11 +364,11 @@ export class CosmRadioGroup extends CosmElement {
       if (typeof value !== 'boolean') throw new TypeError(`RadioGroup ${name} must be a boolean.`);
     }
     if (
-      typeof this.helpText !== 'string' ||
+      typeof this.helperText !== 'string' ||
       typeof this.errorText !== 'string' ||
       (typeof this.name !== 'string' && this.name !== undefined)
     ) {
-      throw new TypeError('RadioGroup helpText, errorText and name must be strings.');
+      throw new TypeError('RadioGroup helperText, errorText and name must be strings.');
     }
     validateRadioGroupOptions(this.options);
     validateRadioGroupValue(this.value, this.options, 'value');
@@ -389,11 +381,6 @@ export class CosmRadioGroup extends CosmElement {
   }
 
   protected override updated(): void {
-    if (typeof this.size === 'number') {
-      this.style.setProperty('--_radio-custom-size', `${this.size}px`);
-    } else {
-      this.style.removeProperty('--_radio-custom-size');
-    }
     this.#syncFormState();
   }
 
@@ -461,13 +448,14 @@ export class CosmRadioGroup extends CosmElement {
 
   protected override render() {
     const effectiveDisabled = this.disabled || this.#formDisabled;
-    const invalid = this.invalid || Boolean(this.errorText);
+    const errorText = this.errorText?.trim() ? this.errorText : '';
+    const invalid = this.invalid || Boolean(errorText);
     const input = this.#inputFor(null);
     const nativeInvalid = this.#showNativeError && !(input?.validity.valid ?? true);
-    const shownError = this.errorText || (nativeInvalid ? input?.validationMessage : '') || '';
+    const shownError = errorText || (nativeInvalid ? input?.validationMessage : '') || '';
     const currentInvalid = invalid || nativeInvalid;
     const describedBy = [
-      this.helpText ? `${this.#id}-help` : '',
+      this.helperText ? `${this.#id}-help` : '',
       shownError ? `${this.#id}-error` : '',
     ]
       .filter(Boolean)
@@ -532,9 +520,9 @@ export class CosmRadioGroup extends CosmElement {
           )}
         </div>
         ${
-          this.helpText
+          this.helperText
             ? html`<span part="help-text" class="message" id=${`${this.#id}-help`}
-              >${this.helpText}</span
+              >${this.helperText}</span
             >`
             : nothing
         }

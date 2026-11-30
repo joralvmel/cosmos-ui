@@ -77,11 +77,30 @@ describe('cosm-checkbox: contract drift', () => {
 });
 
 describe('cosm-checkbox', () => {
+  it('ignores whitespace-only errorText while invalid stays independent', async () => {
+    const element = await createCheckbox({ errorText: '   ' });
+    const input = inputOf(element);
+    expect(element.shadowRoot?.querySelector('[part="error-text"]')).toBeNull();
+    expect(input.getAttribute('aria-invalid')).not.toBe('true');
+    expect(input.getAttribute('aria-describedby') ?? '').not.toContain('error');
+    element.invalid = true;
+    await element.updateComplete;
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(element.shadowRoot?.querySelector('[part="error-text"]')).toBeNull();
+    element.invalid = false;
+    element.errorText = 'Choose this option to continue.';
+    await element.updateComplete;
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(element.shadowRoot?.querySelector('[part="error-text"]')?.textContent).toBe(
+      'Choose this option to continue.'
+    );
+  });
+
   it('keeps invalid checked styling and validation messages in a stable layout', async () => {
     const element = await createCheckbox({
       defaultChecked: true,
       invalid: true,
-      helpText: 'Required for enrollment.',
+      helperText: 'Required for enrollment.',
       errorText: 'Choose this option to continue.',
     });
     const box = element.shadowRoot?.querySelector<HTMLElement>('[part="box"]');
@@ -107,10 +126,9 @@ describe('cosm-checkbox', () => {
 
   it('renders a named native checkbox with hidden-label, required and described error semantics', async () => {
     const element = await createCheckbox({
-      hideLabel: true,
+      labelHidden: true,
       required: true,
-      invalid: true,
-      helpText: 'Required for enrollment.',
+      helperText: 'Required for enrollment.',
       errorText: 'Choose this option to continue.',
     });
     const input = inputOf(element);
@@ -127,11 +145,11 @@ describe('cosm-checkbox', () => {
     );
   });
 
-  it('uses the visual size hook and rejects invalid custom sizes', async () => {
-    const element = await createCheckbox({ size: 23 });
-    expect(element.style.getPropertyValue('--_custom-size')).toBe('23px');
-    element.size = 0;
-    await expect(element.updateComplete).rejects.toThrow(/Checkbox size/);
+  it('reflects semantic sizes and rejects numeric sizes', async () => {
+    const element = await createCheckbox({ size: 'lg' });
+    expect(element.getAttribute('size')).toBe('lg');
+    (element as unknown as { size: unknown }).size = 23;
+    await expect(element.updateComplete).rejects.toThrow(/Checkbox size must be sm, md or lg/);
   });
 
   it('associates with a form and restores the default on reset', async () => {

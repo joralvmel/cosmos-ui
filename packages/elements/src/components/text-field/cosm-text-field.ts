@@ -22,17 +22,6 @@ export type TextFieldVariant = NonNullable<Props['variant']>;
 
 let instance = 0;
 
-const sizeConverter = {
-  fromAttribute(value: string | null): TextFieldSize {
-    if (value === null) return 'md';
-    const number = Number(value);
-    return value.trim() !== '' && Number.isFinite(number) ? number : (value as TextFieldSize);
-  },
-  toAttribute(value: TextFieldSize): string {
-    return String(value);
-  },
-};
-
 const styles = css`
   :host {
     --_height: var(--cosm-control-md, 2.5rem);
@@ -73,7 +62,7 @@ const styles = css`
     min-inline-size: 0;
     align-items: center;
     gap: var(--cosm-space-sm, 0.5rem);
-    min-height: max(var(--_height), var(--_minimum-height, 0px));
+    min-height: var(--_height);
     padding-inline: var(--cosm-space-md, 0.75rem);
     border: 1px solid
       var(--cosm-text-field-border, var(--cosm-border-strong, oklch(0.64 0.01 268)));
@@ -125,20 +114,6 @@ const styles = css`
   .end-icon {
     color: var(--cosm-text-field-end-icon-color, inherit);
   }
-  :host(:not([icon-focus-scope='input'])) .control:focus-within .start-icon,
-  :host([icon-focus-scope='input']) .control:has(input:focus) .start-icon {
-    color: var(
-      --cosm-text-field-start-icon-focus-color,
-      var(--cosm-text-field-start-icon-color, inherit)
-    );
-  }
-  :host(:not([icon-focus-scope='input'])) .control:focus-within .end-icon,
-  :host([icon-focus-scope='input']) .control:has(input:focus) .end-icon {
-    color: var(
-      --cosm-text-field-end-icon-focus-color,
-      var(--cosm-text-field-end-icon-color, inherit)
-    );
-  }
   .affix {
     min-inline-size: 0;
     overflow: hidden;
@@ -147,7 +122,7 @@ const styles = css`
   input {
     flex: 1;
     min-width: 0;
-    min-height: max(var(--_height), var(--_minimum-height, 0px));
+    min-height: var(--_height);
     padding: 0;
     border: 0;
     outline: 0;
@@ -218,13 +193,13 @@ const styles = css`
  * Labeled, single-line text entry with native browser constraints and form association.
  *
  * @tag cosm-text-field
- * @slot - No content slot; use `label`, `helpText` and `error` text properties.
+ * @slot - No content slot; use `label`, `helperText` and `errorText` text properties.
  * @csspart label - The visible or visually hidden label.
  * @csspart control - The visual input control.
  * @csspart input - The editable native input.
  * @csspart start - Start icon or prefix decoration.
  * @csspart end - End icon, suffix or action region.
- * @csspart help - Supporting help text.
+ * @csspart help - Supporting helper text.
  * @csspart error - External or browser constraint error text.
  * @csspart clear-button - Optional accessible clear action.
  * @csspart reveal-button - Optional accessible password visibility action.
@@ -237,9 +212,7 @@ const styles = css`
  * @cssprop --cosm-text-field-focus - Focus indicator color.
  * @cssprop --cosm-text-field-radius - Control corner radius.
  * @cssprop --cosm-text-field-start-icon-color - Start icon color.
- * @cssprop --cosm-text-field-start-icon-focus-color - Start icon focused color.
  * @cssprop --cosm-text-field-end-icon-color - End icon color.
- * @cssprop --cosm-text-field-end-icon-focus-color - End icon focused color.
  */
 export class CosmTextField extends CosmElement {
   static formAssociated = true;
@@ -256,10 +229,10 @@ export class CosmTextField extends CosmElement {
     defaultValue: { attribute: 'default-value' },
     type: { reflect: true },
     variant: { reflect: true },
-    size: { reflect: true, converter: sizeConverter },
+    size: { reflect: true },
     placeholder: {},
-    helpText: { attribute: 'help-text' },
-    error: {},
+    helperText: { attribute: 'helper-text' },
+    errorText: { attribute: 'error-text' },
     invalid: { type: Boolean, reflect: true },
     required: { type: Boolean, reflect: true },
     disabled: { type: Boolean, reflect: true },
@@ -272,11 +245,6 @@ export class CosmTextField extends CosmElement {
     inputMode: { attribute: 'input-mode' },
     startIcon: { attribute: false },
     endIcon: { attribute: false },
-    iconFocusScope: {
-      reflect: true,
-      attribute: 'icon-focus-scope',
-      converter: (value: string | null) => value ?? textFieldContract.props.iconFocusScope.default,
-    },
     prefix: {},
     suffix: {},
     clearable: { type: Boolean, reflect: true },
@@ -296,8 +264,8 @@ export class CosmTextField extends CosmElement {
   declare variant: Props['variant'];
   declare size: Props['size'];
   declare placeholder: Props['placeholder'];
-  declare helpText: Props['helpText'];
-  declare error: Props['error'];
+  declare helperText: Props['helperText'];
+  declare errorText: Props['errorText'];
   declare invalid: Props['invalid'];
   declare required: Props['required'];
   declare disabled: Props['disabled'];
@@ -310,7 +278,6 @@ export class CosmTextField extends CosmElement {
   declare inputMode: string;
   declare startIcon: Props['startIcon'];
   declare endIcon: Props['endIcon'];
-  declare iconFocusScope: Props['iconFocusScope'];
   declare prefix: string | null;
   declare suffix: Props['suffix'];
   declare clearable: Props['clearable'];
@@ -350,10 +317,10 @@ export class CosmTextField extends CosmElement {
     this.defaultValue = props.defaultValue.default;
     this.type = props.type.default as TextFieldType;
     this.variant = props.variant.default;
-    this.size = props.size.default as TextFieldSize;
+    this.size = props.size.default;
     this.placeholder = '';
-    this.helpText = '';
-    this.error = '';
+    this.helperText = '';
+    this.errorText = '';
     this.invalid = props.invalid.default;
     this.required = props.required.default;
     this.disabled = props.disabled.default;
@@ -366,7 +333,6 @@ export class CosmTextField extends CosmElement {
     this.inputMode = '';
     this.startIcon = undefined;
     this.endIcon = undefined;
-    this.iconFocusScope = props.iconFocusScope.default;
     this.prefix = '';
     this.suffix = '';
     this.clearable = props.clearable.default;
@@ -457,24 +423,10 @@ export class CosmTextField extends CosmElement {
     ) {
       this.#passwordVisible = false;
     }
-    if (
-      typeof this.size !== 'number' &&
-      this.size !== 'sm' &&
-      this.size !== 'md' &&
-      this.size !== 'lg'
-    ) {
-      throw new TypeError('Text field size must be sm, md, lg or a positive finite number.');
-    }
-    if (typeof this.size === 'number' && (!Number.isFinite(this.size) || this.size <= 0)) {
-      throw new TypeError('Text field size must be a positive finite number.');
+    if (this.size !== 'sm' && this.size !== 'md' && this.size !== 'lg') {
+      throw new TypeError('Text field size must be sm, md or lg.');
     }
     if (!this.label.trim()) throw new TypeError('Text field requires a non-empty label.');
-    if (
-      this.iconFocusScope !== undefined &&
-      this.iconFocusScope !== 'control' &&
-      this.iconFocusScope !== 'input'
-    )
-      throw new TypeError('Text field iconFocusScope must be control or input.');
     if (this.clearable && !this.clearLabel?.trim()) {
       throw new TypeError('Text field requires clearLabel when clearable is enabled.');
     }
@@ -494,10 +446,6 @@ export class CosmTextField extends CosmElement {
         throw new TypeError(`Text field ${name} requires a valid IconDefinition.`);
       }
     }
-    if (typeof this.size === 'number')
-      this.style.setProperty('--_minimum-height', `${this.size}px`);
-    else this.style.removeProperty('--_minimum-height');
-
     if (changed.has('defaultValue') && !this.valueControlled && !this.#edited) {
       if (this.#hasRendered || (!this.hasAttribute('value') && this.defaultValue)) {
         this.value = this.defaultValue ?? '';
@@ -688,16 +636,17 @@ export class CosmTextField extends CosmElement {
       disabled: this.disabled || this.#formDisabled,
       readOnly: this.readOnly,
       invalid: this.invalid,
-      error: this.error,
+      errorText: this.errorText,
       clearable: this.clearable,
       passwordReveal: this.passwordReveal,
       type: this.type,
     });
     const nativeInvalid = this.#showNativeError && !(this.#input()?.validity.valid ?? true);
-    const shownError = this.error || (nativeInvalid ? this.validationMessage : '');
+    const errorText = this.errorText?.trim() ? this.errorText : '';
+    const shownError = errorText || (nativeInvalid ? this.validationMessage : '');
     const invalid = state.invalid || nativeInvalid;
     const describedBy = [
-      this.helpText ? `${this.#id}-help` : '',
+      this.helperText ? `${this.#id}-help` : '',
       shownError ? `${this.#id}-error` : '',
     ]
       .filter(Boolean)
@@ -787,8 +736,8 @@ export class CosmTextField extends CosmElement {
         }
       </div>
       ${
-        this.helpText
-          ? html`<span part="help" class="message" id=${`${this.#id}-help`}>${this.helpText}</span>`
+        this.helperText
+          ? html`<span part="help" class="message" id=${`${this.#id}-help`}>${this.helperText}</span>`
           : nothing
       }
       ${

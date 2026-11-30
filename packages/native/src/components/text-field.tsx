@@ -49,9 +49,7 @@ export interface TextFieldProps extends ContractTextFieldProps {
     focus?: string;
     radius?: number;
     startIconColor?: string;
-    startIconFocusColor?: string;
     endIconColor?: string;
-    endIconFocusColor?: string;
   };
   testID?: string;
 }
@@ -66,8 +64,8 @@ export const textFieldPropNames = [
   'variant',
   'size',
   'placeholder',
-  'helpText',
-  'error',
+  'helperText',
+  'errorText',
   'invalid',
   'required',
   'disabled',
@@ -78,7 +76,6 @@ export const textFieldPropNames = [
   'inputMode',
   'startIcon',
   'endIcon',
-  'iconFocusScope',
   'prefix',
   'suffix',
   'clearable',
@@ -190,7 +187,7 @@ function DecorativeIcon({ icon, color }: { icon: IconDefinition; color?: string 
 /**
  * Single-line native text field. Only maxLength is enforced; consumers own other validation.
  * On iOS/Android, RN exposes no required or invalid accessibility state. Include localized
- * required information in label/helpText and provide an error message for invalid fields.
+ * required information in label/helperText and provide an error message for invalid fields.
  * Help and errors are supplied as accessibility hints and separately readable text; hint and
  * live-region announcements depend on platform and screen-reader settings.
  * autoComplete accepts RN 0.88 documented hints for the current platform; some need iOS 17+.
@@ -204,8 +201,8 @@ export function TextField({
   variant = 'outlined',
   size = 'md',
   placeholder,
-  helpText,
-  error,
+  helperText,
+  errorText,
   invalid = false,
   required = false,
   disabled = false,
@@ -216,7 +213,6 @@ export function TextField({
   inputMode,
   startIcon,
   endIcon,
-  iconFocusScope = 'control',
   prefix,
   suffix,
   clearable = false,
@@ -250,21 +246,16 @@ export function TextField({
     disabled,
     readOnly,
     invalid,
-    error,
+    errorText,
     clearable,
     passwordReveal,
     type,
   });
-  if (
-    (typeof size === 'number' && (!Number.isFinite(size) || size <= 0)) ||
-    (typeof size !== 'number' && size !== 'sm' && size !== 'md' && size !== 'lg')
-  ) {
-    throw new TypeError('TextField size must be sm, md, lg or a positive finite number.');
+  if (size !== 'sm' && size !== 'md' && size !== 'lg') {
+    throw new TypeError('TextField size must be sm, md or lg.');
   }
   if (typeof label !== 'string' || !label.trim())
     throw new TypeError('Text field requires a non-empty label.');
-  if (iconFocusScope !== 'control' && iconFocusScope !== 'input')
-    throw new TypeError('Text field iconFocusScope must be control or input.');
   if (clearable && !clearLabel?.trim())
     throw new TypeError('Text field requires clearLabel when clearable is enabled.');
   if (passwordReveal && (!revealPasswordLabel?.trim() || !hidePasswordLabel?.trim()))
@@ -288,8 +279,9 @@ export function TextField({
     throw new TypeError(
       `Unsupported text field autoComplete hint for ${Platform.OS}: ${autoComplete}`
     );
-  const height = Math.max(MIN_TARGET, typeof size === 'number' ? size : theme.control[size]);
-  const description = [helpText, error].filter(Boolean).join('. ');
+  const height = Math.max(MIN_TARGET, theme.control[size]);
+  const shownError = errorText?.trim() ? errorText : undefined;
+  const description = [helperText, shownError].filter(Boolean).join('. ');
   useEffect(() => {
     if (type !== 'password' || disabled || readOnly || !passwordReveal) setRevealed(false);
   }, [type, disabled, readOnly, passwordReveal]);
@@ -307,11 +299,8 @@ export function TextField({
     }
   }, [disabled]);
   const controlFocused = !disabled && (focused || actionFocused);
-  const iconsFocused = !disabled && (focused || (iconFocusScope === 'control' && actionFocused));
-  const startIconColor =
-    (iconsFocused ? appearance?.startIconFocusColor : undefined) ?? appearance?.startIconColor;
-  const endIconColor =
-    (iconsFocused ? appearance?.endIconFocusColor : undefined) ?? appearance?.endIconColor;
+  const startIconColor = appearance?.startIconColor;
+  const endIconColor = appearance?.endIconColor;
   const webSemantics =
     Platform.OS === 'web'
       ? {
@@ -319,7 +308,7 @@ export function TextField({
           'aria-invalid': state.invalid,
           'aria-readonly': readOnly || undefined,
           'aria-describedby':
-            [helpText && `${descriptionId}-help`, error && `${descriptionId}-error`]
+            [helperText && `${descriptionId}-help`, shownError && `${descriptionId}-error`]
               .filter(Boolean)
               .join(' ') || undefined,
           disabled,
@@ -479,7 +468,7 @@ export function TextField({
           </Pressable>
         )}
       </View>
-      {helpText && (
+      {helperText && (
         <Text
           nativeID={`${descriptionId}-help`}
           style={[
@@ -487,10 +476,10 @@ export function TextField({
             helpStyle,
           ]}
         >
-          {helpText}
+          {helperText}
         </Text>
       )}
-      {error && (
+      {shownError && (
         <Text
           nativeID={`${descriptionId}-error`}
           accessibilityLiveRegion="polite"
@@ -499,7 +488,7 @@ export function TextField({
             errorStyle,
           ]}
         >
-          {error}
+          {shownError}
         </Text>
       )}
     </View>

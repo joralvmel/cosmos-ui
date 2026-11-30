@@ -41,7 +41,8 @@ Triggers highlight on pointer hover and while expanded; the chevron rotates as t
 
 Web, React, and Angular use the same form-associated Web Component. It supports `name`, required
 validity, disabled fieldsets, and form reset. React Native has no HTML form lifecycle; provide
-localized help or error text directly.
+localized help or error text directly. A nonempty `errorText` also marks the control invalid;
+whitespace-only `errorText` is ignored, and `invalid` stays available for errors shown elsewhere.
 
 <SelectExamples kind="states" />
 

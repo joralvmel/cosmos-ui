@@ -8,9 +8,10 @@ Selection is autonomous with `defaultValue` or controlled with `value`; `null` r
 selection. A user selection emits `{ value }`, while controlled state waits for the owner to accept
 the proposal.
 
-The visible label is required; placeholder text never names the control. Optional `helpText` and
+The visible label is required; placeholder text never names the control. Optional `helperText` and
 `errorText` describe the field. The `required`, `invalid`, `errorText`, and `disabled` states remain
-distinct. Web, React, and Angular use the form-associated custom element, including `name`,
+distinct; a nonempty trimmed `errorText` also exposes invalid state, and whitespace-only error text
+is ignored. Web, React, and Angular use the form-associated custom element, including `name`,
 required validity, disabled fieldsets, and reset behavior. Native exposes required/invalid semantics
 but leaves validation timing and enforcement to the consumer.
 

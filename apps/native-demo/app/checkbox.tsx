@@ -3,7 +3,7 @@ import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
-const sizes = ['sm', 'md', 'lg', 56] as const;
+const sizes = ['sm', 'md', 'lg'] as const;
 
 function Control({
   label,
@@ -49,8 +49,8 @@ export default function CheckboxScreen() {
   const [disabled, setDisabled] = useState(false);
   const [required, setRequired] = useState(true);
   const [invalid, setInvalid] = useState(false);
-  const [hideLabel, setHideLabel] = useState(false);
-  const [customSize, setCustomSize] = useState(false);
+  const [labelHidden, setLabelHidden] = useState(false);
+  const [sizeIndex, setSizeIndex] = useState(1);
   const [revision, setRevision] = useState(0);
   const [lastProposal, setLastProposal] = useState('No checked proposal yet');
 
@@ -59,7 +59,6 @@ export default function CheckboxScreen() {
     if (!controlled || acceptProposals) setChecked(next);
     if (!controlled) setIndeterminate(false);
   };
-  const sizeIndex = sizes.indexOf(customSize ? 56 : 'md');
   const selectedSize = sizes[sizeIndex] ?? 'md';
   const controlRow = { flexDirection: 'row', flexWrap: 'wrap', gap: theme.space.sm } as const;
 
@@ -113,8 +112,8 @@ export default function CheckboxScreen() {
       <View style={controlRow}>
         <Control
           label="Size"
-          value={String(selectedSize)}
-          onPress={() => setCustomSize(value => !value)}
+          value={selectedSize}
+          onPress={() => setSizeIndex(value => (value + 1) % sizes.length)}
         />
         <Control
           label="Required"
@@ -130,24 +129,23 @@ export default function CheckboxScreen() {
         />
         <Control
           label="Hide label"
-          value={hideLabel ? 'on' : 'off'}
-          selected={hideLabel}
-          onPress={() => setHideLabel(value => !value)}
+          value={labelHidden ? 'on' : 'off'}
+          selected={labelHidden}
+          onPress={() => setLabelHidden(value => !value)}
         />
       </View>
 
       <Checkbox
         key={revision}
         label="Receive product updates"
-        hideLabel={hideLabel}
+        labelHidden={labelHidden}
         checked={controlled ? checked : undefined}
         defaultChecked={false}
         indeterminate={indeterminate}
         size={selectedSize}
         disabled={disabled}
         required={required}
-        invalid={invalid}
-        helpText="You can change this preference at any time."
+        helperText="You can change this preference at any time."
         errorText={invalid ? 'Choose whether to receive updates.' : undefined}
         onCheckedChange={onCheckedChange}
       >

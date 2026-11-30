@@ -12,35 +12,24 @@ import { boxSizing, focusRing } from '../../internal/styles.js';
 type Props = ContractProps<typeof switchContract, 'web'>;
 export type SwitchSize = NonNullable<Props['size']>;
 
-const sizeConverter = {
-  fromAttribute(value: string | null): SwitchSize {
-    if (value === null) return 'md';
-    const number = Number(value);
-    return value.trim() !== '' && Number.isFinite(number) ? number : (value as SwitchSize);
-  },
-  toAttribute(value: SwitchSize): string {
-    return String(value);
-  },
-};
-
 let instance = 0;
 
 const styles = css`
   :host {
-    --_switch-height: var(--_custom-height, var(--cosm-icon-size-md, 20px));
+    --_switch-height: var(--cosm-icon-size-md, 20px);
     display: inline-flex;
     flex-direction: column;
     color: var(--cosm-fg, oklch(0.24 0.01 268));
     font-family: var(--cosm-font-sans, system-ui, sans-serif);
   }
   :host([size='sm']) {
-    --_switch-height: var(--_custom-height, var(--cosm-icon-size-sm, 16px));
+    --_switch-height: var(--cosm-icon-size-sm, 16px);
   }
   :host([size='md']) {
-    --_switch-height: var(--_custom-height, var(--cosm-icon-size-md, 20px));
+    --_switch-height: var(--cosm-icon-size-md, 20px);
   }
   :host([size='lg']) {
-    --_switch-height: var(--_custom-height, var(--cosm-icon-size-lg, 24px));
+    --_switch-height: var(--cosm-icon-size-lg, 24px);
   }
   .base {
     display: inline-flex;
@@ -185,7 +174,7 @@ const styles = css`
  * An immediate binary setting with controlled or autonomous checked state.
  *
  * @tag cosm-switch
- * @slot - Consumer content is not accepted; use the `label` and `helpText` properties.
+ * @slot - Consumer content is not accepted; use the `label` and `helperText` properties.
  * @csspart base - Switch and label layout.
  * @csspart input - Native checkbox input and focus target.
  * @csspart track - Visible switch track.
@@ -214,13 +203,13 @@ export class CosmSwitch extends CosmElement {
 
   static override properties = {
     label: {},
-    hideLabel: { type: Boolean, reflect: true, attribute: 'hide-label' },
+    labelHidden: { type: Boolean, reflect: true, attribute: 'label-hidden' },
     checked: { type: Boolean, noAccessor: true },
     defaultChecked: { type: Boolean, attribute: 'default-checked' },
-    size: { reflect: true, converter: sizeConverter },
+    size: { reflect: true },
     disabled: { type: Boolean, reflect: true },
     invalid: { type: Boolean, reflect: true },
-    helpText: { attribute: 'help-text' },
+    helperText: { attribute: 'helper-text' },
     name: { reflect: true },
     value: {},
   };
@@ -228,12 +217,12 @@ export class CosmSwitch extends CosmElement {
   static override styles = [boxSizing, focusRing, styles];
 
   declare label: NonNullable<Props['label']>;
-  declare hideLabel: NonNullable<Props['hideLabel']>;
+  declare labelHidden: NonNullable<Props['labelHidden']>;
   declare defaultChecked: NonNullable<Props['defaultChecked']>;
   declare size: SwitchSize;
   declare disabled: NonNullable<Props['disabled']>;
   declare invalid: NonNullable<Props['invalid']>;
-  declare helpText: NonNullable<Props['helpText']>;
+  declare helperText: NonNullable<Props['helperText']>;
   declare name: Props['name'];
   declare value: NonNullable<Props['value']>;
 
@@ -250,13 +239,13 @@ export class CosmSwitch extends CosmElement {
     super();
     const props = switchContract.props;
     this.label = '';
-    this.hideLabel = props.hideLabel.default;
+    this.labelHidden = props.labelHidden.default;
     this.#checked = props.defaultChecked.default;
     this.defaultChecked = props.defaultChecked.default;
     this.size = props.size.default as SwitchSize;
     this.disabled = props.disabled.default;
     this.invalid = props.invalid.default;
-    this.helpText = '';
+    this.helperText = '';
     this.name = undefined;
     this.value = props.value.default;
     this.#internals =
@@ -319,7 +308,7 @@ export class CosmSwitch extends CosmElement {
       throw new TypeError('Switch requires a non-empty label.');
     }
     for (const [name, value] of [
-      ['hideLabel', this.hideLabel],
+      ['labelHidden', this.labelHidden],
       ['disabled', this.disabled],
       ['invalid', this.invalid],
       ['defaultChecked', this.defaultChecked],
@@ -331,11 +320,6 @@ export class CosmSwitch extends CosmElement {
       (typeof this.name !== 'string' && this.name !== undefined)
     ) {
       throw new TypeError('Switch name and value must be strings.');
-    }
-    if (typeof this.size === 'number') {
-      this.style.setProperty('--_custom-height', `${this.size}px`);
-    } else {
-      this.style.removeProperty('--_custom-height');
     }
     if (!this.#initialized) {
       if (!this.checkedControlled) this.#setChecked(this.defaultChecked);
@@ -380,7 +364,7 @@ export class CosmSwitch extends CosmElement {
   };
 
   protected override render() {
-    const describedBy = this.helpText ? `${this.#id}-help` : nothing;
+    const describedBy = this.helperText ? `${this.#id}-help` : nothing;
     return html`
       <label part="base" class="base" data-disabled=${this.disabled || this.#formDisabled}>
         <input
@@ -397,14 +381,14 @@ export class CosmSwitch extends CosmElement {
         <span part="track" class="track" aria-hidden="true">
           <span part="thumb" class="thumb"></span>
         </span>
-        <span part="label" class=${this.hideLabel ? 'label label-hidden' : 'label'}>
+        <span part="label" class=${this.labelHidden ? 'label label-hidden' : 'label'}>
           ${this.label}
         </span>
       </label>
       ${
-        this.helpText
+        this.helperText
           ? html`<span part="help-text" class="help" id=${`${this.#id}-help`}
-              >${this.helpText}</span
+              >${this.helperText}</span
             >`
           : nothing
       }

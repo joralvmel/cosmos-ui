@@ -16,8 +16,7 @@ Options are a typed data collection with unique nonempty `value`, nonempty `labe
 `description`, and optional `disabled`. The group label is required and visible. The group supports
 `orientation="vertical" | "horizontal"` and defaults to vertical; horizontal options wrap when
 space is constrained. There is one standard circular-radio appearance. Like Checkbox, `size`
-accepts `sm`, `md` (default), `lg`, or a positive finite number in CSS pixels on Web and logical
-units on React Native. This affects the indicator, not the minimum interaction target.
+accepts `sm`, `md` (default) or `lg`. This affects the indicator, not the minimum interaction target.
 
 ## State and event mapping
 
@@ -45,7 +44,8 @@ Parts: `base`, `label`, `options`, `option`, `input`, `control`, `indicator`, `o
 The group label is the accessible name of the fieldset/radiogroup. Help and error text are
 associated with the group; option descriptions are associated with their radio. The required group
 sets native Web validity and `aria-required`. `invalid` and `errorText` provide externally
-controlled invalid presentation; a nonempty error text also exposes invalid state. The component
+controlled invalid presentation; a nonempty trimmed error text also exposes invalid state, and
+whitespace-only error text is ignored. The component
 does not infer validation timing from blur or submit. Web focus remains visible and distinguishable
 from selection.
 

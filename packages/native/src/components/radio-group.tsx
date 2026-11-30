@@ -51,7 +51,7 @@ export const radioGroupPropNames = [
   'disabled',
   'required',
   'invalid',
-  'helpText',
+  'helperText',
   'errorText',
 ] as const satisfies readonly (keyof ContractRadioGroupProps)[];
 
@@ -90,7 +90,7 @@ export function RadioGroup({
   disabled = radioGroupContract.props.disabled.default,
   required = radioGroupContract.props.required.default,
   invalid = radioGroupContract.props.invalid.default,
-  helpText,
+  helperText,
   errorText,
   onValueChange,
   style,
@@ -115,15 +115,16 @@ export function RadioGroup({
   const [hoveredValue, setHoveredValue] = useState<string | null>(null);
   const controlDimensions = StyleSheet.flatten(controlStyle);
   validateSize(size, 'RadioGroup');
-  const dimension = typeof size === 'number' ? size : sizeDimensions[size];
+  const dimension = sizeDimensions[size];
   const controlWidth = controlDimensions?.width ?? dimension;
   const controlHeight = controlDimensions?.height ?? dimension;
   const dotSize =
     typeof controlWidth === 'number' && typeof controlHeight === 'number'
       ? Math.min(controlWidth, controlHeight) * 0.48
       : dimension * 0.48;
-  const currentInvalid = invalid || Boolean(errorText);
-  const describedBy = [helpText ? `${id}-help` : '', errorText ? `${id}-error` : '']
+  const visibleErrorText = errorText?.trim() ? errorText : undefined;
+  const currentInvalid = invalid || Boolean(visibleErrorText);
+  const describedBy = [helperText ? `${id}-help` : '', visibleErrorText ? `${id}-error` : '']
     .filter(Boolean)
     .join(' ');
   const initialActive = getRadioGroupInitialActive(options, currentValue);
@@ -187,7 +188,7 @@ export function RadioGroup({
     select(nextValue);
   };
 
-  const groupDescription = [helpText, errorText].filter(Boolean).join('. ');
+  const groupDescription = [helperText, visibleErrorText].filter(Boolean).join('. ');
   const tabStopValue = focusedValue ? activeValue : initialActive;
   const groupStyle = {
     minWidth: 0,
@@ -357,7 +358,7 @@ export function RadioGroup({
           );
         })}
       </View>
-      {helpText ? (
+      {helperText ? (
         <Text
           nativeID={`${id}-help`}
           style={[
@@ -365,10 +366,10 @@ export function RadioGroup({
             helpTextStyle,
           ]}
         >
-          {helpText}
+          {helperText}
         </Text>
       ) : null}
-      {errorText ? (
+      {visibleErrorText ? (
         <Text
           nativeID={`${id}-error`}
           accessibilityLiveRegion="polite"
@@ -377,7 +378,7 @@ export function RadioGroup({
             errorTextStyle,
           ]}
         >
-          {errorText}
+          {visibleErrorText}
         </Text>
       ) : null}
     </View>

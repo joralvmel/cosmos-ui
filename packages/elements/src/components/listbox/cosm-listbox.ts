@@ -30,17 +30,6 @@ export type ListboxVariant = NonNullable<Props['variant']>;
 
 let instance = 0;
 
-const sizeConverter = {
-  fromAttribute(value: string | null): ListboxSize {
-    if (value === null) return 'md';
-    const number = Number(value);
-    return value.trim() !== '' && Number.isFinite(number) ? number : (value as ListboxSize);
-  },
-  toAttribute(value: ListboxSize): string {
-    return String(value);
-  },
-};
-
 const styles = css`
   :host {
     display: block;
@@ -230,7 +219,7 @@ export class CosmListbox extends CosmElement {
     selectedValues: { attribute: false, noAccessor: true },
     defaultSelectedValues: { attribute: false },
     variant: { reflect: true },
-    size: { reflect: true, converter: sizeConverter },
+    size: { reflect: true },
     disabled: { type: Boolean, reflect: true },
     readOnly: { type: Boolean, reflect: true, attribute: 'read-only' },
     locale: { type: String },
@@ -250,7 +239,7 @@ export class CosmListbox extends CosmElement {
   declare defaultSelectedValues: Props['defaultSelectedValues'];
   /** Plain or outlined container presentation. */
   declare variant: Props['variant'];
-  /** Semantic size or a positive finite minimum option height in CSS pixels. */
+  /** Small, medium or large option rows. */
   declare size: ListboxSize;
   /** Prevents focus and selection interaction for the whole list. */
   declare disabled: Props['disabled'];
@@ -379,9 +368,6 @@ export class CosmListbox extends CosmElement {
     } catch {
       throw new TypeError('Listbox locale must be a valid BCP 47 identifier.');
     }
-    if (typeof this.size === 'number')
-      this.style.setProperty('--_minimum-height', `${this.size}px`);
-    else this.style.removeProperty('--_minimum-height');
 
     if (
       !this.#activeValue ||
