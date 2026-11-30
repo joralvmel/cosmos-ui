@@ -5,7 +5,8 @@ applyTo: '.changeset/**,**/*.md'
 # Changesets and Markdown
 
 - One changeset per logical change, listing every touched publishable package (`packages/*`); `apps/*`
-  and `tools/*` are private and never listed.
+  and `tools/*` are private and never listed. All public packages share one version (`fixed` group
+  in `.changeset/config.json`); a new public package must be added to that group (a test checks it).
 - Bumps while in `0.x`: `patch` for fixes and internal changes, `minor` for new components, props,
   events, tokens, themes and removed/renamed APIs (with a migration note). Use `major` only when
   the maintainer explicitly approves the `1.0.0` release.

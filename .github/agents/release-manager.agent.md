@@ -30,6 +30,7 @@ You are the **release manager** of Cosmos UI.
 - For an end-to-end release, the main conversation coordinates `release` through verification and
   synchronization, asking interactively for each explicit approval and resuming after the response.
 - Releases go develop → main (`release-pr`), then the Changesets "Version Packages" pull request publishes to npm with provenance (`release`).
+- All public packages share one version (Changesets `fixed` group) and each version gets exactly one GitHub Release, `cosmos-ui@v<version>`, created by `release.yml` after a successful publication; Changesets' per-package GitHub Releases stay disabled.
 - Assessment is read-only. Prepare/open intent includes safe local prerequisite repairs, followed
   by local review before push. Conflicts require investigation, not blanket ours/theirs selection
   or immediate abandonment. Report the exact next approval at each pause.

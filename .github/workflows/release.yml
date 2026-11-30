@@ -1,10 +1,15 @@
 name: Release
 
 # Push to main (after a release pull request develop → main):
-#   1. Changesets opens or updates the "Version Packages" pull request (versions + changelogs).
+#   1. Changesets opens or updates the "Version Packages" pull request (versions + changelogs). Every
+#      public package shares one version (`fixed` group in .changeset/config.json).
 #   2. When that pull request is merged, `changeset publish` publishes the new versions to npm with
-#      provenance (npm trusted publishing, OIDC; no npm token), pushes tags and creates GitHub Releases.
-# Manual run on develop: snapshot prerelease with the dist-tag `next` (e.g. 0.2.0-next-20261110…).
+#      provenance (npm trusted publishing, OIDC; no npm token) and pushes the package tags.
+#   3. The "GitHub Release" job then creates one GitHub Release for the version, tagged
+#      `cosmos-ui@v<version>`, with notes combined from the package changelogs. Changesets'
+#      per-package GitHub Releases are disabled.
+# Manual run on develop: snapshot prerelease of every package with the dist-tag `next`
+# (e.g. 0.4.0-next-20261110…); snapshots create no GitHub Release.
 #
 # Everything is disabled until the repository variable COSMOS_PUBLISH_ENABLED is "true" and every
 # package has a trusted publisher on npmjs.com (see the Publishing guide and `publish-setup` skill).
@@ -38,6 +43,9 @@ jobs:
       contents: write
       pull-requests: write
       id-token: write
+    outputs:
+      published: ${{ steps.changesets.outputs.published }}
+      published-packages: ${{ steps.changesets.outputs.published-packages }}
     steps:
       - uses: actions/checkout@v7
 
@@ -53,16 +61,43 @@ jobs:
         run: npm run check-packs
 
       - name: Version Packages pull request or publish
+        id: changesets
         uses: changesets/action@v2
         with:
           version-script: npm run version-packages
           publish-script: npm run release
           pr-title: "chore: version packages"
           commit-message: "chore: version packages"
-          create-github-releases: true
+          create-github-releases: false
+          push-git-tags: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
+
+  # One GitHub Release per version, only after a successful publication. The script requires every
+  # public package on npm at the shared version and skips an existing release, so reruns never
+  # duplicate it and a later push to main recovers a release missed by a failed run.
+  github-release:
+    name: GitHub Release
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Create the version release
+        run: node tools/release/github-release.mjs --create
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISHED: ${{ needs.release.outputs.published }}
+          PUBLISHED_PACKAGES: ${{ needs.release.outputs.published-packages }}
 
   snapshot:
     name: Snapshot (next)
