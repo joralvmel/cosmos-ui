@@ -4,7 +4,8 @@ Themeable design system with **one contract per component**, implemented as Web 
 React and Angular wrappers, and React Native components. Themes are generated in OKLCH with light and
 dark modes and verified for WCAG 2.2 AA contrast and color vision deficiencies.
 
-> Status: pre-release (0.x). Packages are not published yet.
+> Status: pre-release (0.x). All packages are published on npm with one shared version; APIs may
+> still change between minor versions, with migration notes in each release.
 
 ## Packages
 
