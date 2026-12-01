@@ -25,9 +25,24 @@ const fieldActionLabels =
       }
     : name === 'icon-button'
       ? { label: s.playground.iconButtonLabel }
-      : name === 'listbox'
-        ? { label: s.playground.listboxLabel }
-        : {};
+      : name === 'textarea'
+        ? { label: s.playground.textareaLabel }
+        : name === 'listbox'
+          ? { label: s.playground.listboxLabel }
+          : name === 'radio-group'
+            ? { label: s.playground.radioGroupLabel }
+            : name === 'checkbox'
+              ? { label: s.playground.checkboxLabel }
+              : name === 'switch'
+                ? { label: s.playground.switchLabel }
+                : name === 'select'
+                  ? {
+                      label: s.playground.selectLabel,
+                      placeholder: s.playground.selectPlaceholder,
+                    }
+                  : name === 'pagination'
+                    ? { label: s.playground.paginationDefaults.label, 'total-pages': '20' }
+                    : {};
 const web = supports(contract, 'web');
 const hasDemo = getStatusReport().components.find(item => item.name === name)?.pieces.nativeDemo;
 const nativeDemoUrl = hasDemo
@@ -48,12 +63,25 @@ const themes = builtInThemes.map(theme => ({ name: theme.name, label: theme.labe
   {
     web && (
       <div class="cosm-preview not-content" data-cosm-preview data-theme="cosmos" data-mode="light">
+        {name === 'dialog' && <cosm-button type="button" data-dialog-open>{s.playground.dialogOpen}</cosm-button>}
         <Element
           data-playground-target
           {...fieldActionLabels}
         >
           {Object.hasOwn(contract.slots, 'trigger') && <cosm-icon-button {...{ slot: 'trigger' }} label={s.playground.triggerLabel} variant="ghost" tone="neutral"><cosm-icon data-playground-trigger-icon /></cosm-icon-button>}
-          {name === 'icon-button' ? <cosm-icon data-playground-child /> : content}
+          {name === 'dialog'
+            ? <>
+                <span {...{ slot: 'title' }}>{s.playground.dialogTitle}</span>
+                <span {...{ slot: 'description' }}>{s.playground.dialogDescription}</span>
+                <p data-dialog-body>{content}</p>
+                <cosm-button type="button" variant="outline" data-dialog-initial>{s.playground.dialogInitial}</cosm-button>
+                <cosm-button {...{ slot: 'actions' }} type="button" data-dialog-action>{s.playground.dialogAction}</cosm-button>
+              </>
+            : name === 'icon-button'
+            ? <cosm-icon data-playground-child />
+            : name === 'switch'
+              ? null
+              : content}
         </Element>
       </div>
     )
@@ -63,7 +91,15 @@ const themes = builtInThemes.map(theme => ({ name: theme.name, label: theme.labe
 
 <script>
   import '@joralvmel/cosmos-elements';
-  import { contracts, listboxItemExamples, listboxValueExamples } from '@joralvmel/cosmos-core';
+  import {
+    contracts,
+    listboxItemExamples,
+    listboxValueExamples,
+    radioGroupOptionsExamples,
+    radioGroupValueExamples,
+    selectItemExamples,
+    selectValueExamples,
+  } from '@joralvmel/cosmos-core';
   import { heart } from '@joralvmel/cosmos-icons/heart';
   import { house } from '@joralvmel/cosmos-icons/house';
   import { info } from '@joralvmel/cosmos-icons/info';
@@ -100,7 +136,7 @@ const themes = builtInThemes.map(theme => ({ name: theme.name, label: theme.labe
           message.textContent = options.labels.iconCatalogError;
           root.append(message);
         });
-    } else if (contract.name === 'text-field') {
+    } else if (contract.name === 'text-field' || contract.name === 'badge') {
       initPlayground(root, {
         ...options,
         referenceValues: { IconDefinition: { heart, house, search, star } },
@@ -111,6 +147,22 @@ const themes = builtInThemes.map(theme => ({ name: theme.name, label: theme.labe
         referenceValues: {
           ListboxItems: listboxItemExamples,
           ListboxValues: listboxValueExamples,
+        },
+      });
+    } else if (contract.name === 'radio-group') {
+      initPlayground(root, {
+        ...options,
+        referenceValues: {
+          RadioGroupOptions: radioGroupOptionsExamples,
+          RadioGroupValue: radioGroupValueExamples,
+        },
+      });
+    } else if (contract.name === 'select') {
+      initPlayground(root, {
+        ...options,
+        referenceValues: {
+          SelectItems: selectItemExamples,
+          SelectValue: selectValueExamples,
         },
       });
     } else if (contract.name === 'icon-button') {

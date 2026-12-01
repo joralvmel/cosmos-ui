@@ -1,5 +1,10 @@
 export type {
   ButtonPressDetail,
+  CheckboxCheckedChangeDetail,
+  DialogCloseReason,
+  DialogHandle,
+  DialogOpenChangeDetail,
+  DialogSize,
   ListboxGroup,
   ListboxItem,
   ListboxOption,
@@ -10,9 +15,20 @@ export type {
   PopoverOpenChangeDetail,
   PopoverSide,
   PressSource,
+  SwitchCheckedChangeDetail,
+  TextareaChangeDetail,
 } from '@joralvmel/cosmos-core';
 export type { NativeTheme } from '@joralvmel/cosmos-tokens/native';
+export { Badge, type BadgeProps, badgePropNames } from './components/badge.js';
 export { Button, type ButtonProps, buttonPropNames } from './components/button.js';
+export { Calendar, type CalendarProps, calendarPropNames } from './components/calendar.js';
+export { Checkbox, type CheckboxProps, checkboxPropNames } from './components/checkbox.js';
+export {
+  Dialog,
+  type DialogFocusTarget,
+  type DialogProps,
+  dialogPropNames,
+} from './components/dialog.js';
 export { Icon, type IconProps, iconPropNames } from './components/icon.js';
 export { IconButton, type IconButtonProps, iconButtonPropNames } from './components/icon-button.js';
 export {
@@ -21,6 +37,7 @@ export {
   type ListboxProps,
   listboxPropNames,
 } from './components/listbox.js';
+export { Pagination, type PaginationProps, paginationPropNames } from './components/pagination.js';
 export {
   Popover,
   type PopoverHandle,
@@ -32,7 +49,16 @@ export {
   popoverPropNames,
   usePopoverHost,
 } from './components/popover.js';
+export { RadioGroup, type RadioGroupProps, radioGroupPropNames } from './components/radio-group.js';
+export { Select, type SelectProps, selectPropNames } from './components/select.js';
+export { Switch, type SwitchProps, switchPropNames } from './components/switch.js';
 export { TextField, type TextFieldProps, textFieldPropNames } from './components/text-field.js';
+export {
+  Textarea,
+  type TextareaAppearance,
+  type TextareaProps,
+  textareaPropNames,
+} from './components/textarea.js';
 export {
   CosmosThemeProvider,
   type CosmosThemeProviderProps,

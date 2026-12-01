@@ -18,7 +18,7 @@ export const textFieldContract = defineContract({
   name: 'text-field',
   tag: 'cosm-text-field',
   description:
-    'Accepts a single line of text with an accessible label, optional help and error text, and native form validation on the web.',
+    'Accepts a single line of text with an accessible label, optional helper and error text, and native form validation on the web.',
   role: 'textbox',
   pattern: 'https://html.spec.whatwg.org/multipage/input.html',
   props: {
@@ -61,31 +61,31 @@ export const textFieldContract = defineContract({
       description: 'Visual treatment of the editable control.',
     },
     size: {
-      type: 'union',
-      variants: [{ type: 'enum', values: ['sm', 'md', 'lg'] }, { type: 'number' }],
+      type: 'enum',
+      values: ['sm', 'md', 'lg'],
       default: 'md',
       reflect: true,
-      description:
-        'Semantic size or a positive finite minimum editable-control height in CSS pixels on web and logical units on native.',
+      description: 'Small, medium or large editable control.',
     },
     placeholder: {
       type: 'string',
       description: 'Short input hint; it never replaces the accessible label.',
     },
-    helpText: {
+    helperText: {
       type: 'string',
       description: 'Optional supporting text associated with the editable control.',
     },
-    error: {
+    errorText: {
       type: 'string',
-      description: 'Optional externally supplied error text associated with the editable control.',
+      description:
+        'Optional consumer-localized error text associated with the editable control; a nonempty trimmed value also exposes invalid state.',
     },
     invalid: {
       type: 'boolean',
       default: false,
       reflect: true,
       description:
-        'External invalid state, independent of browser constraints or consumer business validation.',
+        'External invalid state when the visible error is supplied elsewhere, independent of browser constraints or consumer business validation.',
     },
     required: {
       type: 'boolean',
@@ -160,14 +160,6 @@ export const textFieldContract = defineContract({
       options: ['search', 'house', 'heart', 'star'],
       example: 'search',
       description: 'Optional structured decorative icon after the editable text.',
-    },
-    iconFocusScope: {
-      type: 'enum',
-      values: ['control', 'input'],
-      default: 'control',
-      reflect: true,
-      description:
-        'When configured icon focus colors apply: control includes the input and clear/reveal buttons; input includes only the editable input. Does not change icons without a focus-color override.',
     },
     prefix: {
       type: 'string',
@@ -249,11 +241,7 @@ export const textFieldContract = defineContract({
     '--cosm-text-field-focus': 'Visible focus indicator color.',
     '--cosm-text-field-radius': 'Editable control corner radius.',
     '--cosm-text-field-start-icon-color': 'Start icon color, independent of text and affixes.',
-    '--cosm-text-field-start-icon-focus-color':
-      'Start icon color within iconFocusScope; falls back to its normal color.',
     '--cosm-text-field-end-icon-color': 'End icon color, independent of text and affixes.',
-    '--cosm-text-field-end-icon-focus-color':
-      'End icon color within iconFocusScope; falls back to its normal color.',
   },
   keyboard: [
     { keys: ['Tab', 'Shift+Tab'], action: 'Moves focus to or from the enabled editable control.' },

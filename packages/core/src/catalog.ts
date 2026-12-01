@@ -100,8 +100,10 @@ export const catalog: readonly CatalogEntry[] = [
     category: 'data-display',
     batch: 'A',
     priority: 1,
-    dependsOn: [],
+    dependsOn: ['icon'],
     pattern: html('text-level-semantics.html'),
+    status: 'stable',
+    notes: ['Uses the stable icon component for its optional decorative leading icon.'],
   }),
   entry({
     name: 'spinner',
@@ -146,7 +148,7 @@ export const catalog: readonly CatalogEntry[] = [
     category: 'primitive',
     batch: 'internal',
     priority: 1,
-    dependsOn: ['button'],
+    dependsOn: ['button', 'icon'],
     pattern: apg('dialog-modal/examples/datepicker-dialog'),
   }),
   // Batch B: forms
@@ -217,6 +219,9 @@ export const catalog: readonly CatalogEntry[] = [
     priority: 1,
     dependsOn: ['popover', 'listbox', 'icon'],
     pattern: apg('combobox/examples/combobox-select-only'),
+    notes: [
+      'Stable with maintainer-approved deferral of Android native touch selection and Back dismissal checks, which remain unverified; Expo Android export, React/Angular wrapper tests, React and Angular browser smokes, and React Native Web checks passed.',
+    ],
   }),
   entry({
     name: 'combobox',
@@ -335,8 +340,11 @@ export const catalog: readonly CatalogEntry[] = [
     category: 'navigation',
     batch: 'D',
     priority: 1,
-    dependsOn: ['button', 'icon-button'],
+    dependsOn: ['button', 'icon-button', 'icon'],
     pattern: 'https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/',
+    notes: [
+      'Web, actual React/Angular mounts, Expo Web and Android export passed; Android device interaction is deferred with maintainer approval and remains unverified in docs/design/pagination.md.',
+    ],
   }),
   entry({
     name: 'steps',

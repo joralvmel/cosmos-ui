@@ -7,6 +7,7 @@ import {
 } from '@joralvmel/cosmos-core';
 import { css, html, LitElement, nothing } from 'lit';
 import { CosmElement } from '../../internal/cosm-element.js';
+import { isCurrentPage } from '../../internal/current-page.js';
 import { define } from '../../internal/define.js';
 import { boxSizing, focusRing } from '../../internal/styles.js';
 
@@ -258,6 +259,7 @@ export class CosmButton extends CosmElement {
       aria-disabled=${state.busy ? 'true' : nothing}
       aria-busy=${state.busy ? 'true' : nothing}
       aria-label=${this.label || nothing}
+      aria-current=${isCurrentPage(this) ? 'page' : nothing}
       @pointerdown=${this.#onPointerDown}
       @keydown=${this.#onKeyDown}
       @click=${this.#onClick}

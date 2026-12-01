@@ -38,8 +38,8 @@ indicator. Icons and selection indicators use existing Cosmos Icon renderers and
 definitions according to ADR 0005; no icon catalog or checkbox dependency.
 
 - Variants: plain and outlined; plain by default. No component-owned shadow.
-- Sizes: sm, md, lg and a positive finite numeric minimum option height; md by default. Follow
-  TextField's sizing precedent. Descriptions and text scaling can increase row height. Native
+- Sizes: sm, md and lg; md by default. `--cosm-listbox-option-height` customizes the web minimum
+  option height. Descriptions and text scaling can increase row height. Native
   touch targets remain at least 44 logical units.
 - Use theme control sizes, spacing, text, foreground, background, border and primary tokens.
   Selected background and visible focus are distinct; disabled styling does not erase labels.

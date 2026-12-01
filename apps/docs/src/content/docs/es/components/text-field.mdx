@@ -1,5 +1,5 @@
 ---
-title: Campo de texto
+title: Text Field
 description: Un campo de texto de una línea con etiqueta, validación y comportamiento de formulario del navegador.
 ---
 
@@ -20,12 +20,15 @@ nativas del navegador; usa un campo numérico o un área de texto para números 
 ## Playground
 
 Usa los desplegables para elegir tipo, variante, tamaño, teclado y unos pocos iconos de ejemplo, y
-las casillas para activar las opciones booleanas. Los ajustes menos habituales de formulario,
+los controles Switch para activar las opciones booleanas. Los ajustes menos habituales de formulario,
 contenido y etiquetas de acciones están en **Opciones avanzadas**; la API completa sigue disponible
-más abajo. El catálogo de iconos está en la página de Icono y no se carga en este playground.
+más abajo. El catálogo de iconos está en la página de Icon y no se carga en este playground.
 
 Las propiedades de texto usan un editor independiente: los cambios actualizan la vista previa y los
 fragmentos generados, manteniendo el editor separado de la vista previa.
+Los controles siguen el tema y modo del Playground, o los del sitio al elegir **Sitio**.
+Los campos numéricos y desplegables siguen siendo nativos hasta contar con equivalentes estables
+que cubran su comportamiento.
 
 Para introducir dígitos, elige `text` e `inputMode="numeric"`: solicita un teclado numérico, no
 valida ni filtra números. Usa `pattern` en web o validación del consumidor según corresponda.
@@ -47,9 +50,14 @@ En el ejemplo siguiente puedes aceptar o rechazar una propuesta de valor control
 ## Variantes
 
 `outlined` es la variante predeterminada. `filled` solo cambia la superficie del control. Los
-tamaños semánticos son `sm`, `md` y `lg`. Un valor numérico positivo y finito de `size` define la
-altura mínima del control editable en píxeles CSS. La etiqueta y el texto de ayuda quedan fuera de
-esa altura.
+tamaños son `sm`, `md` y `lg`; la etiqueta y el texto de ayuda quedan fuera de la altura del
+control.
+
+Al pasar el ratón, el borde del campo habilitado adopta el color del tema sin cambiar el fondo.
+El foco en el campo o en sus acciones de borrar/mostrar añade un fondo tenue del tema y mantiene
+el borde de foco existente. El hover respeta el borde de error y no afecta a los deshabilitados.
+Los campos de solo lectura conservan el foco en web. Un fondo personalizado explícito sigue
+teniendo prioridad.
 
 En web el ancho predeterminado es `20ch`, limitado al ancho del contenedor. Puedes personalizarlo
 con CSS `width` (por ejemplo, `width: 100%`). Las acciones de borrar/mostrar contraseña y las
@@ -64,18 +72,18 @@ decoraciones ocupan espacio dentro de ese ancho, sin ensanchar el campo.
   <cosm-text-field label="Pequeño" size="sm"></cosm-text-field>
   <cosm-text-field label="Mediano" size="md"></cosm-text-field>
   <cosm-text-field label="Grande" size="lg"></cosm-text-field>
-  <cosm-text-field label="Altura mínima personalizada" size="56"></cosm-text-field>
 </Preview>
 
 ## Estados
 
-El texto de ayuda y el error externo se asocian al campo. En web, `required`, `type`, `pattern`,
-`minLength` y `maxLength` usan la validación nativa del navegador. `error` e `invalid` pertenecen al
-consumidor y no se deducen de reglas de negocio.
+`helperText` y `errorText` se asocian al campo. Un `errorText` no vacío también marca el campo como
+no válido (el texto formado solo por espacios se ignora); usa `invalid` solo cuando el error visible se muestra en otro lugar. En web, `required`,
+`type`, `pattern`, `minLength` y `maxLength` usan la validación nativa del navegador. Los errores
+personalizados pertenecen al consumidor y no se deducen de reglas de negocio.
 
 <Preview>
-  <cosm-text-field label="Correo" type="email" required help-text="Usa tu correo de trabajo."></cosm-text-field>
-  <cosm-text-field label="Cuenta no válida" value="ocupada" error="Ese nombre no está disponible." invalid></cosm-text-field>
+  <cosm-text-field label="Correo" type="email" required helper-text="Usa tu correo de trabajo."></cosm-text-field>
+  <cosm-text-field label="Cuenta no válida" value="ocupada" error-text="Ese nombre no está disponible."></cosm-text-field>
   <cosm-text-field
     label="Contraseña"
     type="password"
@@ -115,63 +123,58 @@ y el envío.
 
 El campo ya utiliza el componente Icon compartido. Puedes configurar cada icono decorativo sin
 cambiar el texto, los afijos ni los iconos de borrar o mostrar contraseña. Sin personalización se
-mantiene el tema actual. El color de foco es opcional; si no lo defines, se conserva el color normal
-del mismo icono.
+mantiene el tema actual. Los colores de los iconos no cambian con el foco; el borde de foco indica
+el estado enfocado.
 
 <TextFieldIconColorsDemo />
+
+Usa los controles Cosmos Select para probar cada token de color. Siguen el tema y el modo activos de
+la documentación mientras exploras el campo.
 
 HTML, React y Angular comparten estas variables CSS:
 
 ```css
 .colored-icons {
   --cosm-text-field-start-icon-color: var(--cosm-success-text);
-  --cosm-text-field-start-icon-focus-color: var(--cosm-primary-text);
   --cosm-text-field-end-icon-color: var(--cosm-danger-text);
-  --cosm-text-field-end-icon-focus-color: var(--cosm-warning-text);
 }
 ```
 
 Sigue pasando las definiciones `startIcon` y `endIcon` como hasta ahora. Con el CSS anterior:
 
 ```html
-<cosm-text-field class="colored-icons" label="Buscar" icon-focus-scope="input"></cosm-text-field>
+<cosm-text-field class="colored-icons" label="Buscar"></cosm-text-field>
 ```
 
 ```tsx
 <TextField className="colored-icons" label="Buscar"
-  startIcon={search} endIcon={heart} iconFocusScope="input" />
+  startIcon={search} endIcon={heart} />
 ```
 
 ```html
 <cosm-text-field class="colored-icons" label="Buscar"
-  [startIcon]="search" [endIcon]="heart" iconFocusScope="input"></cosm-text-field>
+  [startIcon]="search" [endIcon]="heart"></cosm-text-field>
 ```
 
-En React Native, configura los cuatro colores en `appearance`, usando colores del tema nativo:
+En React Native, configura los dos colores en `appearance`, usando colores del tema nativo:
 
 ```tsx
-<TextField label="Buscar" startIcon={search} endIcon={heart} iconFocusScope="input"
+<TextField label="Buscar" startIcon={search} endIcon={heart}
   appearance={{
     startIconColor: theme.colors['success-text'],
-    startIconFocusColor: theme.colors['primary-text'],
     endIconColor: theme.colors['danger-text'],
-    endIconFocusColor: theme.colors['warning-text'],
   }} />
 ```
 
-`iconFocusScope="control"` (predeterminado) incluye el campo editable y sus botones de borrar o
-mostrar contraseña; `"input"` aplica los colores de foco solo mientras el área editable tiene foco.
-Sin un color de foco configurado, ninguna opción cambia el color del icono. No necesitas añadir
-manejadores de eventos. El consumidor debe asegurar el contraste de sus colores; el modo de colores
-forzados puede sustituirlos por colores del sistema. El foco de accesibilidad nativo no equivale al
-foco de teclado o edición.
+El consumidor debe asegurar el contraste de sus colores; el modo de colores forzados puede
+sustituirlos por colores del sistema.
 
 ## Accesibilidad
 
 - Proporciona siempre una `label` significativa. `labelHidden` oculta la etiqueta visualmente sin
   eliminar su asociación con el campo.
-- El placeholder es una sugerencia, nunca una etiqueta. La ayuda y el error se enlazan mediante
-  `aria-describedby`; los estados de error y requerido se exponen en el campo.
+- El placeholder es una sugerencia, nunca una etiqueta. `helperText` y `errorText` se enlazan
+  mediante `aria-describedby`; los estados de error y requerido se exponen en el campo.
 - Las acciones de borrar y mostrar contraseña tienen nombres accesibles localizados, foco visible y
   comportamiento de teclado de un botón nativo. No están disponibles en estados deshabilitados o de
   solo lectura.
@@ -184,7 +187,7 @@ foco de teclado o edición.
 - El campo se opera con el teclado; Enter emite `cosm-submit` y el formulario web conserva su
   comportamiento nativo.
 - Las decoraciones respetan la dirección lógica en RTL. El escalado del texto puede aumentar la
-  altura por encima del mínimo personalizado; el contenido no se recorta.
+  altura por encima de la de su tamaño; el contenido no se recorta.
 - React Native 0.88 no ofrece estados de accesibilidad nativos para requerido o no válido. En
   native, incluye una indicación localizada de obligatoriedad en la etiqueta o el texto de ayuda y
   proporciona texto de error explícito para campos no válidos. Las sugerencias pueden desactivarse;

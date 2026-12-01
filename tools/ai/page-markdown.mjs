@@ -111,7 +111,6 @@ export function mdxToMarkdown(source, { report } = {}) {
         snippetsMarkdown(contracts.popover, 'Additional information.', {
           closable: true,
           arrow: true,
-          gap: 24,
           triggerMode: 'hover',
         })
       );

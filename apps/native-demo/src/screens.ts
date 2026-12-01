@@ -12,10 +12,35 @@ export const screens = [
     title: 'Icon Button',
     description: 'Labeled icon actions, variants and toggle states.',
   },
-  { route: '/popover', title: 'Popover', description: 'TODO(generator): short description.' },
+  { route: '/popover', title: 'Popover', description: 'Anchored floating content and placement.' },
   {
     route: '/listbox',
     title: 'Listbox',
     description: 'Grouped, keyboard-navigable single or multiple selection.',
   },
+  {
+    route: '/checkbox',
+    title: 'Checkbox',
+    description: 'Controlled, mixed, required and custom-size choices.',
+  },
+  { route: '/switch', title: 'Switch', description: 'Controlled and autonomous binary settings.' },
+  {
+    route: '/badge',
+    title: 'Badge',
+    description: 'Static labels, count text and appearance controls.',
+  },
+  {
+    route: '/calendar',
+    title: 'Calendar',
+    description: 'Date selection, locale, bounds and states.',
+  },
+  { route: '/textarea', title: 'Textarea', description: 'Labeled multiline text and states.' },
+  {
+    route: '/radio-group',
+    title: 'Radio Group',
+    description: 'Single selection, orientation, validation and controlled state.',
+  },
+  { route: '/select', title: 'Select', description: 'Choose one option from a grouped list.' },
+  { route: '/pagination', title: 'Pagination', description: 'TODO(generator): short description.' },
+  { route: '/dialog', title: 'Dialog', description: 'Modal, responsive, sized and accessible.' },
 ] as const;

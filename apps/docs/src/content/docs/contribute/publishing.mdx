@@ -27,9 +27,12 @@ agent requests separate approvals before merges and publication.
    runtime dependency updates merged from Dependabot), then opens the release pull request
    `develop → main` (skill `release-pr`) and merges it with a **merge commit**.
 3. On `main`, the `Release` workflow opens or updates the **Version Packages** pull request: it bumps
-   versions and writes the changelogs.
-4. Merging **Version Packages** runs `changeset publish`: new versions go to npm with provenance, Git
-   tags are pushed and a GitHub Release is created per package.
+   versions and writes the changelogs. Every public package shares one version (Changesets `fixed`
+   group): a release moves all of them to the same version, also the packages without changes.
+4. Merging **Version Packages** runs `changeset publish`: new versions go to npm with provenance and
+   the package Git tags are pushed. After a successful publication the workflow creates **one**
+   GitHub Release for the version, tagged `cosmos-ui@v<version>` (for example `cosmos-ui@v0.4.0`),
+   with notes combined from the package changelogs. Rerunning the workflow never duplicates it.
 5. The `Docs` workflow deploys the documentation site from `main`.
 6. Synchronize published `main` back into `develop` through a PR using a **merge commit**, never
    squash/rebase. Verify `git merge-base --is-ancestor origin/main origin/develop` succeeds after
@@ -43,7 +46,8 @@ local review commit before push. It resumes after prerequisite PRs merge; merge 
 still need explicit approval. Use [the preparation prompt](../prompt-cookbook/#prepare-and-open-the-release-pr).
 
 Prereleases: run the `Release` workflow manually on `develop` (Actions → Release → Run workflow). It
-publishes a snapshot such as `0.2.0-next-20261110120000` with the dist-tag `next`:
+publishes a snapshot of every package such as `0.2.0-next-20261110120000` with the dist-tag `next`
+(no GitHub Release):
 
 ```bash
 npm install @joralvmel/cosmos-react@next
@@ -126,5 +130,6 @@ request or release runs the full checks. Prompts: [keep dependencies up to date]
 | Dependabot PR fails "Classify dependency updates" | It needs a decision: review it with `upgrade-stack` and add a changeset to the PR. |
 | `E404` / `ENEEDAUTH` on publish | The trusted publisher does not match: check owner, repository, workflow file name and environment. |
 | No "Version Packages" pull request | Allow GitHub Actions to create pull requests (`npm run setup-repo -- --apply` does it). |
+| GitHub Release `cosmos-ui@v<version>` missing | The `GitHub Release` job creates it only when every public package is on npm at that version. Check its log; rerunning the workflow, or the next push to `main`, creates it without duplicates. Never republish to recover it. |
 | Workflow skipped | `COSMOS_PUBLISH_ENABLED` is not `true`. |
 | `check-packs` fails | A manifest misses `publishConfig.access`, `files`, `exports`, `repository`, `license` or `llms.md`. |

@@ -8,8 +8,10 @@ import {
 import { getNativeTheme } from '@joralvmel/cosmos-tokens/native';
 import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { Platform } from 'react-native';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Button, type ButtonProps, buttonPropNames, CosmosThemeProvider } from '../src/index.js';
+import { CurrentPageContext } from '../src/internal/current-page.js';
 import { __setColorScheme } from './react-native.mock.js';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -29,6 +31,7 @@ afterEach(async () => {
   await act(async () => root?.unmount());
   container?.remove();
   __setColorScheme('light');
+  Platform.OS = 'web';
 });
 
 const styleOf = (el: Element) => JSON.parse(el.getAttribute('data-style') ?? '{}');
@@ -65,6 +68,34 @@ describe('Button (native): contract drift', () => {
 });
 
 describe('Button (native)', () => {
+  it('has no public current-page prop and exposes a focusable composition ref', async () => {
+    const ref = { current: null };
+    const button = await render(<Button ref={ref}>2</Button>);
+    expect(button.hasAttribute('aria-current')).toBe(false);
+    expect(ref.current).toBe(button);
+  });
+
+  it('receives current-page semantics only through private Pagination composition', async () => {
+    const button = await render(
+      <CurrentPageContext value>
+        <Button>
+          2<Button>nested</Button>
+        </Button>
+      </CurrentPageContext>
+    );
+    expect(button.getAttribute('aria-current')).toBe('page');
+    expect(button.hasAttribute('aria-pressed')).toBe(false);
+    expect(button.querySelector('button')?.hasAttribute('aria-current')).toBe(false);
+    await act(async () => root?.unmount());
+    Platform.OS = 'android';
+    const native = await render(
+      <CurrentPageContext value>
+        <Button>2</Button>
+      </CurrentPageContext>
+    );
+    expect(native.getAttribute('aria-selected')).toBe('true');
+    expect(native.hasAttribute('aria-current')).toBe(false);
+  });
   it('exposes the button role and accessible label', async () => {
     const button = await render(<Button label="Close">×</Button>);
     expect(button.getAttribute('data-role')).toBe('button');

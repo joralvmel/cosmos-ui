@@ -5,15 +5,17 @@ import {
   getPressableState,
 } from '@joralvmel/cosmos-core';
 import type { NativeTheme } from '@joralvmel/cosmos-tokens/native';
-import type { ReactNode } from 'react';
+import { type ComponentRef, type ReactNode, type Ref, useContext } from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   type PressableStateCallbackType,
   type StyleProp,
   Text,
   type ViewStyle,
 } from 'react-native';
+import { CurrentPageContext } from '../internal/current-page.js';
 import { useTheme } from '../theme/theme-provider.js';
 
 type ContractButtonProps = ContractProps<typeof buttonContract, 'native'>;
@@ -24,6 +26,7 @@ export interface ButtonProps extends ContractButtonProps {
   onPress?: (detail: ButtonPressDetail) => void;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  ref?: Ref<ComponentRef<typeof Pressable>>;
 }
 
 /** Props handled by the native button; checked against the contract by the drift test. */
@@ -70,8 +73,11 @@ export function Button({
   onPress,
   style,
   testID,
+  ref,
 }: ButtonProps) {
   const theme = useTheme();
+  // Only Pagination provides this private flag; it is not a public Button prop.
+  const currentPage = useContext(CurrentPageContext);
   const state = getPressableState({ disabled, loading });
   const colors = palette(theme, tone);
   const height = theme.control[size];
@@ -101,29 +107,37 @@ export function Button({
 
   return (
     <Pressable
+      ref={ref}
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: state.disabled, busy: state.busy }}
+      accessibilityState={{
+        disabled: state.disabled,
+        busy: state.busy,
+        ...(Platform.OS !== 'web' && currentPage ? { selected: true } : {}),
+      }}
+      aria-current={Platform.OS === 'web' && currentPage ? 'page' : undefined}
       disabled={!state.interactive}
       hitSlop={slop}
       onPress={state.interactive ? () => onPress?.({ source: 'pointer' }) : undefined}
       style={containerStyle}
     >
       {loading ? <ActivityIndicator size="small" color={foreground} /> : null}
-      {typeof children === 'string' || typeof children === 'number' ? (
-        <Text
-          style={{
-            color: foreground,
-            fontSize: size === 'lg' ? theme.text.md : theme.text.sm,
-            fontWeight: theme.weight.semibold,
-          }}
-        >
-          {children}
-        </Text>
-      ) : (
-        children
-      )}
+      <CurrentPageContext value={false}>
+        {typeof children === 'string' || typeof children === 'number' ? (
+          <Text
+            style={{
+              color: foreground,
+              fontSize: size === 'lg' ? theme.text.md : theme.text.sm,
+              fontWeight: theme.weight.semibold,
+            }}
+          >
+            {children}
+          </Text>
+        ) : (
+          children
+        )}
+      </CurrentPageContext>
     </Pressable>
   );
 }

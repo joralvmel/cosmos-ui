@@ -369,7 +369,8 @@ Do not merge PRs, change versions/changelogs manually, dispatch publication or p
 ```text
 Review the generated Version Packages PR [URL] without editing or merging.
 Compare its versions, dependency updates and changelogs with the accepted changesets and current
-release history. Check CI and identify missing/unexpected packages, bumps or migration notes.
+release history; every public package must move to the same version. Check CI and identify
+missing/unexpected packages, bumps or migration notes.
 Explain what merging it will publish and which approvals remain. Do not publish, dispatch workflows
 or alter generated files; report blockers and wait for my decision.
 ```
@@ -378,9 +379,9 @@ or alter generated files; report blockers and wait for my decision.
 
 ```text
 Verify the release [version or workflow URL] without changing the repository.
-Check actual workflow results, npm versions/dist-tags and provenance, Git tags/GitHub Releases,
-and the docs deployment. Separate published, pending and failed packages; green CI alone is not
-proof that npm publication succeeded.
+Check actual workflow results, npm versions/dist-tags and provenance, package Git tags, the single
+GitHub Release `cosmos-ui@v<version>` and the docs deployment. Separate published, pending and
+failed packages; green CI alone is not proof that npm publication succeeded.
 Give exact install/version and smoke-test steps for [React/Angular/web/React Native] using published
 packages in an isolated consumer, not workspace links. Do not install or modify that consumer yet.
 Report remaining compatibility/runtime checks rather than claiming they passed.

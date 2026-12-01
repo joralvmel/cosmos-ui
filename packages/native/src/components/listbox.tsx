@@ -150,7 +150,7 @@ function decorativeIcon(icon: IconDefinition, color: string, size: number) {
       importantForAccessibility="no-hide-descendants"
       aria-hidden
     >
-      <Icon icon={icon} stroke={color} size={size} />
+      <Icon icon={icon} color={color} size={size} />
     </View>
   );
 }
@@ -217,12 +217,9 @@ export function Listbox({
     focusWebOption(`${id}-option-${options.findIndex(option => option.value === activeValue)}`);
   }, [activeValue, id, options]);
 
-  const semanticSize = typeof size === 'string' ? sizes[size] : undefined;
-  const optionHeight = Math.max(
-    MIN_TOUCH_TARGET,
-    typeof size === 'number' ? size : theme.control[size]
-  );
-  const fontSize = appearance?.fontSize ?? theme.text[semanticSize?.text ?? 'md'];
+  const semanticSize = sizes[size];
+  const optionHeight = Math.max(MIN_TOUCH_TARGET, theme.control[size]);
+  const fontSize = appearance?.fontSize ?? theme.text[semanticSize.text];
   const foreground = appearance?.text ?? theme.colors.fg;
   const selectedForeground = appearance?.selectedColor ?? foreground;
   const selectedBackground = appearance?.selectedBackground ?? theme.colors['primary-subtle'];

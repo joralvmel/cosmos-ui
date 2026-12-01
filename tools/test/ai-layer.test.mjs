@@ -183,6 +183,54 @@ describe('AI layer files', () => {
     });
   });
 
+  it('applies the component API design with a rationale in every API-shaping entry point', () => {
+    const apiPath = resolve(github, '..', 'docs', 'conventions', 'component-api.md');
+    const files = [
+      ...[
+        'define-contract',
+        'create-component',
+        'modify-component',
+        'component-from-design',
+      ].flatMap(name => [
+        join(github, 'skills', name, 'SKILL.md'),
+        join(github, 'prompts', `${name}.prompt.md`),
+      ]),
+      ...['architect', 'component-builder', 'design-system', 'reviewer'].map(name =>
+        join(github, 'agents', `${name}.agent.md`)
+      ),
+    ];
+    for (const file of files) {
+      const text = readFileSync(file, 'utf8');
+      const link = /\]\(([^)]+component-api\.md)\)/.exec(text)?.[1];
+      expect(link, file).toBeTruthy();
+      expect(resolve(dirname(file), link ?? ''), file).toBe(apiPath);
+      expect(text, file).toMatch(/rationale/);
+    }
+
+    const contract = read('skills', 'define-contract', 'SKILL.md');
+    const rationale = contract.split('### API rationale')[1]?.split('### API rules')[0] ?? '';
+    for (const item of ['**Consumer need:**', '**Alternative:**', '**Accessibility/platform:**']) {
+      expect(rationale).toContain(item);
+    }
+    const rules = contract.split('### API rules')[1]?.split('### Procedure')[0] ?? '';
+    for (const name of [
+      'label',
+      'labelHidden',
+      'helperText',
+      'errorText',
+      'required',
+      'disabled',
+      'readOnly',
+      'invalid',
+    ]) {
+      expect(rules).toContain(`\`${name}\``);
+    }
+    expect(rules).toContain("`'sm' | 'md' | 'lg'`");
+    expect(rules).toContain('`value`/`defaultValue`');
+    expect(rules).toContain('**Minimal typed events.**');
+    expect(contract.indexOf('### API rules')).toBeLessThan(contract.indexOf('### Procedure'));
+  });
+
   it('uses references one decision at a time through the existing workflows', () => {
     const skill = read('skills', 'use-reference', 'SKILL.md');
     const conventionPath = resolve(github, '..', 'docs', 'conventions', 'reference-projects.md');

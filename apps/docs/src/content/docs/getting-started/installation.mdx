@@ -97,10 +97,11 @@ Utilities such as `bg-primary`, `text-fg-muted`, `rounded-md`, `dark:bg-surface`
 
 ## Stay up to date
 
-Cosmos packages are released together through Changesets; while versions are `0.x`, a **minor**
-release may contain breaking changes. Read the package changelogs (GitHub Releases) before
-updating and follow their migration notes. To get update pull requests in your app, group the
-Cosmos packages in its Dependabot configuration so they move together:
+Cosmos packages are released together through Changesets and always share one version; while
+versions are `0.x`, a **minor** release may contain breaking changes. Read the release notes (one
+GitHub Release per version, such as `cosmos-ui@v0.4.0`) before updating, follow their migration
+notes and install every Cosmos package at the same version. To get update pull requests in your app,
+group the Cosmos packages in its Dependabot configuration so they move together:
 
 ```yaml
 version: 2

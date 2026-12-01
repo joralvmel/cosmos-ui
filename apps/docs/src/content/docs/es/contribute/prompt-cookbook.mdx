@@ -386,8 +386,8 @@ No fusiones PRs, cambies versiones/changelogs a mano, ejecutes la publicación n
 ```text
 Revisa la PR generada Version Packages [URL] sin editar ni fusionar.
 Compara versiones, actualizaciones de dependencias y changelogs con los changesets aceptados y el
-historial de releases. Revisa CI y detecta paquetes, incrementos o notas de migración inesperados
-o ausentes. Explica qué publicará su merge y qué aprobaciones faltan. No publiques, ejecutes
+historial de releases; todos los paquetes públicos deben pasar a la misma versión. Revisa CI y
+detecta paquetes, incrementos o notas de migración inesperados o ausentes. Explica qué publicará su merge y qué aprobaciones faltan. No publiques, ejecutes
 workflows ni alteres archivos generados; informa de bloqueos y espera mi decisión.
 ```
 
@@ -395,9 +395,9 @@ workflows ni alteres archivos generados; informa de bloqueos y espera mi decisi�
 
 ```text
 Verifica la release [versión o URL del workflow] sin cambiar el repositorio.
-Comprueba resultados reales de workflows, versiones/dist-tags y procedencia en npm, tags de Git,
-GitHub Releases y despliegue de docs. Separa paquetes publicados, pendientes y fallidos; CI verde
-no demuestra por sí solo que npm haya publicado.
+Comprueba resultados reales de workflows, versiones/dist-tags y procedencia en npm, tags de Git de
+los paquetes, la única GitHub Release `cosmos-ui@v<versión>` y el despliegue de docs. Separa paquetes
+publicados, pendientes y fallidos; CI verde no demuestra por sí solo que npm haya publicado.
 Dame los comandos exactos de instalación/versión y pruebas básicas para [React/Angular/web/
 React Native] usando paquetes publicados en un consumidor aislado, no enlaces al workspace.
 No instales ni modifiques ese consumidor todavía. Informa de comprobaciones pendientes de

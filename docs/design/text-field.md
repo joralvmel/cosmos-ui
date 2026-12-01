@@ -14,9 +14,8 @@ verification matrix and explicitly deferred checks below preserved as unverified
 - Support only `text`, `email`, `password`, `tel`, `url` and `search`; this is not a number field,
   date field, multiline control or textarea.
 - Use an outlined variant by default and also support filled.
-- Support `sm`, `md` (default), `lg`, and a positive finite custom minimum editable-control height.
-  Custom heights are CSS pixels on web and logical units on native. Label and help/error text are
-  outside that height. Icons and text scale independently; the control grows with font scaling.
+- Support `sm`, `md` (default) and `lg`. Label and helper/error text are outside the control
+  height. Icons and text scale independently; the control grows with font scaling.
   Native touch targets remain at least 44 logical units, even if a smaller custom height is asked
   for.
 - Use a required text label above the control, with an opt-in visually hidden label. Show help and
@@ -39,6 +38,12 @@ described by ADR 0005; no global icon registry or catalog is introduced.
 
 ## Public API
 
+> **API cleanup (form controls).** `helpText` and `error` are now `helperText` and `errorText`; a
+> nonempty trimmed `errorText` also marks the field invalid. `size` is `sm`, `md` or `lg` only.
+> `iconFocusScope`, the focus-specific icon color hooks and native `appearance.startIconFocusColor` /
+> `endIconFocusColor` were removed; normal icon colors remain. Historical notes below describe the
+> earlier API. See [component API cleanup](component-api-cleanup.md).
+
 | Prop | Type / default | Contract and platform behavior |
 | --- | --- | --- |
 | `label` | required `string` | Accessible name, rendered above the control. |
@@ -47,11 +52,11 @@ described by ADR 0005; no global icon registry or catalog is introduced.
 | `defaultValue` | `string`, `''` | Initial autonomous value. Web form reset returns to this value. |
 | `type` | `text \| email \| password \| tel \| url \| search`, `text` | Web uses the corresponding input type; native maps to keyboard, autofill and secure-entry behavior supported by the platform. |
 | `variant` | `outlined \| filled`, `outlined` | Visual treatment only. |
-| `size` | `sm \| md \| lg \| number`, `md` | Semantic sizes or a positive finite minimum editable-control height. |
+| `size` | `sm \| md \| lg`, `md` | Small, medium or large editable control. |
 | `placeholder` | `string` | Hint only; never a replacement for the label. |
-| `helpText` | `string` | Optional supporting text below the control. |
-| `error` | `string` | Optional externally supplied error text below the control. |
-| `invalid` | `boolean`, `false` | External invalid state, independent of browser constraints. |
+| `helperText` | `string` | Optional supporting text below the control. |
+| `errorText` | `string` | Optional consumer-localized error text below the control; a nonempty trimmed value also marks the field invalid. |
+| `invalid` | `boolean`, `false` | External invalid state when the visible error is supplied elsewhere, independent of browser constraints. |
 | `required` | `boolean`, `false` | Exposes required semantics; web also participates in native HTML constraint validation. |
 | `disabled` | `boolean`, `false` | Disables editing and interaction; web follows fieldset disabledness and excludes the value from form submission. |
 | `readOnly` | `boolean`, `false` | Prevents editing but remains focusable and form-submittable on web. |
@@ -61,7 +66,6 @@ described by ADR 0005; no global icon registry or catalog is introduced.
 | `autoComplete` | `string` | Consumer-provided completion/autofill hint, mapped to platform-supported attributes. |
 | `inputMode` | `none \| text \| decimal \| numeric \| tel \| search \| email \| url` | Input/keyboard hint, not a change to the supported text-field types. |
 | `startIcon`, `endIcon` | `IconDefinition` | Optional structured decorative icons on either side of the editable text. |
-| `iconFocusScope` | `control \| input`, `control` | Scope for optional icon focus colors: input plus clear/reveal buttons, or input alone. No effect without configured focus colors. |
 | `prefix`, `suffix` | `string` | Optional non-interactive text decorations at the start/end of the editable text. |
 | `clearable` | `boolean`, `false` | Opts into a clear action when there is text and the field is editable. |
 | `clearLabel` | `string` | Required by consumers when `clearable` is enabled; localized accessible name for the clear action. |
@@ -95,7 +99,7 @@ changes the value. Disabled and read-only states suppress editing, clear and rev
   participates in reset and state restoration, and exposes native validity/reporting APIs.
 - Autonomous web reset restores `defaultValue`; controlled reset proposes that value and waits for
   the owner. Native form validity supplies browser-localized messages for `required`, input `type`,
-  `pattern` and length constraints after blur or form submission. An explicit `invalid`/`error`
+  `pattern` and length constraints after blur or form submission. An explicit `invalid`/`errorText`
   remains consumer-owned and is not replaced by a business-rule validator.
 - Angular's wrapper implements `ControlValueAccessor`: touched on blur, reset, disabled state and
   `updateOn: 'blur'` are wrapper integration behavior; value ownership remains defined by the
@@ -126,11 +130,13 @@ component styles/theme values for the same visual roles.
 | `--cosm-text-field-focus` | Visible focus indicator |
 | `--cosm-text-field-radius` | Control corner radius |
 | `--cosm-text-field-start-icon-color` | Start icon only, excluding prefix |
-| `--cosm-text-field-start-icon-focus-color` | Optional start icon focus override |
 | `--cosm-text-field-end-icon-color` | End icon only, excluding suffix and actions |
-| `--cosm-text-field-end-icon-focus-color` | Optional end icon focus override |
 
 ### Approved icon color extension
+
+> Superseded in part: the form-control API cleanup removed the focus-color hooks, native
+> `startIconFocusColor` / `endIconFocusColor` and `iconFocusScope`. Only the normal start/end icon
+> colors remain.
 
 The maintainer approved four independent optional visual hooks, keeping structured IconDefinition
 rendering rather than adding slots or custom child composition. Web/React/Angular use the CSS
@@ -155,6 +161,14 @@ and [React Native TextInput focus events](https://reactnative.dev/docs/textinput
 Use semantic tokens only, with visible focus and sufficient boundary/text contrast in light and dark
 themes. RTL reverses logical start/end placement. Font scaling may increase control height; the
 custom height is a minimum, not a clipping constraint.
+
+Enabled pointer hover uses `primary` for the border without changing the surface. Invalid borders
+retain danger on hover, and effective disabledness (including web fieldsets) suppresses hover.
+Input or clear/reveal focus uses `primary-subtle` for the surface with the existing focus boundary,
+including on native; read-only web fields remain focusable. Web uses a hover-capability media query,
+and native observes mouse pointer enter/leave without simulating touch hover. Existing background,
+border and focus hooks, `appearance` and caller styles keep their precedence. No public API,
+ownership, event or form behavior changes.
 
 The review revision uses a single contiguous focus boundary: the themed border is reinforced
 inward, without a second offset outline. Action hover changes icon color, not the rectangular
@@ -232,6 +246,7 @@ representative demos, AI references and the changeset accompany the implementati
 | Native Web focus regression | Passed in Chromium on the Expo demo: Cosmos/Nebula, light/dark, outlined/filled and custom 80-pixel height (12 combinations). The editable input has a solid zero-width outline; only the outer control paints a 2-pixel inward themed stroke. Screenshots confirmed that resetting width alone still painted the browser's auto outline, so its style is also reset explicitly. Keyboard Tab reaches the custom-height field; forced-colors mode retains the outer stroke with no inner ring. Real React Native Web renderer regressions cover focus/blur at md and 80-unit sizes. |
 | Native Web artwork and narrow controls | Passed in Chromium: clicking search/heart artwork no longer focuses the SVG or paints a rectangle in Cosmos/Nebula light/dark. RN Web had converted `focusable={false}` to `tabindex="-1"`, permitting pointer focus; passive SVGs now omit that prop. Clear/reveal glyph clicks still activate their owning buttons. Tab skips artwork, reaches actions and skips disabled inputs; Enter/Space activate reveal, and forced-colors preserves input/action focus. Search submit, rapid controlled typing, accepted/rejected edits and clear, six input types, hidden labels, required/invalid semantics and read-only password concealment passed. A second regression appeared with both icons, both actions and long affixes: editable width was 10.5 pixels at a 390-pixel viewport and zero at 320. Reserving 44 units restores a 44-pixel input at both widths, with no control overflow and both actions still 44 x 44. Real RN Web renderer tests cover passive artwork, focusable action owners and the editing minimum. |
 | Configurable icon colors | Passed in Chromium on the docs and Expo web demos: Cosmos/Nebula light/dark, independent normal/focus colors, optional per-side fallback, and both input/control scopes using actual input clicks and Tab navigation to clear/reveal. Action icons retain their original colors; clear restores input focus and configured focus colors. Web forced-colors retains the outer focus stroke. Real RN Web renderer tests cover action removal, disabled/read-only transitions and inherited `currentColor` fills. Mocked Android/iOS branches cover configured colors, not device interaction. React contract forwarding and Angular reactive CSS/scope bindings pass. No new Android/iOS runtime or screen-reader run was performed for this extension; the existing disclosed device/accessibility limitations remain. |
+| Hover/focused surface refinement | Passed in Chromium on docs and Expo web: Cosmos/Nebula, light/dark, outlined/filled, 375/1280px; themed hover border, subtle focused surface, input/action focus continuity, clear, read-only and disabled/invalid priority. Focused boundary contrast exceeds 4.3:1 and web editable/placeholder contrast exceeds 6.5:1 on the actual focused surface. Explicit web background/border hooks, disabled fieldsets and forced-colors focus passed. Native unit tests cover both themes/modes, touch-hover exclusion, caller background priority and input/action focus in mocked web/Android/iOS branches. Pixel 9 API 35 with Expo Go passed 16 real Android combinations of both themes/modes/variants at physical widths 1080/1800px: screenshot pixels match the theme's focused border/surface (minimum contrast 4.33:1), and hardware Tab restores the idle surface without changing the value. Additional Android checks passed input/clear/reveal keyboard focus continuity, accepted clear retaining focus, reveal preserving content, and disabled/read-only suppression of touch/typing. Display-size overrides were reset. No new iOS or manual screen-reader run was performed. |
 | Android runtime | Expo Go on the Pixel 9 API 35 emulator: keyboard editing, controlled acceptance/rejection, accepted/rejected clear, password conceal/reveal and disabled/read-only states exercised. Exact outer numeric height was not measured on Android. |
 | Android long content and scaling | Passed on Pixel 9 API 35, 1080 x 2424 pixels at 420 dpi, using the native demo's Adornments, Actions and Long content controls. At 100% and 200% system font scale, long labels/help wrap and both affixes visibly ellipsize inside the control. At 200%, the field stays within x=42..1038, editable bounds are x=376..578 (202 pixels wide), and clear-action bounds are 115 x 116 physical pixels, consistent with a 44-unit target after pixel rounding. The editable height grows from 117 to 142 physical pixels with font scaling. |
 | Android keyboard candidates | Passed using actual Gboard touch keys and suggestion selection, not injected text or synthetic composition events: typing Account and selecting Accounting yields exactly `Accounting ` in both accepted value and proposal. A subsequent soft-key x while rejecting edits proposes `Accounting x` but retains `Accounting `. This covers Latin candidate input, not Japanese/Chinese/Korean composition or web IME. |

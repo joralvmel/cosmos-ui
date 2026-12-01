@@ -67,17 +67,15 @@ Triggers an action or submits a form.
 
 ### `icon` (`<cosm-icon>`)
 
-Renders a structured SVG icon. Decorative icons are hidden from assistive technology; informative icons require a text label.
+Renders a structured SVG icon. Icons are decorative and hidden from assistive technology unless a nonempty label makes them informative.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `icon` | IconDefinition | Required | Structured icon definition, commonly imported from @joralvmel/cosmos-icons. |
 | `size` | 'sm' \| 'md' \| 'lg' \| number | `md` | Semantic size (16, 20 or 24) or a positive finite number in pixels / native units. |
-| `stroke` | string | `currentColor` | Stroke paint; currentColor inherits on web and resolves to the theme foreground on native. |
-| `fill` | string | `none` | Root fill paint. Explicit node fills take precedence. |
-| `strokeWidth` | number | `2` | Finite nonnegative stroke width in SVG viewBox units. |
-| `label` | string | — | Accessible name required when decorative is false. |
-| `decorative` | boolean | `true` | Hides the icon from assistive technology when true. |
+| `variant` | 'outline' \| 'filled' | `outline` | Appearance. outline draws only the stroke; filled also fills the shapes with the icon color (for example a favorite star or heart). Explicit node fills in the definition always win. |
+| `color` | string | `currentColor` | Icon color (stroke, currentColor fills and the filled variant). currentColor inherits the surrounding text color on web and the parent control or theme foreground on native; otherwise a supported color without URLs. |
+| `label` | string | — | Accessible name. A nonempty label makes the icon an informative image; without one the icon is decorative and hidden from assistive technology. |
 
 **Events**
 
@@ -97,7 +95,7 @@ No events.
 
 ### `text-field` (`<cosm-text-field>`)
 
-Accepts a single line of text with an accessible label, optional help and error text, and native form validation on the web.
+Accepts a single line of text with an accessible label, optional helper and error text, and native form validation on the web.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -107,11 +105,11 @@ Accepts a single line of text with an accessible label, optional help and error 
 | `defaultValue` | string | `` | Initial value for autonomous use. Web form reset restores this value; it does not control subsequent edits. |
 | `type` | 'text' \| 'email' \| 'password' \| 'tel' \| 'url' \| 'search' | `text` | Single-line input type. Native maps it to supported keyboard, autofill and secure-entry behavior. |
 | `variant` | 'outlined' \| 'filled' | `outlined` | Visual treatment of the editable control. |
-| `size` | 'sm' \| 'md' \| 'lg' \| number | `md` | Semantic size or a positive finite minimum editable-control height in CSS pixels on web and logical units on native. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Small, medium or large editable control. |
 | `placeholder` | string | — | Short input hint; it never replaces the accessible label. |
-| `helpText` | string | — | Optional supporting text associated with the editable control. |
-| `error` | string | — | Optional externally supplied error text associated with the editable control. |
-| `invalid` | boolean | `false` | External invalid state, independent of browser constraints or consumer business validation. |
+| `helperText` | string | — | Optional supporting text associated with the editable control. |
+| `errorText` | string | — | Optional consumer-localized error text associated with the editable control; a nonempty trimmed value also exposes invalid state. |
+| `invalid` | boolean | `false` | External invalid state when the visible error is supplied elsewhere, independent of browser constraints or consumer business validation. |
 | `required` | boolean | `false` | Exposes required semantics. On web, participates in native HTML constraint validation. |
 | `disabled` | boolean | `false` | Disables editing and interaction. On web, follows disabled fieldsets and excludes the value from form submission. |
 | `readOnly` | boolean | `false` | Prevents editing while remaining focusable and form-submittable on web; distinct from disabled. |
@@ -123,7 +121,6 @@ Accepts a single line of text with an accessible label, optional help and error 
 | `inputMode` | 'none' \| 'text' \| 'decimal' \| 'numeric' \| 'tel' \| 'search' \| 'email' \| 'url' | — | Input or keyboard hint (none, text, decimal, numeric, tel, search, email or url); it does not add numeric or multiline field behavior. |
 | `startIcon` | IconDefinition | — | Optional structured decorative icon before the editable text. |
 | `endIcon` | IconDefinition | — | Optional structured decorative icon after the editable text. |
-| `iconFocusScope` | 'control' \| 'input' | `control` | When configured icon focus colors apply: control includes the input and clear/reveal buttons; input includes only the editable input. Does not change icons without a focus-color override. |
 | `prefix` | string | — | Optional non-interactive text decoration before the editable text. |
 | `suffix` | string | — | Optional non-interactive text decoration after the editable text. |
 | `clearable` | boolean | `false` | Shows a clear action for non-empty editable fields. Supply clearLabel when enabled. |
@@ -164,9 +161,7 @@ Accepts a single line of text with an accessible label, optional help and error 
 | `--cosm-text-field-focus` | Visible focus indicator color. |
 | `--cosm-text-field-radius` | Editable control corner radius. |
 | `--cosm-text-field-start-icon-color` | Start icon color, independent of text and affixes. |
-| `--cosm-text-field-start-icon-focus-color` | Start icon color within iconFocusScope; falls back to its normal color. |
 | `--cosm-text-field-end-icon-color` | End icon color, independent of text and affixes. |
-| `--cosm-text-field-end-icon-focus-color` | End icon color within iconFocusScope; falls back to its normal color. |
 
 **Keyboard**
 
@@ -238,16 +233,11 @@ Non-modal content anchored to a consumer trigger, with cancelable close requests
 | `triggerMode` | 'press' \| 'hover' | `press` | Hover adds pointer and keyboard-focus opening on web and React Native Web, while keeping press activation. Android/iOS use press. Does not change panel semantics. |
 | `closable` | boolean | `false` | Shows a built-in IconButton with an X. Requests a cancelable close with reason close-button. |
 | `closeLabel` | string | `Close` | Localized accessible name of the close button. Must be non-empty when closable is true. |
-| `gap` | number | `8` | Non-negative finite distance from trigger to panel, or to the arrow tip. CSS pixels on web, logical units on native. Viewport/safe-area collision handling takes priority. |
 | `arrow` | boolean | `false` | Shows a decorative triangular pointer (16 wide, 8 deep), following the actual side, panel background and border. Hidden if it cannot point to the trigger without crossing a corner or viewport edge. |
 | `closeOnEscape` | boolean | `true` | Requests closure on unhandled Escape on web and React Native Web. Native Android and iOS hardware Escape is not supported. |
 | `closeOnOutsidePress` | boolean | `true` | Requests closure on an outside press without preventing its interaction or restoring trigger focus. |
-| `initialFocus` | boolean | `false` | On committed opening (including initially open), focus the first focusable panel descendant, falling back to the panel without adding semantics. False leaves focus unchanged. Native moves accessible/input focus where supported. |
-| `restoreFocus` | boolean | `true` | After committed trigger, Escape, action or Back closure, restore focus only if still inside the panel and the trigger is connected and focusable. Never steal outside focus, restore after outside press, or restore for unsolicited prop closure. |
-| `side` | 'top' \| 'right' \| 'bottom' \| 'left' | `bottom` | Requested physical side; actual placement may flip. Recompute for trigger/panel size, viewport/safe-area, scrolling and orientation changes. |
+| `side` | 'top' \| 'right' \| 'bottom' \| 'left' | `bottom` | Requested physical side; actual placement flips to the opposite side when that reduces viewport/safe-area overflow, then shifts within bounds. |
 | `align` | 'start' \| 'center' \| 'end' | `center` | Cross-axis alignment. On top/bottom, start/end follow inline direction (RTL reverses them); on left/right they mean top/bottom. |
-| `flip` | boolean | `true` | Try the opposite side when the requested side overflows the available viewport/safe area; flip only if it reduces main-axis overflow. Ties keep the requested side. Runs before shift. |
-| `shift` | boolean | `true` | After flip, translate within available viewport/safe-area bounds to reduce overflow. Constrain oversized panels to that region regardless of collision flags; flags never change requested props. |
 
 **Events**
 
@@ -303,7 +293,7 @@ Selects one or more values from a named vertical collection, with groups, descri
 | `selectedValues` | ListboxValues | — | Controlled selected values, including an empty array. Activation only proposes changes until the owner updates this prop. Missing collection values are retained, not automatically selected or removed. |
 | `defaultSelectedValues` | ListboxValues | — | Initial autonomous selected values (empty by default). Later changes do not reset selection. |
 | `variant` | 'plain' \| 'outlined' | `plain` | Plain composes inside a panel; outlined adds a standalone container boundary. |
-| `size` | 'sm' \| 'md' \| 'lg' \| number | `md` | Semantic size or a positive finite minimum option height in CSS pixels/native logical units. Content may grow; native touch targets remain at least 44. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Small, medium or large option rows. Content may grow; native touch targets remain at least 44. |
 | `disabled` | boolean | `false` | Prevents interaction and removes the list from keyboard navigation. |
 | `readOnly` | boolean | `false` | Allows exploring options without proposing or committing selection changes. |
 | `locale` | string | — | BCP 47 locale for typeahead. Web inherits the nearest language; native uses the runtime locale when omitted. Invalid locale identifiers are rejected. |
@@ -356,6 +346,545 @@ Selects one or more values from a named vertical collection, with groups, descri
 | `ArrowDown`, `ArrowUp`, `Home`, `End` | Moves focus among enabled options without changing selection; stops at the ends. |
 | `Enter`, `Space` | Selects the focused option; multiple mode toggles it. Read-only never changes selection. |
 | `Printable characters` | Moves focus to a matching option using locale-aware typeahead without filtering. |
+
+### `checkbox` (`<cosm-checkbox>`)
+
+Selects an independent boolean value with accessible labeling and native form behavior on the web.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | string | Required | Required accessible name, visible unless labelHidden is true. |
+| `labelHidden` | boolean | `false` | Visually hides the label while keeping it available to assistive technology. |
+| `checked` | boolean | `false` | Controlled checked value when supplied, including false; activation proposes changes without self-committing. |
+| `defaultChecked` | boolean | `false` | Initial autonomous checked value; later changes do not reset it. |
+| `indeterminate` | boolean | `false` | Presentation-only mixed state. Autonomous activation clears it; controlled use leaves it to the owner. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Small, medium or large visual box. |
+| `disabled` | boolean | `false` | Prevents user interaction and excludes the value from web form submission. |
+| `required` | boolean | `false` | Exposes required semantics and participates in native web form validation. Native has no automatic validation. |
+| `invalid` | boolean | `false` | Externally supplied invalid presentation state when the visible error is supplied elsewhere; web form validity remains based on required. |
+| `helperText` | string | — | Optional consumer-localized supporting text associated with the checkbox. |
+| `errorText` | string | — | Optional consumer-localized error description; a nonempty trimmed value also exposes invalid state. |
+| `name` | string | — | Web form field name; React Native has no HTML form association. |
+| `value` | string | `on` | Web form value submitted when checked and enabled; defaults to on. Angular Forms uses checked as its boolean value. |
+
+**Events**
+
+| DOM | React | Angular | React Native | Detail | Description |
+| --- | --- | --- | --- | --- | --- |
+| `cosm-checked-change` | `onCheckedChange` | `(checkedChange)` | `onCheckedChange` | `CheckboxCheckedChangeDetail` | Proposes the next checked value after enabled user activation; controlled state waits for the owner. |
+
+**Slots**
+
+| Name | Description |
+| --- | --- |
+| `(default)` | Optional noninteractive inline label content; links and buttons are not allowed. |
+
+**CSS parts**
+
+| Name | Description |
+| --- | --- |
+| `base` | The label and visual checkbox control. |
+| `input` | The native checkbox input and web focus target. |
+| `box` | The visible checkbox box and indicator. |
+| `label` | Visible or visually hidden label text. |
+| `help-text` | Supporting text associated with the checkbox. |
+| `error-text` | Error description associated with the checkbox. |
+
+**CSS custom properties**
+
+| Name | Description |
+| --- | --- |
+| `--cosm-checkbox-size` | Visual box width and height. |
+| `--cosm-checkbox-background` | Unchecked box background. |
+| `--cosm-checkbox-checked-background` | Checked and mixed box background. |
+| `--cosm-checkbox-color` | Checked indicator foreground. |
+| `--cosm-checkbox-border` | Box boundary color. |
+| `--cosm-checkbox-radius` | Box corner radius. |
+| `--cosm-checkbox-focus` | Visible keyboard focus indicator color. |
+| `--cosm-checkbox-gap` | Space between the box and label. |
+
+**Keyboard**
+
+| Keys | Action |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Moves focus to or from the enabled checkbox. |
+| `Space` | Toggles checked state and emits a checkedChange proposal. |
+
+### `switch` (`<cosm-switch>`)
+
+Toggles a binary setting immediately with a stable accessible name and form behavior on the web.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | string | Required | Required nonempty accessible name; remains stable in both states. |
+| `labelHidden` | boolean | `false` | Visually hides the label while retaining its accessible name. |
+| `checked` | boolean | `false` | Controlled checked value when supplied, including false; activation proposes changes without self-committing. |
+| `defaultChecked` | boolean | `false` | Initial autonomous checked value; later changes do not reset it. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Small, medium or large web switch. Native uses system Switch sizing. |
+| `disabled` | boolean | `false` | Prevents user interaction and excludes the value from web form submission. |
+| `invalid` | boolean | `false` | Externally supplied invalid presentation. Does not change checked state or form validity; native uses danger colors without an equivalent system invalid trait. |
+| `helperText` | string | — | Optional consumer-localized supporting text associated with the switch. |
+| `name` | string | — | Web form field name; React Native has no HTML form association. |
+| `value` | string | `on` | Web form value submitted when checked and enabled; defaults to on. Angular Forms uses checked as its boolean value. |
+
+**Events**
+
+| DOM | React | Angular | React Native | Detail | Description |
+| --- | --- | --- | --- | --- | --- |
+| `cosm-checked-change` | `onCheckedChange` | `(checkedChange)` | `onCheckedChange` | `SwitchCheckedChangeDetail` | Proposes the next checked value after enabled user activation; controlled state waits for the owner. |
+
+**CSS parts**
+
+| Name | Description |
+| --- | --- |
+| `base` | Label, control and supporting text layout. |
+| `input` | Native checkbox input and web focus target. |
+| `track` | Visible switch track. |
+| `thumb` | Visible switch thumb. |
+| `label` | Visible or visually hidden label text. |
+| `help-text` | Supporting text associated with the switch. |
+
+**CSS custom properties**
+
+| Name | Description |
+| --- | --- |
+| `--cosm-switch-width` | Track width. |
+| `--cosm-switch-height` | Track height. |
+| `--cosm-switch-thumb-size` | Thumb diameter. |
+| `--cosm-switch-track-background` | Unchecked track background. |
+| `--cosm-switch-checked-track-background` | Checked track background. |
+| `--cosm-switch-thumb-background` | Thumb background. |
+| `--cosm-switch-border` | Unchecked track boundary color. |
+| `--cosm-switch-radius` | Track corner radius. |
+| `--cosm-switch-gap` | Space between the switch and label. |
+| `--cosm-switch-focus` | Visible keyboard focus indicator color. |
+
+**Keyboard**
+
+| Keys | Action |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Moves focus to or from the enabled switch. |
+| `Space` | Toggles checked state and emits a checkedChange proposal. |
+
+### `badge` (`<cosm-badge>`)
+
+Displays a noninteractive status or category label, or caller-formatted count, with an optional decorative leading icon.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `variant` | 'soft' \| 'solid' \| 'outline' | `soft` | Visual treatment of the static label. |
+| `tone` | 'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger' | `neutral` | Semantic color intent of the static label. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Semantic label size. |
+| `startIcon` | IconDefinition | — | Optional structured decorative icon before the label. |
+
+**Events**
+
+No events.
+
+**Slots**
+
+| Name | Description |
+| --- | --- |
+| `(default)` | Label or caller-formatted count text. |
+
+**CSS parts**
+
+| Name | Description |
+| --- | --- |
+| `base` | Rounded label container. |
+| `label` | Label or caller-formatted count text. |
+| `icon` | Optional decorative leading icon wrapper. |
+
+**CSS custom properties**
+
+| Name | Description |
+| --- | --- |
+| `--cosm-badge-background` | Badge background color. |
+| `--cosm-badge-color` | Badge text and icon color. |
+| `--cosm-badge-border` | Badge border color. |
+| `--cosm-badge-padding-inline` | Badge inline padding. |
+| `--cosm-badge-padding-block` | Badge block padding. |
+| `--cosm-badge-gap` | Space between the icon and label. |
+| `--cosm-badge-font-family` | Badge label font family. |
+| `--cosm-badge-font-size` | Badge label font size. |
+| `--cosm-badge-font-weight` | Badge label font weight. |
+| `--cosm-badge-line-height` | Badge label line height. |
+| `--cosm-badge-radius` | Badge corner radius. |
+
+### `calendar` (`<cosm-calendar>`)
+
+Selects one Gregorian date from an inline, localized calendar with keyboard navigation and optional bounds. Month and year can be selected directly.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `value` | string | — | Controlled selected date in YYYY-MM-DD format; when supplied, selection proposals wait for the owner to update this value. |
+| `defaultValue` | string | — | Initial autonomous selected date in YYYY-MM-DD format; later changes do not reset selection. |
+| `min` | string | — | Earliest selectable date in YYYY-MM-DD format, inclusive. |
+| `max` | string | — | Latest selectable date in YYYY-MM-DD format, inclusive. |
+| `locale` | string | — | BCP 47 locale for month and weekday names, week start, and text direction; defaults to the environment locale. Invalid locale identifiers are rejected. |
+| `disabled` | boolean | `false` | Disables date selection and calendar navigation. |
+
+**Events**
+
+| DOM | React | Angular | React Native | Detail | Description |
+| --- | --- | --- | --- | --- | --- |
+| `cosm-change` | `onChange` | `(valueChange)` | `onValueChange` | `CalendarChangeDetail` | Proposes an enabled selected date as a YYYY-MM-DD value; autonomous selection commits and controlled selection waits for the owner. |
+
+**CSS parts**
+
+| Name | Description |
+| --- | --- |
+| `base` | Calendar root. |
+| `header` | Month heading and navigation controls. |
+| `previous` | Previous-month navigation button. |
+| `heading` | Localized month and year heading. |
+| `next` | Next-month navigation button. |
+| `weekday` | Localized weekday heading. |
+| `grid` | Seven-column date grid. |
+| `day` | Date button, including adjacent-month dates. |
+| `month-trigger` | Button that opens direct month selection. |
+| `year-trigger` | Button that opens direct year selection. |
+| `month-option` | Month choice in the month selection view. |
+| `year-option` | Year choice in the year selection view. |
+
+**CSS custom properties**
+
+| Name | Description |
+| --- | --- |
+| `--cosm-calendar-background` | Calendar surface background. |
+| `--cosm-calendar-color` | Primary calendar text color. |
+| `--cosm-calendar-muted-color` | Adjacent-month and weekday text color. |
+| `--cosm-calendar-selected-background` | Selected-date background. |
+| `--cosm-calendar-selected-color` | Selected-date text color. |
+| `--cosm-calendar-day-size` | Minimum date target dimensions. |
+| `--cosm-calendar-gap` | Space between date targets. |
+| `--cosm-calendar-radius` | Date target corner radius. |
+| `--cosm-calendar-focus` | Visible keyboard focus indicator color. |
+| `--cosm-calendar-today-border` | Non-color-only today marker. |
+
+**Keyboard**
+
+| Keys | Action |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Moves between the navigation controls and one active date. |
+| `ArrowLeft`, `ArrowRight` | Moves the active date by one day; direction follows the visual RTL/LTR order. |
+| `ArrowUp`, `ArrowDown` | Moves the active date by one week. |
+| `Home`, `End` | Moves to the first or last day of the localized week. |
+| `PageUp`, `PageDown` | Moves the active date by one month. |
+| `Shift+PageUp`, `Shift+PageDown` | Moves the active date by one year. |
+| `Enter`, `Space` | Proposes selection of the active enabled date. |
+
+### `textarea` (`<cosm-textarea>`)
+
+Accepts multiline plain text with an accessible label, optional helper and error text, and native form behavior on the web.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | string | Required | Accessible name for the editable control. It is rendered above the control unless visually hidden. |
+| `labelHidden` | boolean | `false` | Visually hides the label while keeping it available to assistive technology. |
+| `value` | string | — | Current text. When bound, edits are proposals and the component waits for the owner to supply the accepted value. |
+| `defaultValue` | string | `` | Initial value for autonomous use. Web form reset restores this value; it does not control subsequent edits. |
+| `rows` | number | `4` | Visible line count of the multiline editor. It is independent of the visual size. |
+| `variant` | 'outlined' \| 'filled' | `outlined` | Visual treatment of the editable control. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Visual size of the editable control, independent of rows. |
+| `placeholder` | string | — | Short input hint; it never replaces the accessible label. |
+| `helperText` | string | — | Optional supporting text associated with the editable control. |
+| `errorText` | string | — | Optional consumer-localized error text associated with the editable control; a nonempty trimmed value also exposes invalid state. |
+| `invalid` | boolean | `false` | External invalid state when the visible error is supplied elsewhere, independent of browser constraints or consumer business validation. |
+| `required` | boolean | `false` | Exposes required semantics. On web, participates in native HTML constraint validation. |
+| `disabled` | boolean | `false` | Disables editing and interaction. On web, follows disabled fieldsets and excludes the value from form submission. |
+| `readOnly` | boolean | `false` | Prevents editing while remaining focusable and form-submittable on web; distinct from disabled. |
+| `maxLength` | number | — | Maximum number of characters. Web uses native HTML length constraints and native applies supported input limits. |
+| `name` | string | — | Form field name on web. React Native has no HTML form association or name-based submission. |
+
+**Events**
+
+| DOM | React | Angular | React Native | Detail | Description |
+| --- | --- | --- | --- | --- | --- |
+| `cosm-change` | `onChange` | `(valueChange)` | `onValueChange` | `TextareaChangeDetail` | Proposes the current text after each user edit; this is not a blur/commit event. |
+
+**CSS parts**
+
+| Name | Description |
+| --- | --- |
+| `label` | Accessible label above the control. |
+| `control` | Visual control containing the editable textarea. |
+| `textarea` | The native multiline editable textarea. |
+| `help` | Supporting text associated with the editable textarea. |
+| `error` | External or native-constraint error text associated with the editable textarea. |
+
+**CSS custom properties**
+
+| Name | Description |
+| --- | --- |
+| `--cosm-textarea-background` | Editable control background. |
+| `--cosm-textarea-color` | Editable text color. |
+| `--cosm-textarea-placeholder` | Placeholder text color. |
+| `--cosm-textarea-border` | Editable control boundary color. |
+| `--cosm-textarea-focus` | Visible focus indicator color. |
+| `--cosm-textarea-radius` | Editable control corner radius. |
+
+**Keyboard**
+
+| Keys | Action |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Moves focus to or from the enabled editable control. |
+| `Enter` | Inserts a newline in the editable text. |
+
+### `radio-group` (`<cosm-radio-group>`)
+
+Selects one option from a labeled collection, with optional selection and native Web form behavior.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | string | Required | Required visible accessible name for the group. |
+| `options` | RadioGroupOptions | Required | Readonly flat options with unique nonempty values and labels, optional descriptions and disabled states. |
+| `value` | RadioGroupValue | — | Controlled selected value; null means no selection, and a supplied null remains controlled. |
+| `defaultValue` | RadioGroupValue | — | Initial autonomous selection; null by default. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Small, medium or large radio indicator. |
+| `orientation` | 'vertical' \| 'horizontal' | `vertical` | Vertical list or wrapping horizontal options. |
+| `disabled` | boolean | `false` | Prevents interaction and excludes the value from Web form submission. |
+| `required` | boolean | `false` | Requires a selection in Web form validation; Native exposes descriptive semantics. |
+| `invalid` | boolean | `false` | Externally supplied invalid presentation state when the visible error is supplied elsewhere. |
+| `helperText` | string | — | Optional supporting text associated with the group. |
+| `errorText` | string | — | Optional consumer-localized error text; a nonempty trimmed value also exposes invalid state. |
+| `name` | string | — | Web form field name; React Native has no HTML form association. |
+
+**Events**
+
+| DOM | React | Angular | React Native | Detail | Description |
+| --- | --- | --- | --- | --- | --- |
+| `cosm-change` | `onChange` | `(valueChange)` | `onValueChange` | `RadioGroupChangeDetail` | Proposes a selection after enabled user activation; autonomous state commits and controlled state waits for the owner. |
+
+**CSS parts**
+
+| Name | Description |
+| --- | --- |
+| `base` | Group wrapper and accessible fieldset. |
+| `label` | Visible group label. |
+| `options` | Option collection. |
+| `option` | Selectable option row. |
+| `input` | Native radio input and Web focus target. |
+| `control` | Visible circular radio boundary. |
+| `indicator` | Selected radio dot. |
+| `option-label` | Primary option text. |
+| `description` | Optional option description. |
+| `help-text` | Supporting text associated with the group. |
+| `error-text` | Error description associated with the group. |
+
+**CSS custom properties**
+
+| Name | Description |
+| --- | --- |
+| `--cosm-radio-group-gap` | Space between option rows. |
+| `--cosm-radio-group-option-gap` | Space between the radio control and option content. |
+| `--cosm-radio-group-control-size` | Diameter of the visible radio control. |
+| `--cosm-radio-group-border` | Unchecked radio boundary color. |
+| `--cosm-radio-group-selected-border` | Selected radio boundary color. |
+| `--cosm-radio-group-indicator` | Selected radio dot color. |
+| `--cosm-radio-group-focus` | Visible keyboard focus indicator color. |
+
+**Keyboard**
+
+| Keys | Action |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Enters or leaves the group as one tab stop. |
+| `Space` | Selects the focused enabled option. |
+| `ArrowRight`, `ArrowDown`, `ArrowLeft`, `ArrowUp` | Moves focus and selection through enabled options with wrapping. |
+
+### `select` (`<cosm-select>`)
+
+Selects one option from an accessible collection, with native Web form behavior.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | string | Required | Required visible accessible name for the control. |
+| `items` | SelectItems | Required | Readonly flat options with unique nonempty values, nonempty labels, and optional disabled state. |
+| `value` | SelectValue | — | Controlled selected value; null means no selection, and a supplied null remains controlled. |
+| `defaultValue` | SelectValue | — | Initial autonomous selection; null by default. |
+| `placeholder` | string | Required | Consumer-localized text shown when no value is selected. |
+| `variant` | 'outlined' \| 'filled' | `outlined` | Outlined or filled trigger appearance. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Small, medium, or large control size. |
+| `disabled` | boolean | `false` | Prevents interaction and excludes the value from Web form submission. |
+| `required` | boolean | `false` | Requires a selection in Web form validation; Native exposes descriptive semantics. |
+| `invalid` | boolean | `false` | Externally supplied invalid presentation state when the visible error is supplied elsewhere. |
+| `helperText` | string | — | Optional supporting text associated with the control. |
+| `errorText` | string | — | Optional consumer-localized error text; a nonempty trimmed value also exposes invalid state. |
+| `name` | string | — | Web form field name; React Native has no HTML form association. |
+
+**Events**
+
+| DOM | React | Angular | React Native | Detail | Description |
+| --- | --- | --- | --- | --- | --- |
+| `cosm-change` | `onChange` | `(valueChange)` | `onValueChange` | `SelectChangeDetail` | Proposes a selected value after user activation; autonomous state commits and controlled state waits for the owner. |
+
+**CSS parts**
+
+| Name | Description |
+| --- | --- |
+| `base` | Field wrapper. |
+| `label` | Visible accessible label. |
+| `trigger` | Select-only combobox trigger. |
+| `value` | Selected option text. |
+| `placeholder` | Text displayed when no option is selected. |
+| `popup` | Anchored popup surface. |
+| `listbox` | Single-selection option collection. |
+| `option` | Selectable row with selected, active, and disabled states. |
+| `content` | Option text wrapper. |
+| `option-label` | Primary option text. |
+| `help` | Supporting text associated with the control. |
+| `error` | Error description associated with the control. |
+
+**CSS custom properties**
+
+| Name | Description |
+| --- | --- |
+| `--cosm-select-background` | Control background. |
+| `--cosm-select-color` | Control and value text color. |
+| `--cosm-select-placeholder` | Placeholder text color. |
+| `--cosm-select-border` | Control boundary color. |
+| `--cosm-select-focus` | Visible keyboard focus indicator color. |
+| `--cosm-select-radius` | Control corner radius. |
+| `--cosm-select-trigger-min-height` | Custom minimum trigger height. |
+| `--cosm-select-option-selected-background` | Selected option background. |
+| `--cosm-select-option-selected-color` | Selected option text color. |
+
+**Keyboard**
+
+| Keys | Action |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Moves focus to or from the enabled combobox trigger. |
+| `Enter`, `Space`, `ArrowDown`, `ArrowUp` | On Web, opens the popup; arrows move the active option without changing selection. |
+| `ArrowDown`, `ArrowUp`, `Home`, `End` | On Web, moves the active option without changing the selected value. |
+| `Printable characters` | On Web and React Native Web, moves to a matching option using locale-aware typeahead. Native iOS/Android use touch and platform accessibility navigation; React Native core does not expose hardware key events on this control. |
+| `Enter`, `Space` | On Web, selects the active enabled option. |
+| `Escape` | On Web, closes the popup without changing the selected value. |
+
+### `pagination` (`<cosm-pagination>`)
+
+Navigates a known number of pages using buttons.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `totalPages` | number | Required | Required nonnegative safe integer page count. |
+| `page` | number | — | Controlled one-based safe integer page; out-of-range values are displayed clamped. |
+| `defaultPage` | number | `1` | Initial one-based page for autonomous state. |
+| `label` | string | Required | Required localized navigation landmark label. |
+| `previousLabel` | string | `Previous page` | Previous button label. |
+| `nextLabel` | string | `Next page` | Next button label. |
+| `firstLabel` | string | `First page` | First button label. |
+| `lastLabel` | string | `Last page` | Last button label. |
+| `pageLabel` | string | `Page {page}` | Page button label template; {page} is replaced with the localized number. |
+| `summaryLabel` | string | `Page {page} of {total}` | Compact summary template with {page} and {total} placeholders. |
+| `locale` | string | — | Locale for formatted page numbers. |
+| `direction` | 'ltr' \| 'rtl' | `ltr` | Layout and directional icon direction. |
+| `presentation` | 'numbered' \| 'compact' | `numbered` | Show up to seven fixed-width numbered positions or a compact summary. |
+| `variant` | 'solid' \| 'soft' \| 'outline' | `solid` | Selected page emphasis. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Control size. |
+| `showFirstLast` | boolean | `false` | Show first and last page controls. |
+| `disabled` | boolean | `false` | Disable all controls. |
+
+**Events**
+
+| DOM | React | Angular | React Native | Detail | Description |
+| --- | --- | --- | --- | --- | --- |
+| `cosm-change` | `onChange` | `(pageChange)` | `onPageChange` | `PaginationChangeDetail` | Proposes a different page after enabled user activation. |
+
+**CSS parts**
+
+| Name | Description |
+| --- | --- |
+| `base` | Navigation landmark. |
+| `control` | Navigation control. |
+| `page` | Page control. |
+| `current` | Current page control. |
+| `ellipsis` | Decorative omitted-page indicator. |
+| `summary` | Compact summary. |
+
+**CSS custom properties**
+
+| Name | Description |
+| --- | --- |
+| `--cosm-pagination-gap` | Gap between controls. |
+| `--cosm-pagination-min-height` | Minimum control height. |
+| `--cosm-pagination-radius` | Control corner radius. |
+| `--cosm-pagination-current-background` | Current page background. |
+| `--cosm-pagination-current-color` | Current page foreground. |
+| `--cosm-pagination-current-border` | Current page border color. |
+
+**Keyboard**
+
+| Keys | Action |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Moves between enabled controls. |
+| `Enter`, `Space` | Activates the focused control. |
+
+### `dialog` (`<cosm-dialog>`)
+
+Modal content with a title, actions and cancelable close requests.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `open` | boolean | `false` | Committed visibility; supplying this prop, including false, controls state. |
+| `defaultOpen` | boolean | `false` | Initial autonomous visibility; subsequent changes do not reset state. |
+| `presentation` | 'standard' \| 'fullscreen' | `standard` | Centered standard surface or fullscreen surface. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Maximum standard width: sm 400, md 640, lg 960 pixels or logical points. |
+| `responsiveFullscreen` | boolean | `false` | Use fullscreen when available viewport width is below 640 pixels or logical points. |
+| `closeLabel` | string | `Close` | Non-empty localized accessible name of the built-in close button. |
+| `closeOnEscape` | boolean | `true` | Request closure on unhandled Escape on web. |
+| `closeOnAndroidBack` | boolean | `true` | Request closure on Android Back; consume Back even if the request is canceled. |
+| `closeOnBackdropPress` | boolean | `false` | Request closure when the backdrop itself is pressed. |
+| `initialFocusTarget` | DialogFocusTarget | — | Optional platform focus target used on committed opening; it must be inside the dialog. |
+| `returnFocusTarget` | DialogFocusTarget | — | Optional platform focus target used after committed closure. |
+
+**Events**
+
+| DOM | React | Angular | React Native | Detail | Description |
+| --- | --- | --- | --- | --- | --- |
+| `cosm-open-change` | `onOpenChange` | `(openChange)` | `onOpenChange` | `DialogOpenChangeDetail` | Proposes opening or closing; only closing is synchronously cancelable. (cancelable) |
+
+**Slots**
+
+| Name | Description |
+| --- | --- |
+| `title` | Required accessible title content. |
+| `description` | Optional short accessible description. |
+| `(default)` | Scrollable body content. |
+| `actions` | Consumer-supplied actions. |
+
+**CSS parts**
+
+| Name | Description |
+| --- | --- |
+| `backdrop` | Modal backdrop. |
+| `base` | Dialog surface. |
+| `header` | Title and close control area. |
+| `title` | Title container. |
+| `description` | Description container. |
+| `body` | Scrollable body. |
+| `actions` | Actions container. |
+| `close` | Close IconButton. |
+
+**CSS custom properties**
+
+| Name | Description |
+| --- | --- |
+| `--cosm-dialog-z-index` | Modal stacking level. |
+| `--cosm-dialog-max-width` | Standard surface maximum width. |
+| `--cosm-dialog-backdrop` | Backdrop background. |
+| `--cosm-dialog-surface` | Surface background. |
+| `--cosm-dialog-border` | Surface border. |
+| `--cosm-dialog-radius` | Surface radius. |
+| `--cosm-dialog-shadow` | Surface shadow. |
+| `--cosm-dialog-padding` | Section spacing. |
+
+**Keyboard**
+
+| Keys | Action |
+| --- | --- |
+| `Escape` | On web request close unless handled by a child or disabled. |
+| `Tab`, `Shift+Tab` | Keep keyboard focus inside the modal. |
+| `Android Back` | On Android request close unless disabled. |
 
 
 ## Rules for AI assistants

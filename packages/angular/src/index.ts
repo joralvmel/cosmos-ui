@@ -1,12 +1,24 @@
+import { CosmBadgeComponent } from './components/badge.component.js';
+import { CosmCalendarComponent } from './components/calendar.component.js';
+import { CosmCheckboxComponent } from './components/checkbox.component.js';
+import { CosmDialogComponent } from './components/dialog.component.js';
 import { CosmIconButtonComponent } from './components/icon-button.component.js';
 import { CosmListboxComponent } from './components/listbox.component.js';
+import { CosmPaginationComponent } from './components/pagination.component.js';
 import { CosmPopoverComponent } from './components/popover.component.js';
+import { CosmRadioGroupComponent } from './components/radio-group.component.js';
+import { CosmSelectComponent } from './components/select.component.js';
+import { CosmSwitchComponent } from './components/switch.component.js';
 import { CosmTextFieldComponent } from './components/text-field.component.js';
+import { CosmTextareaComponent } from './components/textarea.component.js';
 
 export type {
   ButtonPressDetail,
+  CheckboxCheckedChangeDetail,
   ListboxSelectionChangeDetail,
   PressSource,
+  SwitchCheckedChangeDetail,
+  TextareaChangeDetail,
   TextFieldChangeDetail,
   TextFieldSubmitDetail,
 } from '@joralvmel/cosmos-core';
@@ -24,8 +36,26 @@ export const COSMOS_COMPONENTS = [
   CosmIconButtonComponent,
   CosmPopoverComponent,
   CosmListboxComponent,
+  CosmCheckboxComponent,
+  CosmSwitchComponent,
+  CosmBadgeComponent,
+  CosmCalendarComponent,
+  CosmTextareaComponent,
+  CosmRadioGroupComponent,
+  CosmSelectComponent,
+  CosmPaginationComponent,
+  CosmDialogComponent,
 ] as const;
+export { CosmBadgeComponent } from './components/badge.component.js';
+export { CosmCalendarComponent } from './components/calendar.component.js';
+export { CosmCheckboxComponent } from './components/checkbox.component.js';
+export { CosmDialogComponent } from './components/dialog.component.js';
 export { CosmIconButtonComponent } from './components/icon-button.component.js';
 export { CosmListboxComponent } from './components/listbox.component.js';
+export { CosmPaginationComponent } from './components/pagination.component.js';
 export { CosmPopoverComponent } from './components/popover.component.js';
+export { CosmRadioGroupComponent } from './components/radio-group.component.js';
+export { CosmSelectComponent } from './components/select.component.js';
+export { CosmSwitchComponent } from './components/switch.component.js';
 export { CosmTextFieldComponent } from './components/text-field.component.js';
+export { CosmTextareaComponent } from './components/textarea.component.js';

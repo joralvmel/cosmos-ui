@@ -51,6 +51,7 @@ const styles = css`
     position: fixed;
     visibility: hidden;
     pointer-events: none;
+    column-gap: var(--cosm-space-sm, 0.5rem);
     padding:
       env(safe-area-inset-top, 0px)
       env(safe-area-inset-right, 0px)
@@ -94,16 +95,11 @@ export class CosmPopover extends CosmElement {
     triggerMode: { attribute: 'trigger-mode' },
     closable: { type: Boolean },
     closeLabel: { attribute: 'close-label' },
-    gap: { type: Number },
     arrow: { type: Boolean },
     closeOnEscape: { type: Boolean, attribute: 'close-on-escape' },
     closeOnOutsidePress: { type: Boolean, attribute: 'close-on-outside-press' },
-    initialFocus: { type: Boolean, attribute: 'initial-focus' },
-    restoreFocus: { type: Boolean, attribute: 'restore-focus' },
     side: { reflect: true },
     align: { reflect: true },
-    flip: { type: Boolean },
-    shift: { type: Boolean },
   };
 
   static override styles = [boxSizing, focusRing, styles];
@@ -112,16 +108,11 @@ export class CosmPopover extends CosmElement {
   declare triggerMode: Props['triggerMode'];
   declare closable: Props['closable'];
   declare closeLabel: Props['closeLabel'];
-  declare gap: Props['gap'];
   declare arrow: Props['arrow'];
   declare closeOnEscape: Props['closeOnEscape'];
   declare closeOnOutsidePress: Props['closeOnOutsidePress'];
-  declare initialFocus: Props['initialFocus'];
-  declare restoreFocus: Props['restoreFocus'];
   declare side: PopoverSide;
   declare align: PopoverAlign;
-  declare flip: Props['flip'];
-  declare shift: Props['shift'];
 
   /** Set by adapters to distinguish a bound `open` value from autonomous state. */
   openControlled = false;
@@ -164,16 +155,11 @@ export class CosmPopover extends CosmElement {
     this.triggerMode = props.triggerMode.default;
     this.closable = props.closable.default;
     this.closeLabel = props.closeLabel.default;
-    this.gap = props.gap.default;
     this.arrow = props.arrow.default;
     this.closeOnEscape = props.closeOnEscape.default;
     this.closeOnOutsidePress = props.closeOnOutsidePress.default;
-    this.initialFocus = props.initialFocus.default;
-    this.restoreFocus = props.restoreFocus.default;
     this.side = props.side.default;
     this.align = props.align.default;
-    this.flip = props.flip.default;
-    this.shift = props.shift.default;
     this.#setOpen(props.open.default);
   }
 
@@ -222,9 +208,6 @@ export class CosmPopover extends CosmElement {
   }
 
   protected override willUpdate(): void {
-    if (!Number.isFinite(this.gap) || this.gap < 0) {
-      throw new RangeError('cosm-popover gap must be a finite non-negative number.');
-    }
     if (this.closable && !this.closeLabel?.trim()) {
       throw new Error('cosm-popover requires a non-empty closeLabel when closable.');
     }
@@ -241,13 +224,6 @@ export class CosmPopover extends CosmElement {
         this.#showPanelInTopLayer();
         this.#installOpenListeners();
         this.#positionPanel();
-        if (
-          this.initialFocus &&
-          this.#openingReason !== 'hover' &&
-          this.#openingReason !== 'focus'
-        ) {
-          this.#focusPanel();
-        }
       } else {
         this.#hidePanelFromTopLayer();
         this.#removeOpenListeners();
@@ -261,9 +237,6 @@ export class CosmPopover extends CosmElement {
     if (
       changed.has('side') ||
       changed.has('align') ||
-      changed.has('flip') ||
-      changed.has('shift') ||
-      changed.has('gap') ||
       changed.has('arrow') ||
       changed.has('closable')
     ) {
@@ -634,28 +607,6 @@ export class CosmPopover extends CosmElement {
     );
   }
 
-  #focusablePanelContent(): HTMLElement | null {
-    const slot = this.#panelSlot();
-    for (const assigned of slot?.assignedElements({ flatten: true }) ?? []) {
-      const root = assigned as HTMLElement;
-      if (this.#focusable(root)) return root;
-      for (const descendant of root.querySelectorAll<HTMLElement>(
-        'a[href], area[href], button, input, select, textarea, summary, iframe, [tabindex]'
-      )) {
-        if (this.#focusable(descendant)) return descendant;
-      }
-    }
-    return null;
-  }
-
-  #focusPanel(): void {
-    (
-      this.renderRoot.querySelector<HTMLElement>('.close') ??
-      this.#focusablePanelContent() ??
-      this.#panel()
-    )?.focus();
-  }
-
   #activeElement(): Element | null {
     return this.shadowRoot?.activeElement ?? document.activeElement;
   }
@@ -674,10 +625,18 @@ export class CosmPopover extends CosmElement {
     const focusWasLostByHiding =
       this.#focusWasInsideBeforeClose &&
       (active === document.body || active === document.documentElement || active === this);
-    if (!this.restoreFocus || (!this.#isInsidePanel(active) && !focusWasLostByHiding)) return;
+    if (!this.#isInsidePanel(active) && !focusWasLostByHiding) return;
     const trigger = this.#triggerElement();
     if (!trigger?.isConnected || !this.#focusable(trigger)) return;
     trigger.focus();
+  }
+
+  /** Trigger-to-panel distance: the theme `space-sm` token, resolved to pixels by the probe. */
+  #gap(): number {
+    const probe = this.renderRoot.querySelector<HTMLElement>('.safe-area-probe');
+    const resolved = probe ? getComputedStyle(probe).columnGap : '';
+    const value = resolved.endsWith('px') ? Number.parseFloat(resolved) : Number.NaN;
+    return Number.isFinite(value) && value >= 0 ? value : 8;
   }
 
   #viewportBounds(): Bounds {
@@ -724,7 +683,7 @@ export class CosmPopover extends CosmElement {
           ? trigger.top
           : trigger.bottom - panelHeight;
 
-    const distance = this.gap + (this.arrow ? 8 : 0);
+    const distance = this.#gap() + (this.arrow ? 8 : 0);
     switch (side) {
       case 'top':
         return { left: horizontalAlign, top: trigger.top - panelHeight - distance };
@@ -774,32 +733,30 @@ export class CosmPopover extends CosmElement {
     };
     let side = this.side;
     let point = this.#coordinates(side, triggerRect, panelRect.width, panelRect.height);
-    if (this.flip) {
-      const flippedSide = opposite[side];
-      const flippedPoint = this.#coordinates(
-        flippedSide,
-        triggerRect,
-        panelRect.width,
-        panelRect.height
-      );
-      if (
-        this.#mainOverflow(flippedSide, flippedPoint, panelRect, bounds) <
-        this.#mainOverflow(side, point, panelRect, bounds)
-      ) {
-        side = flippedSide;
-        point = flippedPoint;
-      }
+    // Flip only when the opposite side reduces main-axis overflow; ties keep the request.
+    const flippedSide = opposite[side];
+    const flippedPoint = this.#coordinates(
+      flippedSide,
+      triggerRect,
+      panelRect.width,
+      panelRect.height
+    );
+    if (
+      this.#mainOverflow(flippedSide, flippedPoint, panelRect, bounds) <
+      this.#mainOverflow(side, point, panelRect, bounds)
+    ) {
+      side = flippedSide;
+      point = flippedPoint;
     }
-    if (this.shift) {
-      point.left = Math.min(
-        Math.max(point.left, bounds.left),
-        Math.max(bounds.left, bounds.right - panelRect.width)
-      );
-      point.top = Math.min(
-        Math.max(point.top, bounds.top),
-        Math.max(bounds.top, bounds.bottom - panelRect.height)
-      );
-    }
+    // Then shift within the available viewport/safe-area bounds.
+    point.left = Math.min(
+      Math.max(point.left, bounds.left),
+      Math.max(bounds.left, bounds.right - panelRect.width)
+    );
+    point.top = Math.min(
+      Math.max(point.top, bounds.top),
+      Math.max(bounds.top, bounds.bottom - panelRect.height)
+    );
     panel.style.left = `${point.left}px`;
     panel.style.top = `${point.top}px`;
     panel.dataset.placement = side;

@@ -81,9 +81,22 @@ export interface PopoverHandle {
  * remains inside. Escape/close-button dismissal suppresses reopening until pointer and focus
  * leave. Android/iOS use press activation. No tooltip semantics are inferred.
  * The optional close control uses IconButton and an individual Lucide X (ADR 0005).
+ *
+ * Positioning is not configurable beyond side and align: the panel sits at the theme space-sm
+ * distance (8 CSS pixels/logical units by default) from the trigger, measured to the arrow tip
+ * when shown. When the requested side overflows the viewport/safe area, the opposite side is
+ * used only if it reduces main-axis overflow (ties keep the requested side); the panel is then
+ * shifted and constrained within the available bounds. Collision handling takes priority over
+ * the distance. Recompute for trigger/panel size, viewport/safe-area, scrolling and orientation.
+ *
+ * Focus policy is fixed: opening never moves focus (it stays on the trigger; users reach the
+ * content with Tab or screen-reader navigation, or the consumer focuses its own content).
+ * After committed trigger, Escape, action, close-button or Back closure, focus returns to the
+ * trigger only if it was inside the panel and the trigger is connected and focusable. Never
+ * steal outside focus, restore after an outside press, or restore for unsolicited prop closure.
+ *
  * Arrow follows the actual side and trigger center, hiding when corners or collisions prevent
- * a correct pointer. Gap measures free space to its tip (or panel edge without an arrow).
- * No animation, named sizes or tones are added.
+ * a correct pointer. No animation, named sizes or tones are added.
  */
 export const popoverContract = defineContract({
   name: 'popover',
@@ -125,12 +138,6 @@ export const popoverContract = defineContract({
       description:
         'Localized accessible name of the close button. Must be non-empty when closable is true.',
     },
-    gap: {
-      type: 'number',
-      default: 8,
-      description:
-        'Non-negative finite distance from trigger to panel, or to the arrow tip. CSS pixels on web, logical units on native. Viewport/safe-area collision handling takes priority.',
-    },
     arrow: {
       type: 'boolean',
       default: false,
@@ -149,25 +156,13 @@ export const popoverContract = defineContract({
       description:
         'Requests closure on an outside press without preventing its interaction or restoring trigger focus.',
     },
-    initialFocus: {
-      type: 'boolean',
-      default: false,
-      description:
-        'On committed opening (including initially open), focus the first focusable panel descendant, falling back to the panel without adding semantics. False leaves focus unchanged. Native moves accessible/input focus where supported.',
-    },
-    restoreFocus: {
-      type: 'boolean',
-      default: true,
-      description:
-        'After committed trigger, Escape, action or Back closure, restore focus only if still inside the panel and the trigger is connected and focusable. Never steal outside focus, restore after outside press, or restore for unsolicited prop closure.',
-    },
     side: {
       type: 'enum',
       values: ['top', 'right', 'bottom', 'left'],
       default: 'bottom',
       reflect: true,
       description:
-        'Requested physical side; actual placement may flip. Recompute for trigger/panel size, viewport/safe-area, scrolling and orientation changes.',
+        'Requested physical side; actual placement flips to the opposite side when that reduces viewport/safe-area overflow, then shifts within bounds.',
     },
     align: {
       type: 'enum',
@@ -176,18 +171,6 @@ export const popoverContract = defineContract({
       reflect: true,
       description:
         'Cross-axis alignment. On top/bottom, start/end follow inline direction (RTL reverses them); on left/right they mean top/bottom.',
-    },
-    flip: {
-      type: 'boolean',
-      default: true,
-      description:
-        'Try the opposite side when the requested side overflows the available viewport/safe area; flip only if it reduces main-axis overflow. Ties keep the requested side. Runs before shift.',
-    },
-    shift: {
-      type: 'boolean',
-      default: true,
-      description:
-        'After flip, translate within available viewport/safe-area bounds to reduce overflow. Constrain oversized panels to that region regardless of collision flags; flags never change requested props.',
     },
   },
   events: {

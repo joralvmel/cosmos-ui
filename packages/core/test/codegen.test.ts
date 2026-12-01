@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import {
   activeProps,
+  badgeContract,
   buttonContract,
   type ComponentContract,
   defineContract,
+  dialogContract,
   generateSnippets,
   iconButtonContract,
   listboxContract,
+  paginationContract,
   popoverContract,
+  radioGroupContract,
+  selectContract,
   supportsTarget,
+  switchContract,
   textFieldContract,
   toAttribute,
 } from '../src/index.js';
@@ -21,10 +27,75 @@ const defaults = Object.fromEntries(
 );
 
 describe('codegen', () => {
+  it('generates openable, named Dialog examples with controlled state across platforms', () => {
+    const snippets = generateSnippets(
+      dialogContract,
+      {
+        open: false,
+        presentation: 'fullscreen',
+        size: 'lg',
+        responsiveFullscreen: true,
+      },
+      'Details <carefully>'
+    );
+    for (const source of Object.values(snippets)) {
+      expect(source).toContain('Review details');
+      expect(source).toContain('requestOpen()');
+      expect(source).toContain('requestClose()');
+      expect(source).toContain('fullscreen');
+      expect(source).not.toContain('movable');
+      expect(source).not.toMatch(/max-?width|full-?width/i);
+    }
+    expect(snippets.html).toContain('slot="title"');
+    expect(snippets.html).toContain('<cosm-button');
+    expect(snippets.html).toContain("addEventListener('cosm-press'");
+    expect(snippets.html).toContain('dialog.open = false;');
+    expect(snippets.html).toContain('dialog.open = event.detail.open;');
+    expect(snippets.html).toContain('Details &lt;carefully>');
+    expect(snippets.react).toContain('open={open}');
+    expect(snippets.react).toContain('size="lg"');
+    expect(snippets.react).toContain('responsiveFullscreen');
+    expect(snippets.react).toContain('setOpen(detail.open)');
+    expect(snippets.angular).toContain('[open]="isOpen"');
+    expect(snippets.angular).toContain('this.isOpen = event.detail.open');
+    expect(snippets.native).toContain('title="Review details"');
+    expect(snippets.native).toContain('returnFocusTarget={opener}');
+    expect(snippets.native).toContain('<Button ref={opener}');
+    expect(snippets.native).toContain('<Text>{"Details <carefully>"}</Text>');
+    expect(snippets.native).toContain('setOpen(detail.open)');
+
+    const autonomous = generateSnippets(dialogContract, {}, 'Content');
+    expect(autonomous.react).not.toContain('open={open}');
+    expect(autonomous.native).not.toContain('open={open}');
+    expect(autonomous.angular).not.toContain('[open]="isOpen"');
+  });
+
+  it('generates usable pagination numbers, localization templates and events without slot content', () => {
+    const snippets = generateSnippets(
+      paginationContract,
+      {
+        totalPages: 20,
+        defaultPage: 5,
+        label: 'Results',
+        summaryLabel: 'Page {page} / {total}',
+        presentation: 'compact',
+      },
+      'Not pagination content'
+    );
+    expect(snippets.html).toContain('total-pages="20"');
+    expect(snippets.react).toContain('totalPages={20}');
+    expect(snippets.angular).toContain('[totalPages]="20"');
+    expect(snippets.native).toContain('totalPages={20}');
+    expect(snippets.native).toContain('onPageChange=');
+    for (const source of Object.values(snippets)) {
+      expect(source).not.toContain('Not pagination content');
+      expect(source).toContain('Page {page} / {total}');
+    }
+  });
   it('declares listbox collections and selection arrays on every platform', () => {
     const snippets = generateSnippets(
       listboxContract,
-      { selectionMode: 'multiple', selectedValues: 'apple-cherry', size: 57 },
+      { selectionMode: 'multiple', selectedValues: 'apple-cherry', size: 'lg' },
       ''
     );
     for (const source of Object.values(snippets)) {
@@ -39,7 +110,61 @@ describe('codegen', () => {
     expect(snippets.html).not.toContain('as const');
     expect(snippets.react).toContain('selectedValues={appleCherry}');
     expect(snippets.angular).toContain('[items]="grouped"');
-    expect(snippets.native).toContain('size={57}');
+    expect(snippets.native).toContain('size="lg"');
+  });
+
+  it('generates typed Radio Group options and nullable values on every platform', () => {
+    const snippets = generateSnippets(
+      radioGroupContract,
+      {
+        label: 'Contact method',
+        options: 'contact-methods',
+        value: 'none',
+        orientation: 'horizontal',
+      },
+      ''
+    );
+    expect(snippets.html).toContain('const contactMethods = [{"value":"email"');
+    expect(snippets.html).toContain('const none = null;');
+    expect(snippets.html).toContain('element.options = contactMethods;');
+    expect(snippets.html).toContain('element.value = none;');
+    expect(snippets.react).toContain('options={contactMethods}');
+    expect(snippets.react).toContain('value={none}');
+    expect(snippets.angular).toContain('[options]="contactMethods"');
+    expect(snippets.angular).toContain('[value]="none"');
+    expect(snippets.native).toContain('options={contactMethods}');
+    expect(snippets.native).toContain('value={none}');
+    for (const source of Object.values(snippets)) {
+      expect(source).not.toContain('cosmos-icons/contact-methods');
+      expect(source).not.toContain('cosmos-icons/none');
+    }
+  });
+
+  it('generates Select item collections and nullable values on every platform', () => {
+    const snippets = generateSnippets(
+      selectContract,
+      {
+        label: 'Fruit',
+        items: 'flat',
+        value: 'none',
+        placeholder: 'Choose a fruit',
+      },
+      ''
+    );
+    expect(snippets.html).toContain('const flat =');
+    expect(snippets.html).toContain('const none = null;');
+    expect(snippets.html).toContain('element.items = flat;');
+    expect(snippets.html).toContain('element.value = none;');
+    expect(snippets.react).toContain('items={flat}');
+    expect(snippets.react).toContain('value={none}');
+    expect(snippets.angular).toContain('[items]="flat"');
+    expect(snippets.angular).toContain('[value]="none"');
+    expect(snippets.native).toContain('items={flat}');
+    expect(snippets.native).toContain('value={none}');
+    for (const source of Object.values(snippets)) {
+      expect(source).not.toContain('cosmos-icons/flat');
+      expect(source).not.toContain('cosmos-icons/none');
+    }
   });
   it('omits props that keep their default value', () => {
     expect(activeProps(buttonContract, defaults, 'web')).toEqual([]);
@@ -71,6 +196,39 @@ describe('codegen', () => {
     expect(snippets.angular).toContain('onPress(detail: ButtonPressDetail) {');
     expect(snippets.native).toContain("import { Button } from '@joralvmel/cosmos-native';");
     expect(snippets.native).toContain('onPress={detail => console.log(detail)}');
+  });
+
+  it('generates Switch snippets with required labels and web-only form and size props', () => {
+    const snippets = generateSnippets(
+      switchContract,
+      {
+        label: 'Enable notifications',
+        size: 'lg',
+        checked: false,
+        name: 'notifications',
+        value: 'yes',
+      },
+      'ignored child content'
+    );
+    expect(snippets.html).toContain(
+      '<cosm-switch label="Enable notifications" size="lg" name="notifications" value="yes"></cosm-switch>'
+    );
+    expect(snippets.html).toContain('element.checked = false;');
+    expect(snippets.react).toContain('label="Enable notifications"');
+    expect(snippets.react).toContain('checked={false}');
+    expect(snippets.react).toContain('size="lg"');
+    expect(snippets.angular).toContain('[checked]="false"');
+    expect(snippets.angular).toContain('size="lg"');
+    expect(snippets.native).toContain('label="Enable notifications"');
+    expect(snippets.native).toContain('checked={false}');
+    expect(snippets.native).not.toMatch(/\b(?:size|name|value)=/);
+    for (const source of Object.values(snippets)) {
+      expect(source).not.toContain('ignored child content');
+    }
+    expect(snippets.html).toContain("addEventListener('cosm-checked-change'");
+    expect(snippets.react).toContain('onCheckedChange={event => console.log(event.detail)}');
+    expect(snippets.angular).toContain('(checkedChange)="onCheckedChange($event.detail)"');
+    expect(snippets.native).toContain('onCheckedChange={detail => console.log(detail)}');
   });
 
   it('only emits props available on each platform', () => {
@@ -111,17 +269,14 @@ describe('codegen', () => {
     expect(snippets.native).toContain('<PopoverProvider>');
   });
 
-  it('generates the optional popover interactions and zero distance across adapters', () => {
+  it('generates the optional popover interactions across adapters', () => {
     const snippets = generateSnippets(
       popoverContract,
-      { closable: true, arrow: true, gap: 0, triggerMode: 'hover', closeLabel: 'Dismiss' },
+      { closable: true, arrow: true, triggerMode: 'hover', closeLabel: 'Dismiss' },
       'Details'
     );
-    expect(snippets.html).toContain('gap="0"');
-    expect(snippets.react).toContain('gap={0}');
-    expect(snippets.angular).toContain('[gap]="0"');
-    expect(snippets.native).toContain('gap={0}');
     for (const source of Object.values(snippets)) {
+      expect(source).not.toMatch(/gap|flip|shift|initialFocus|initial-focus|restoreFocus/);
       expect(source).toContain('closable');
       expect(source).toContain('arrow');
       expect(source).toContain('Dismiss');
@@ -183,6 +338,35 @@ describe('codegen', () => {
       expect(snippet).not.toContain('cosmos-icons/');
       expect(snippet).not.toContain('startIcon');
       expect(snippet).not.toContain('endIcon');
+    }
+  });
+
+  it('generates Badge default-slot text and optional icon references for every platform', () => {
+    const plain = generateSnippets(
+      badgeContract,
+      { variant: 'outline', tone: 'warning', startIcon: undefined },
+      '0'
+    );
+    expect(plain.html).toContain('<cosm-badge variant="outline" tone="warning">0</cosm-badge>');
+    expect(plain.react).toContain('<Badge variant="outline" tone="warning">0</Badge>');
+    expect(plain.angular).toContain('<cosm-badge variant="outline" tone="warning">0</cosm-badge>');
+    expect(plain.native).toContain('<Badge variant="outline" tone="warning">0</Badge>');
+    for (const source of Object.values(plain)) {
+      expect(source).not.toContain('cosmos-icons/');
+      expect(source).not.toContain('startIcon');
+      expect(source).toContain('>0</');
+    }
+
+    const withIcon = generateSnippets(badgeContract, { startIcon: 'heart' }, 'Ready');
+    expect(withIcon.html).toContain("import { heart } from '@joralvmel/cosmos-icons/heart';");
+    expect(withIcon.html).toContain('element.startIcon = heart;');
+    expect(withIcon.react).toContain('startIcon={heart}');
+    expect(withIcon.angular).toContain('[startIcon]="heart"');
+    expect(withIcon.native).toContain('startIcon={heart}');
+    expect(withIcon.native).not.toContain('<Text>Ready</Text>');
+    for (const source of Object.values(withIcon)) {
+      expect(source).toContain('>Ready</');
+      expect(source).toContain('@joralvmel/cosmos-icons/heart');
     }
   });
 });

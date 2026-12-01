@@ -1,12 +1,5 @@
-import {
-  booleanAttribute,
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  Input,
-  inject,
-} from '@angular/core';
-import type { CosmIcon, CosmIconSize } from '@joralvmel/cosmos-elements/icon';
+import { ChangeDetectionStrategy, Component, ElementRef, Input, inject } from '@angular/core';
+import type { CosmIcon, CosmIconSize, CosmIconVariant } from '@joralvmel/cosmos-elements/icon';
 import type { IconDefinition } from '@joralvmel/cosmos-icons';
 import '@joralvmel/cosmos-elements/icon';
 
@@ -14,7 +7,8 @@ import '@joralvmel/cosmos-elements/icon';
  * Angular proxy of `<cosm-icon>`.
  *
  * ```html
- * <cosm-icon [icon]="house" size="md" [decorative]="false" label="Home" />
+ * <cosm-icon [icon]="house" size="md" label="Home" />
+ * <cosm-icon [icon]="heart" variant="filled" />
  * ```
  */
 @Component({
@@ -33,23 +27,15 @@ export class CosmIconComponent {
     this.element.size = value;
   }
 
-  @Input() set stroke(value: string) {
-    this.element.stroke = value;
+  @Input() set variant(value: CosmIconVariant) {
+    this.element.variant = value;
   }
 
-  @Input() set fill(value: string) {
-    this.element.fill = value;
-  }
-
-  @Input() set strokeWidth(value: number) {
-    this.element.strokeWidth = value;
+  @Input() set color(value: string) {
+    this.element.color = value;
   }
 
   @Input() set label(value: string | undefined) {
     this.element.label = value;
-  }
-
-  @Input({ transform: booleanAttribute }) set decorative(value: boolean) {
-    this.element.decorative = value;
   }
 }

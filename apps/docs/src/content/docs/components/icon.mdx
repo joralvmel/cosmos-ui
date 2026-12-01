@@ -5,7 +5,7 @@ description: Render a Lucide-based SVG as a decorative or informative image.
 
 import ApiTable from '../../../components/ApiTable.astro';
 import EventsTable from '../../../components/EventsTable.astro';
-import IconFillExamples from '../../../components/IconFillExamples.astro';
+import IconColorExamples from '../../../components/IconColorExamples.astro';
 import Playground from '../../../components/Playground.astro';
 import StatusBadge from '../../../components/StatusBadge.astro';
 
@@ -18,16 +18,15 @@ import StatusBadge from '../../../components/StatusBadge.astro';
 
 <Playground name="icon" content="" />
 
-Search by name or tag and filter by category. Choose a preview size and outline or filled paths;
-select a card to update the preview and the highlighted code. Switch between HTML, React, Angular
-and React Native, then use **Copy code** for the selected technology. Thumbnails load in batches.
-Filled paths use SVG `fill`, not a separate solid collection; see the geometry caveats below.
-The outline and fill color dropdowns sit alongside the filters. Choose inherited color, no paint
-or a Cosmos theme token; they update the selected icon, thumbnails and every snippet independently.
+Search by name or tag and filter by category. Choose a preview size and select a card to update
+the preview and the highlighted code. Switch between HTML, React, Angular and React Native, then
+use **Copy code** for the selected technology. Thumbnails load in batches.
+The color dropdown sits alongside the filters. Choose the inherited color or a Cosmos theme token;
+it updates the selected icon, thumbnails and every snippet.
 **Preview size** is the only size control; choose **Custom** to enter a positive number of pixels.
-Stroke width, the informative label and the decorative checkbox are in the same toolbar; there
-is no separate advanced panel. Thumbnails share the preview's theme and light/dark mode so color
-tokens resolve consistently. The catalog and its
+The **variant** dropdown switches the selected icon and thumbnails between `outline` and `filled`.
+The optional label is in the same toolbar; there is no separate advanced panel. Thumbnails share
+the preview's theme and light/dark mode so color tokens resolve consistently. The catalog and its
 module map load only on the Icon playground, not on other component pages.
 
 ## Variants
@@ -43,42 +42,56 @@ import { house } from '@joralvmel/cosmos-icons/house';
 <Icon icon={house} size="lg" />;
 ```
 
-`stroke` defaults to `currentColor` (inherited on web, `theme.colors.fg` on native), `fill` to
-`none`, and `strokeWidth` to `2` SVG viewBox units. Stroke width scales with the icon. Use
-nonnegative finite widths. Paints must be supported by the platform; URL paints are rejected.
-CSS custom-property paints work on the web, while native requires React Native color strings.
+### Filled
+
+`variant` is `outline` (default) or `filled`. `outline` draws only the stroke. `filled` also fills
+the icon shapes with the same resolved `color` as the stroke, which suits favorite or rating states
+such as a star or heart. Nodes with their own explicit fill in the definition, including `none`
+cut-outs, keep it in both variants. On the web `variant` is reflected as an attribute.
 
 ```tsx
-import { circle } from '@joralvmel/cosmos-icons/circle';
+import { heart } from '@joralvmel/cosmos-icons/heart';
+import { star } from '@joralvmel/cosmos-icons/star';
 
-<Icon icon={circle} size={32} stroke="var(--cosm-fg)" fill="var(--cosm-primary)" strokeWidth={1.5} />;
+<Icon icon={star} variant="filled" color="var(--cosm-primary)" />;
+<Icon icon={heart} variant={favorite ? 'filled' : 'outline'} />;
 ```
 
-### Fill is not a solid variant
+Inside a toggle IconButton, switch the child Icon to `filled` while pressed and keep the button
+label stable (for example “Favorite”). The button's pressed state is what assistive technology
+announces; the fill is visual only and does not replace the label.
 
-`fill` works with every definition; it is not exclusive to particular icon names. The result
-depends on the SVG geometry:
+### Color
 
-- Closed contours, such as `circle` and `star`, can produce useful filled shapes.
-- SVG fills open paths as if their endpoints were joined. For example, filling `arrow-right`
-  creates a triangle in its open arrowhead, not a purpose-designed solid arrow.
-- Multi-part outlines can lose details when filled. An explicit node fill, including `none`,
-  takes precedence over the root fill.
+`color` defaults to `currentColor`: on the web the icon inherits the surrounding text color, and on
+native it follows the parent control (for example IconButton, Badge or TextField) or
+`theme.colors.fg`. Any other value paints the outline and every node whose fill is `currentColor`
+(for example the dots of `brain-circuit`). Nodes with their own explicit fill, including `none`,
+keep it. Icons always use the standard outline width of 2 viewBox units, which scales with the
+icon size.
 
-Each pair below shows `fill="none"` on the left and `fill="var(--cosm-primary)"` on the right.
-The same generic property is used in all three pairs; there is no special-case rendering.
+Colors must be supported by the platform. URLs, `javascript:`, declarations (`;`, `{`, `}`),
+backslashes and control characters are rejected. CSS custom properties such as
+`var(--cosm-primary)` work on the web; native needs a React Native color string.
 
-<IconFillExamples label="Closed and open paths with and without fill" />
+```tsx
+import { brainCircuit } from '@joralvmel/cosmos-icons/brain-circuit';
 
-Lucide is an outline set. Changing its fill does not provide a complete set of designed solid
-variants; keep `fill="none"` unless the selected geometry gives the intended result.
+<Icon icon={brainCircuit} size={32} color="var(--cosm-primary)" />;
+```
 
-In React Native use `const theme = useTheme()` and pass `stroke={theme.colors.fg}` and
-`fill={theme.colors.primary}` instead. On native, a definition node
-whose fill is `currentColor` (for example the dots of `brain-circuit`) also uses
-`theme.colors.fg`, independently of `stroke`. The Playground accepts `none`, `currentColor`, Cosmos
-color tokens such as `var(--cosm-primary)` and hex/rgb/hsl/named colors so every tab is valid; its
-React Native tab turns token paints into `theme.colors` values from `useTheme()`.
+Each row below shows `currentColor`, `var(--cosm-primary)` and `var(--cosm-danger)`; the heart and
+star rows use `variant="filled"`.
+
+<IconColorExamples label="Icons with inherited, primary and danger colors" />
+
+In React Native use `const theme = useTheme()` and pass `color={theme.colors.primary}` instead.
+The Playground accepts `currentColor`, Cosmos color tokens such as `var(--cosm-primary)` and
+hex/rgb/hsl/named colors so every tab is valid; its React Native tab turns token colors into
+`theme.colors` values from `useTheme()`.
+
+Icon does not expose raw fill, stroke or stroke-width knobs. Use `variant="filled"` for a solid
+shape painted with `color`; the outline width stays 2.
 
 ### Catalog versus application bundle
 
@@ -91,19 +104,30 @@ application bundle. Import only the icons your native application uses.
 ## States
 
 Icons are non-interactive and have no state or events. They are decorative by default. To convey
-meaning, set `decorative={false}` and provide a concise `label`.
+meaning, provide a concise nonempty `label`; the icon then becomes an informative image.
 
 ```tsx
-<Icon icon={house} decorative={false} label="Home" />;
+<Icon icon={house} label="Home" />;
 ```
 
 ## Accessibility
 
-- Decorative icons are hidden from assistive technology and are not focusable.
-- Informative icons expose one image role and the provided accessible name.
-- `decorative={false}` without a non-empty `label` is an error; add a label or keep the icon
-  decorative.
+- Icons without a label, or with an empty or whitespace-only label, are decorative: hidden from
+  assistive technology and not focusable.
+- Icons with a nonempty label expose one image role (`role="img"` on the web, an image on native)
+  and the trimmed label as accessible name.
+- Inside Button, IconButton, Badge, TextField and other controls, leave the Icon unlabeled; the
+  control supplies the accessible name.
 - Do not use an icon alone as an interactive control. Put it inside a separately labeled button.
+
+### Migrating from 0.x icon props
+
+- Remove `decorative`; keep `label` only on icons that convey meaning.
+- Replace `stroke` with `color`. Remove `strokeWidth`; Icon always uses an outline of width 2 and
+  keeps explicit node fills from the definition.
+- Replace `fill` with `variant="filled"` where you wanted a solid shape in the icon color (for
+  example `fill="currentColor"`), and drop `fill="none"`, which is the default `outline`. A fill
+  color different from the outline is no longer supported.
 
 ## API
 

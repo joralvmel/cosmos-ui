@@ -1,0 +1,50 @@
+---
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+const examples = [
+  { name: 'house', variant: 'outline' },
+  { name: 'brain-circuit', variant: 'outline' },
+  { name: 'heart', variant: 'filled' },
+  { name: 'star', variant: 'filled' },
+];
+const colors = ['currentColor', 'var(--cosm-primary)', 'var(--cosm-danger)'];
+---
+
+<div class="cosm-preview" role="group" aria-label={label}>
+  {
+    examples.map(({ name, variant }) => (
+      <figure>
+        {colors.map(color => (
+          <cosm-icon data-color-example={name} size="32" variant={variant} color={color} />
+        ))}
+        <figcaption>{variant === 'filled' ? `${name} (filled)` : name}</figcaption>
+      </figure>
+    ))
+  }
+</div>
+
+<script>
+  import '@joralvmel/cosmos-elements';
+  import type { IconDefinition } from '@joralvmel/cosmos-icons';
+  import { brainCircuit } from '@joralvmel/cosmos-icons/brain-circuit';
+  import { heart } from '@joralvmel/cosmos-icons/heart';
+  import { house } from '@joralvmel/cosmos-icons/house';
+  import { star } from '@joralvmel/cosmos-icons/star';
+
+  const definitions = new Map<string, IconDefinition>([
+    ['house', house],
+    ['brain-circuit', brainCircuit],
+    ['heart', heart],
+    ['star', star],
+  ]);
+  for (const element of document.querySelectorAll('cosm-icon')) {
+    const name = element.dataset.colorExample;
+    if (!name) continue;
+    const icon = definitions.get(name);
+    if (!icon) throw new Error(`Unknown color example: ${name}`);
+    element.icon = icon;
+  }
+</script>

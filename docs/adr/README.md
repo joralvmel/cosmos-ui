@@ -10,3 +10,4 @@ Decisions that shape Cosmos UI. Create new ones with the `write-adr` skill
 | [0003](0003-state-ownership-and-events.md) | State ownership and event naming               |
 | [0004](0004-theming.md)                    | Theming model                                  |
 | [0005](0005-icons-lucide.md)               | Icons based on Lucide                          |
+| [0006](0006-unified-release-version.md)    | One version and one release for all packages   |

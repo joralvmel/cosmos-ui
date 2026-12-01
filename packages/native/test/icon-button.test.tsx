@@ -69,6 +69,14 @@ const lastAccessibility = () =>
     | undefined;
 
 describe('IconButton (native): shared scenarios', () => {
+  it('retains a custom larger target without allowing targets below 44 points', async () => {
+    let button = await render(<IconButton label="Next" style={{ minHeight: 64, minWidth: 56 }} />);
+    expect(styleOf(button).minHeight).toBe(64);
+    expect(styleOf(button).minWidth).toBe(56);
+    button = await rerender(<IconButton label="Next" style={{ minHeight: 12, minWidth: 8 }} />);
+    expect(styleOf(button).minHeight).toBe(44);
+    expect(styleOf(button).minWidth).toBe(44);
+  });
   for (const scenario of iconButtonScenariosFor('native')) {
     it(scenario.name, async () => {
       const onPress = vi.fn<(detail: ButtonPressDetail) => void>();
@@ -236,7 +244,7 @@ describe('IconButton (native)', () => {
   it('hides the entire decorative subtree even when the child has an accessible label', async () => {
     const button = await render(
       <IconButton label="Favorite">
-        <Icon icon={heart} decorative={false} label="Child icon name" />
+        <Icon icon={heart} label="Child icon name" />
       </IconButton>
     );
     const surface = button.querySelector('div');
@@ -274,6 +282,17 @@ describe('IconButton (native)', () => {
     await act(async () => button?.click());
     expect(button?.getAttribute('aria-pressed')).toBe('false');
     expect(button?.getAttribute('aria-label')).toBe('Favorite');
+  });
+
+  it('exposes expanded state on RN Web for composed controls', async () => {
+    runtime.nativeWeb = true;
+    await render(<IconButton label="Move" accessibilityState={{ expanded: false }} />);
+    const button = container?.querySelector<HTMLElement>('[role="button"]');
+    expect(vi.mocked(Pressable).mock.lastCall?.[0]['aria-expanded']).toBe(false);
+    expect(button?.getAttribute('aria-expanded')).toBe('false');
+    await rerender(<IconButton label="Move" accessibilityState={{ expanded: true }} />);
+    expect(vi.mocked(Pressable).mock.lastCall?.[0]['aria-expanded']).toBe(true);
+    expect(button?.getAttribute('aria-expanded')).toBe('true');
   });
 
   it('keeps RN Web controlled false unchanged until its owner accepts, and omits pressed in action mode', async () => {

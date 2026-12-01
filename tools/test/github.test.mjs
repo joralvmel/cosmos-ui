@@ -144,8 +144,33 @@ describe('labels', () => {
       expect(step).toContain('publish-script: npm run release');
       expect(step).toContain('pr-title: "chore: version packages"');
       expect(step).toContain('commit-message: "chore: version packages"');
-      expect(step).toContain('create-github-releases: true');
+      expect(step).toContain('create-github-releases: false');
+      expect(step).toContain('push-git-tags: true');
       expect(step).not.toMatch(/^\s+(version|publish|title|commit|createGithubReleases):/m);
+    });
+
+    it('creates one GitHub Release per version after publishing, with minimal permissions', () => {
+      const workflow = read('.github/workflows/release.yml');
+      const expression = inner => `\${{ ${inner} }}`;
+      const release = workflow.split('\n  release:\n')[1]?.split('\n  github-release:\n')[0];
+      expect(release).toContain('id: changesets');
+      expect(release).toContain(
+        `published-packages: ${expression('steps.changesets.outputs.published-packages')}`
+      );
+      const job = workflow.split('\n  github-release:\n')[1]?.split('\n  snapshot:\n')[0];
+      expect(job).toBeDefined();
+      expect(job).toContain('needs: release');
+      expect(job).toMatch(/permissions:\n\s+contents: write\n\s+steps:/);
+      expect(job).not.toMatch(/id-token|pull-requests|environment:|secrets\./);
+      expect(job).toContain('persist-credentials: false');
+      expect(job).toContain('run: node tools/release/github-release.mjs --create');
+      expect(job).toContain(`PUBLISHED: ${expression('needs.release.outputs.published')}`);
+      expect(job).toContain(
+        `PUBLISHED_PACKAGES: ${expression('needs.release.outputs.published-packages')}`
+      );
+      for (const line of job.split('\n').filter(line => line.includes('run:'))) {
+        expect(line).not.toContain(expression('').slice(0, 3));
+      }
     });
   });
 

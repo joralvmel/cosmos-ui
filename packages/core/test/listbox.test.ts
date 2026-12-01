@@ -48,14 +48,14 @@ describe('listbox collection and selection', () => {
     expect(values).toEqual(['absent', 'apple']);
   });
 
-  it('rejects invalid selection cardinality, duplicate values and custom sizes', () => {
+  it('rejects invalid selection cardinality, duplicate values and numeric sizes', () => {
     expect(() => validateListboxValues(['a', 'b'], 'single')).toThrow();
     expect(() => validateListboxValues(['a', 'a'], 'multiple')).toThrow();
     expect(() => validateListboxValues([' '], 'single')).toThrow();
-    for (const size of [0, -1, Number.NaN, Number.POSITIVE_INFINITY, 'huge']) {
+    for (const size of [53, 0, -1, Number.NaN, Number.POSITIVE_INFINITY, 'huge']) {
       expect(() => validateListboxSize(size)).toThrow(/size/);
     }
-    expect(() => validateListboxSize(53)).not.toThrow();
+    expect(() => validateListboxSize('lg')).not.toThrow();
   });
 });
 

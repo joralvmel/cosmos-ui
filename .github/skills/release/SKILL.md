@@ -42,7 +42,10 @@ resumed in the same or another chat. Never claim to be waiting in the background
    **merge commit**. Verify the merge and continue; opening it does not authorize merging it.
 3. **Review Version Packages.** Find or reuse the Changesets-generated PR on `main`. Compare its
    packages, versions, dependency ranges, changelogs and migration notes with accepted changesets
-   and prior releases. Check its exact-head CI and required checks; skipped checks are not passes.
+   and prior releases. Every public package must move to the same version (`fixed` group), including
+   packages whose changelog only records the version alignment; preview the combined release notes
+   with `node tools/release/github-release.mjs --notes` on the PR branch. Check its exact-head CI
+   and required checks; skipped checks are not passes.
    If a workflow requires manual authorization, explain why and provide the link; request explicit
    approval before authorizing it, or let the user do so. Never run untrusted code merely to clear a
    check. Wait for the result and investigate failures instead of bypassing protection.
@@ -50,11 +53,15 @@ resumed in the same or another chat. Never claim to be waiting in the background
    Ask for separate explicit approval to merge **and publish** this exact PR. Verify current state
       and checks again immediately before merging; if the user merges it, confirm that in GitHub.
 4. **Verify publication.** Track the release and docs workflow runs to completion. Check each expected
-   exact package version and dist-tag on npm, provenance/attestations, Git tags, GitHub Releases and
-   docs deployment. Separate what is published, pending and failed; workflow success alone does not
-   prove registry availability. Registry propagation can be delayed: retry a bounded number of times
-   and report persistent discrepancies without republishing, moving tags or concealing errors.
-   Never retry publication blindly or overwrite an existing version.
+   exact package version and dist-tag on npm, provenance/attestations, the package Git tags, the
+   single GitHub Release `cosmos-ui@v<version>` created by the `GitHub Release` job (no per-package
+   releases) and docs deployment. Separate what is published, pending and failed;
+   workflow success alone does not prove registry availability. Registry propagation can be
+   delayed: retry a bounded number of times and report persistent discrepancies without
+   republishing, moving tags or concealing errors.
+   Never retry publication blindly or overwrite an existing version. If only the GitHub Release is
+   missing, rerunning the release workflow creates it once every package is on npm; it never
+   duplicates an existing release or republishes.
 5. **Test as a consumer.** Create uniquely named temporary consumers outside the monorepo for the
    relevant affected platforms, installing exact published versions from npm with no workspace links
    or aliases. Check dependency resolution, `npm audit signatures`, builds and available browser
@@ -71,7 +78,8 @@ resumed in the same or another chat. Never claim to be waiting in the background
 
 For a snapshot, use `release-pr` to assess it and explicitly request approval before dispatching
 `release.yml` on `develop` with `snapshot=true`. Explain the `next` dist-tag and that publication
-is real; then verify the snapshot and test relevant consumers. Do not move `latest`, create regular
+is real; then verify the snapshot and test relevant consumers. A snapshot publishes every public
+package at one `next` version and creates no GitHub Release. Do not move `latest`, create regular
 release tags, or run the regular promotion/synchronization steps for a snapshot.
 
 When a required check is pending, wait within the session if tooling permits; use bounded waits.

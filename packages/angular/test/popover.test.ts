@@ -50,13 +50,16 @@ afterEach(() => TestBed.resetTestingModule());
 
 const trigger = (el: CosmPopover) =>
   el.querySelector<HTMLButtonElement>('[slot="trigger"]') as HTMLButtonElement;
-const panel = (el: CosmPopover) => el.shadowRoot?.querySelector<HTMLElement>('[part="panel"]');
 const panelFirst = (el: CosmPopover) =>
   el.querySelector<HTMLButtonElement>(':not([slot="trigger"])');
 
 async function setup(
   props: Record<string, unknown> = {},
-  fixtureOptions: { panelHasFocusableContent?: boolean; triggerFocusable?: boolean } = {}
+  fixtureOptions: {
+    panelHasFocusableContent?: boolean;
+    triggerFocusable?: boolean;
+    focusStart?: 'trigger' | 'panel';
+  } = {}
 ) {
   const fixture = TestBed.createComponent(ScenarioHostComponent);
   fixture.componentInstance.triggerFocusable = fixtureOptions.triggerFocusable !== false;
@@ -70,7 +73,8 @@ async function setup(
   fixture.detectChanges();
   await fixture.whenStable();
   await wrapper.element.updateComplete;
-  if (!(wrapper.element.open && wrapper.element.initialFocus)) trigger(wrapper.element).focus();
+  if (fixtureOptions.focusStart === 'panel') panelFirst(wrapper.element)?.focus();
+  else trigger(wrapper.element).focus();
   return { fixture, wrapper, el: wrapper.element };
 }
 
@@ -169,7 +173,6 @@ describe('CosmPopoverComponent: shared scenarios', () => {
       if (scenario.expected.focus === 'trigger') expect(document.activeElement).toBe(trigger(el));
       if (scenario.expected.focus === 'panel-first')
         expect(document.activeElement).toBe(panelFirst(el));
-      if (scenario.expected.focus === 'panel') expect(el.shadowRoot?.activeElement).toBe(panel(el));
       if (scenario.expected.focus === 'outside')
         expect(document.activeElement).not.toBe(trigger(el));
       if (scenario.expected.focus === 'unmanaged')

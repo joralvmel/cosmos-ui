@@ -58,6 +58,10 @@ acción principal.
 - Usa `tone="danger"` junto con un texto explícito en acciones destructivas; el color nunca es la única
   señal.
 - En React Native, los botones pequeños amplían su área táctil a 44 puntos.
+- Button nativo reenvía la referencia de Pressable para la composición y la gestión del foco.
+- Button no tiene una propiedad de página actual. Usa Pagination, que marca su página actual con
+  `aria-current="page"` en web y estado seleccionado en nativo. Se ha eliminado la antigua
+  propiedad `currentPage`; nunca fue un toggle ni una variante visual.
 
 ## API
 

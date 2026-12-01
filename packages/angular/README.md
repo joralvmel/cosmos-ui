@@ -50,10 +50,13 @@ export class EmailComponent {
 Reactive Forms handles programmatic writes, touched/disabled state, reset and the configured
 `updateOn` strategy.
 
-Text fields also forward `iconFocusScope` (`control` by default, or `input`) for optional decorative
-icon focus colors. Use CSS classes or Angular style bindings with
-`--cosm-text-field-start-icon-color`, `--cosm-text-field-start-icon-focus-color`, and the matching
-`end-icon` hooks. Normal/focus colors are independent per side and do not recolor affixes or actions.
+`cosm-textarea` provides the same `ControlValueAccessor` integration for multiline messages. Its
+`(valueChange)` output re-emits the original `CustomEvent`; use `$event.detail.value` when handling
+the proposal directly.
+
+For independent decorative icon colors, use CSS classes or Angular style bindings with
+`--cosm-text-field-start-icon-color` and `--cosm-text-field-end-icon-color`. They do not recolor
+affixes or actions.
 
 ## License
 

@@ -42,18 +42,18 @@ Los valores predeterminados son `solid`, `primary` y `md`.
 
 <IconButtonExamples section="variants" locale="es" />
 
-Personaliza el Icon hijo con sus propiedades `size`, `strokeWidth`, `stroke` o `fill`, sin
-dejar de ser decorativo. El color heredado sigue el tono y el estado del botón. Rellenar los
-trazos no equivale a usar otra colección de iconos sólidos; consulta las indicaciones de
-geometría en la página de Icon.
+Personaliza el Icon hijo con sus propiedades `size`, `variant` o `color`; déjalo sin etiqueta para
+que siga siendo decorativo. Con el valor predeterminado `currentColor` sigue el tono y el estado
+del botón.
 
 ## Estados
 
 <IconButtonExamples section="states" locale="es" />
 
 De izquierda a derecha: acción desactivada, Favorito autónomo (activado inicialmente) y Fijar
-controlado (desactivado inicialmente). El ejemplo controlado acepta cada propuesta y la
-asigna a `pressed`.
+controlado (desactivado inicialmente). El corazón de Favorito pasa a `variant="filled"` mientras
+está activado y vuelve a `outline` al desactivarse; su etiqueta sigue siendo “Favorito”. El
+ejemplo controlado acepta cada propuesta y la asigna a `pressed`.
 
 - `mode="action"` emite `press` sin alternar el estado. `mode="toggle"` también propone un
   booleano mediante `pressedChange`; no admite un estado mixto.
@@ -85,6 +85,8 @@ asigna a `pressed`.
   Native Web usa `aria-pressed` para los botones de alternancia.
   Su área táctil mide al menos 44 por 44 puntos lógicos, incluso con tamaño visual pequeño.
   Las dimensiones web usan los tokens de controles, no el tamaño del área táctil nativa.
+- `style` nativo conserva valores numéricos mayores de `minHeight`/`minWidth`, pero nunca
+  permite objetivos menores de 44 puntos por dimensión. No cambia la geometría del icono.
 - No comuniques peligro ni estado activado solo mediante el color. `label` proporciona un
   nombre accesible, no un tooltip; el componente no incluye tooltip.
 
