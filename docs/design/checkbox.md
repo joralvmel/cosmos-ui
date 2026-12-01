@@ -48,7 +48,7 @@ the detail.
 
 ## Anatomy and appearance
 
-Parts are `base`, `input`, `box`, `label`, `help-text` and `error-text`. The hidden native checkbox
+Parts are `base`, `input`, `box`, `label`, `helper-text` and `error-text`. The hidden native checkbox
 input provides web keyboard, checked, required and label semantics. The visible box uses the
 `--cosm-checkbox-size`, `--cosm-checkbox-background`, `--cosm-checkbox-checked-background`,
 `--cosm-checkbox-color`,

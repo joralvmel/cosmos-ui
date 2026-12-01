@@ -37,9 +37,9 @@ export interface TextareaProps extends ContractTextareaProps {
   /** Style for the visible accessible label. */
   labelStyle?: StyleProp<TextStyle>;
   /** Style for supporting text. */
-  helpStyle?: StyleProp<TextStyle>;
+  helperTextStyle?: StyleProp<TextStyle>;
   /** Style for error text. */
-  errorStyle?: StyleProp<TextStyle>;
+  errorTextStyle?: StyleProp<TextStyle>;
   /** Theme-derived color and radius overrides. */
   appearance?: TextareaAppearance;
   testID?: string;
@@ -87,8 +87,8 @@ export function Textarea({
   style,
   inputStyle,
   labelStyle,
-  helpStyle,
-  errorStyle,
+  helperTextStyle,
+  errorTextStyle,
   appearance,
   testID,
 }: TextareaProps) {
@@ -219,7 +219,7 @@ export function Textarea({
           nativeID={`${descriptionId}-help`}
           style={[
             { color: theme.colors['fg-muted'], fontSize: theme.text.sm, marginTop: theme.space.xs },
-            helpStyle,
+            helperTextStyle,
           ]}
         >
           {helperText}
@@ -231,7 +231,7 @@ export function Textarea({
           accessibilityLiveRegion="polite"
           style={[
             { color: theme.colors.danger, fontSize: theme.text.sm, marginTop: theme.space.xs },
-            errorStyle,
+            errorTextStyle,
           ]}
         >
           {shownError}

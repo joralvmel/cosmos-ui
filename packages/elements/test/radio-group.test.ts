@@ -126,6 +126,9 @@ describe('cosm-radio-group', () => {
     expect(group.getAttribute('aria-required')).toBe('true');
     expect(group.getAttribute('aria-invalid')).toBe('true');
     expect(group.getAttribute('aria-describedby')).toContain('help');
+    expect(element.shadowRoot?.querySelector('[part="helper-text"]')?.textContent).toBe(
+      'Choose one contact method.'
+    );
     expect(group.getAttribute('aria-describedby')).toContain('error');
     expect(input.type).toBe('radio');
     expect(input.required).toBe(true);

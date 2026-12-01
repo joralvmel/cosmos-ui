@@ -110,10 +110,10 @@ describe('cosm-switch', () => {
     const label = element.shadowRoot?.querySelector<HTMLElement>('[part="label"]');
     expect(label?.textContent?.trim()).toBe('Enable notifications');
     expect(label?.classList.contains('label-hidden')).toBe(true);
-    expect(element.shadowRoot?.querySelector('[part="help-text"]')?.textContent).toBe(
+    expect(element.shadowRoot?.querySelector('[part="helper-text"]')?.textContent).toBe(
       'You can change this preference at any time.'
     );
-    expect(element.shadowRoot?.querySelector('label [part="help-text"]')).toBeNull();
+    expect(element.shadowRoot?.querySelector('label [part="helper-text"]')).toBeNull();
     input.click();
     await element.updateComplete;
     expect(label?.textContent?.trim()).toBe('Enable notifications');

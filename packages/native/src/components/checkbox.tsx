@@ -27,7 +27,7 @@ export interface CheckboxProps extends ContractCheckboxProps {
   style?: StyleProp<ViewStyle>;
   boxStyle?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
-  helpTextStyle?: StyleProp<TextStyle>;
+  helperTextStyle?: StyleProp<TextStyle>;
   errorTextStyle?: StyleProp<TextStyle>;
   testID?: string;
 }
@@ -87,7 +87,7 @@ export function Checkbox({
   style,
   boxStyle,
   labelStyle,
-  helpTextStyle,
+  helperTextStyle,
   errorTextStyle,
   testID,
 }: CheckboxProps) {
@@ -242,7 +242,7 @@ export function Checkbox({
           )}
         </View>
       </Pressable>
-      {helperText ? <Text style={[descriptionStyle, helpTextStyle]}>{helperText}</Text> : null}
+      {helperText ? <Text style={[descriptionStyle, helperTextStyle]}>{helperText}</Text> : null}
       {visibleErrorText ? (
         <Text
           accessibilityLiveRegion="polite"

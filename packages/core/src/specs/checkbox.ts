@@ -122,7 +122,7 @@ export const checkboxContract = defineContract({
     input: 'The native checkbox input and web focus target.',
     box: 'The visible checkbox box and indicator.',
     label: 'Visible or visually hidden label text.',
-    'help-text': 'Supporting text associated with the checkbox.',
+    'helper-text': 'Supporting text associated with the checkbox.',
     'error-text': 'Error description associated with the checkbox.',
   },
   cssProperties: {

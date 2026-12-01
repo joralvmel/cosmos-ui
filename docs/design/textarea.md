@@ -18,10 +18,11 @@ disabled-fieldset behavior, read-only focus/submission, and reset to `defaultVal
 reset commits the default; controlled reset emits a proposal and waits for the owner. Native form
 validation is not emulated in React Native.
 
-Visual styling uses Cosmos tokens. Web exposes documented `label`, `control`, `textarea`, `help`,
-and `error` parts and `--cosm-textarea-*` custom properties. React Native follows the active Cosmos
-theme and permits standard `style`, `inputStyle`, `labelStyle`, `helpStyle`, and `errorStyle`
-overrides plus an `appearance` hook for background, text, placeholder, border, focus, and radius.
+Visual styling uses Cosmos tokens. Web exposes documented `label`, `control`, `textarea`,
+`helper-text`, and `error-text` parts and `--cosm-textarea-*` custom properties. React Native
+follows the active Cosmos theme and permits standard `style`, `inputStyle`, `labelStyle`,
+`helperTextStyle`, and `errorTextStyle` overrides plus an `appearance` hook for background, text,
+placeholder, border, focus, and radius.
 An enabled, valid Web control changes its border on hover; focus also applies a subtle themed
 background and visible focus ring. Disabled and invalid controls do not receive the hover treatment.
 No arbitrary content slots are provided.
@@ -92,7 +93,7 @@ attachments, autosave, or custom submit behavior. No new dependency is required.
 - **Events:** `cosm-change` / React `onChange` / Angular `valueChange` / native `onValueChange`,
   all carrying the value-change detail contract.
 - **Slots:** none.
-- **Web parts:** `label`, `control`, `textarea`, `help`, `error`.
+- **Web parts:** `label`, `control`, `textarea`, `helper-text`, `error-text`.
 - **CSS custom properties:** `--cosm-textarea-background`, `--cosm-textarea-color`,
   `--cosm-textarea-placeholder`, `--cosm-textarea-border`, `--cosm-textarea-focus`, and
   `--cosm-textarea-radius`.

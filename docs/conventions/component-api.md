@@ -16,6 +16,11 @@ differences are migrated through the [API cleanup proposal](../design/component-
    `required`, `disabled`, `readOnly` and `invalid`. A nonempty trimmed `errorText` implies
    `invalid`, and whitespace-only error text is neither shown nor treated as an error; `invalid`
    remains available only when the visible error is supplied elsewhere.
+   Styling hooks follow the prop names: the web CSS part for a prop's rendered content is the
+   prop's kebab-case name (`helperText` → `::part(helper-text)`, `errorText` →
+   `::part(error-text)`) and the React Native style prop adds `Style` (`helperTextStyle`,
+   `errorTextStyle`, `labelStyle`). Never use shortened or synonymous hook names such as `help`,
+   `help-text` (for `helperText`), `error`, `helpStyle` or `errorStyle`.
 4. **Keep visual choices finite.** Use semantic `variant`, `tone` and `size` unions when they map to
    documented design roles. Avoid arbitrary numeric sizes, raw paint, dimensions and pixel offsets.
 5. **Use controlled values consistently.** A stateful value has the controlled prop (`value`,

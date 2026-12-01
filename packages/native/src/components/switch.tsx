@@ -21,7 +21,7 @@ export interface SwitchProps extends ContractSwitchProps {
   onCheckedChange?: (detail: SwitchCheckedChangeDetail) => void;
   style?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
-  helpTextStyle?: StyleProp<TextStyle>;
+  helperTextStyle?: StyleProp<TextStyle>;
   testID?: string;
 }
 
@@ -50,7 +50,7 @@ export function Switch({
   onCheckedChange,
   style,
   labelStyle,
-  helpTextStyle,
+  helperTextStyle,
   testID,
 }: SwitchProps) {
   const theme = useTheme();
@@ -122,7 +122,7 @@ export function Switch({
               color: theme.colors['fg-muted'],
               fontSize: theme.text.sm,
             },
-            helpTextStyle,
+            helperTextStyle,
           ]}
         >
           {helperText}

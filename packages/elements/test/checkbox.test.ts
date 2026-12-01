@@ -116,7 +116,7 @@ describe('cosm-checkbox', () => {
 
     inputOf(element).click();
     await element.updateComplete;
-    expect(element.shadowRoot?.querySelector('[part="help-text"]')?.textContent).toBe(
+    expect(element.shadowRoot?.querySelector('[part="helper-text"]')?.textContent).toBe(
       'Required for enrollment.'
     );
     expect(element.shadowRoot?.querySelector('[part="error-text"]')?.textContent).toBe(

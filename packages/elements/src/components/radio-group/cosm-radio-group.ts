@@ -203,7 +203,7 @@ const styles = css`
  * @csspart indicator - Selected radio dot.
  * @csspart option-label - Primary option text.
  * @csspart description - Optional option description.
- * @csspart help-text - Supporting text associated with the group.
+ * @csspart helper-text - Supporting text associated with the group.
  * @csspart error-text - Error description associated with the group.
  * @fires {CustomEvent<RadioGroupChangeDetail>} cosm-change - Proposed selection value.
  * @cssprop --cosm-radio-group-gap - Space between option rows.
@@ -521,7 +521,7 @@ export class CosmRadioGroup extends CosmElement {
         </div>
         ${
           this.helperText
-            ? html`<span part="help-text" class="message" id=${`${this.#id}-help`}
+            ? html`<span part="helper-text" class="message" id=${`${this.#id}-help`}
               >${this.helperText}</span
             >`
             : nothing

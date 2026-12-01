@@ -134,8 +134,8 @@ export const textareaContract = defineContract({
     label: 'Accessible label above the control.',
     control: 'Visual control containing the editable textarea.',
     textarea: 'The native multiline editable textarea.',
-    help: 'Supporting text associated with the editable textarea.',
-    error: 'External or native-constraint error text associated with the editable textarea.',
+    'helper-text': 'Supporting text associated with the editable textarea.',
+    'error-text': 'External or native-constraint error text associated with the editable textarea.',
   },
   cssProperties: {
     '--cosm-textarea-background': 'Editable control background.',

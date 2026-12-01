@@ -35,7 +35,7 @@ export interface RadioGroupProps extends ContractRadioGroupProps {
   controlStyle?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
   descriptionStyle?: StyleProp<TextStyle>;
-  helpTextStyle?: StyleProp<TextStyle>;
+  helperTextStyle?: StyleProp<TextStyle>;
   errorTextStyle?: StyleProp<TextStyle>;
   testID?: string;
 }
@@ -98,7 +98,7 @@ export function RadioGroup({
   controlStyle,
   labelStyle,
   descriptionStyle,
-  helpTextStyle,
+  helperTextStyle,
   errorTextStyle,
   testID,
 }: RadioGroupProps) {
@@ -363,7 +363,7 @@ export function RadioGroup({
           nativeID={`${id}-help`}
           style={[
             { color: theme.colors['fg-muted'], fontSize: theme.text.sm, marginTop: theme.space.xs },
-            helpTextStyle,
+            helperTextStyle,
           ]}
         >
           {helperText}

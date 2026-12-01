@@ -98,18 +98,18 @@ describe('cosm-select', () => {
   it('ignores whitespace-only errorText while invalid stays independent', async () => {
     const element = await createSelect({ errorText: '   ' });
     const trigger = () => element.shadowRoot?.querySelector<HTMLElement>('[part="trigger"]');
-    expect(element.shadowRoot?.querySelector('[part="error"]')).toBeNull();
+    expect(element.shadowRoot?.querySelector('[part="error-text"]')).toBeNull();
     expect(trigger()?.getAttribute('aria-invalid')).not.toBe('true');
     expect(trigger()?.getAttribute('aria-describedby') ?? '').not.toContain('error');
     element.invalid = true;
     await element.updateComplete;
     expect(trigger()?.getAttribute('aria-invalid')).toBe('true');
-    expect(element.shadowRoot?.querySelector('[part="error"]')).toBeNull();
+    expect(element.shadowRoot?.querySelector('[part="error-text"]')).toBeNull();
     element.invalid = false;
     element.errorText = 'A fruit is required.';
     await element.updateComplete;
     expect(trigger()?.getAttribute('aria-invalid')).toBe('true');
-    expect(element.shadowRoot?.querySelector('[part="error"]')?.textContent).toBe(
+    expect(element.shadowRoot?.querySelector('[part="error-text"]')?.textContent).toBe(
       'A fruit is required.'
     );
   });
@@ -132,6 +132,9 @@ describe('cosm-select', () => {
     expect(trigger?.getAttribute('aria-required')).toBe('true');
     expect(trigger?.getAttribute('aria-invalid')).toBe('true');
     expect(trigger?.getAttribute('aria-describedby')).toContain('help');
+    expect(element.shadowRoot?.querySelector('[part="helper-text"]')?.textContent).toBe(
+      'Choose one fruit.'
+    );
     expect(trigger?.getAttribute('aria-describedby')).toContain('error');
     expect(listbox?.getAttribute('role')).toBe('listbox');
     expect(element.getAttribute('variant')).toBe('filled');
