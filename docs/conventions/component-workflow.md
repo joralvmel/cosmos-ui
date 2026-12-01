@@ -84,11 +84,11 @@ This policy applies to all current and future components without a per-component
 - **Required:** complete accepted implementation, platform/API parity, relevant unit/shared/drift
   tests, repository checks, docs/demos and applicable web/wrapper/React Native Web runtime checks.
   Accessibility semantics, names, roles, states, keyboard operation, visible focus, contrast,
-  reduced motion and native touch targets remain required. Android acceptance checks remain
-  governed by the approved scope; this policy does not waive them.
-- **Optional and non-blocking:** all iOS validation (exports, binary builds, simulator/device
-  interaction and iOS-specific visual/input checks) and manual screen-reader testing on any
-  platform (including NVDA, JAWS, VoiceOver and TalkBack).
+  reduced motion and native touch targets remain required, verified on web, wrappers, React Native
+  Web and the React Native unit tests.
+- **Optional and non-blocking:** all Android and iOS device validation (exports, binary builds,
+  emulator/simulator/device interaction and platform-specific visual/input checks) and
+  manual screen-reader testing on any platform (including NVDA, JAWS, VoiceOver and TalkBack).
 - Do not attempt optional checks unless the user explicitly requests them. Record them as
   **not verified (optional)** by default. Do not request hardware, reader setup or repeated
   approval to waive these categories. A task may make one required only when the user explicitly
@@ -116,7 +116,7 @@ scenario and environment for checks actually run. Use the default optional resul
 | Angular | Mount the actual wrapper and verify input/output/forms integration in a browser |
 | React Native unit tests | Shared scenarios and platform cases; identify mocks explicitly |
 | React Native Web | Demo controls, interaction, accessibility props and browser console |
-| Android | Native export/build separately from runtime interaction on a named emulator/device |
+| Android (optional) | Not verified (optional) unless explicitly requested; separate export/build from runtime on a named emulator/device |
 | iOS (optional) | Not verified (optional) unless explicitly requested; separate export/build from runtime |
 | Visual/accessibility | Light/dark, built-in themes, narrow/wide layout, roles/names/states, motion, keyboard and focus |
 | Manual screen readers (optional) | Not verified (optional) unless explicitly requested; name the actual reader/device for any run |

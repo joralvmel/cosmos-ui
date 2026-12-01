@@ -67,7 +67,7 @@ agente investiga y pregunta antes de decidir, así que no hace falta conocer tod
 antemano.
 
 ```text
-Crea el componente [componente] siguiendo create-component y la ADR 0005. El objetivo es
+Crea el componente [componente] siguiendo create-component. El objetivo es
 [necesidad del usuario] en web, React, Angular y React Native.
 [Opcional: usa use-reference solo para este componente: imita [comportamiento o estilo] de
 [ruta o enlace]; la referencia es de solo lectura.]
@@ -507,6 +507,17 @@ trabajo sin modificar los anteriores con amend y espera a que revise el nuevo SH
 Apruebo el commit revisado [SHA] y sus limitaciones declaradas. Usa open-pr para verificar la
 identidad, que HEAD no haya cambiado y las evidencias de validación; haz push y abre o actualiza
 su PR a develop. Informa de la URL y del estado real de los checks. No hagas merge ni publiques.
+```
+
+### Subir, abrir y fusionar el commit aceptado
+
+Úsalo cuando también quieras que el agente fusione al pasar los checks y limpie la rama fusionada.
+
+```text
+Apruebo el commit revisado [SHA] y sus limitaciones declaradas. Usa open-pr para hacer push y abrir
+o actualizar su PR a develop. Espera los checks obligatorios sobre ese mismo head y, si pasan,
+fusiónala con el método requerido. Después ejecuta sync-after-merge para actualizar develop y
+borrar la rama fusionada y otras ramas locales cuyas PR ya estén fusionadas. No publiques una release.
 ```
 
 ### Retomar en otro chat

@@ -46,6 +46,9 @@ resumed in the same or another chat. Never claim to be waiting in the background
    packages whose changelog only records the version alignment; preview the combined release notes
    with `node tools/release/github-release.mjs --notes` on the PR branch. Check its exact-head CI
    and required checks; skipped checks are not passes.
+   GitHub does not start workflows for PRs created with the workflow token, so the Version Packages
+   PR may show no checks. Close and reopen it with the maintainer's account (`gh pr close <n>` then
+   `gh pr reopen <n>`) to trigger them; this changes no code. Wait for them on the same head.
    If a workflow requires manual authorization, explain why and provide the link; request explicit
    approval before authorizing it, or let the user do so. Never run untrusted code merely to clear a
    check. Wait for the result and investigate failures instead of bypassing protection.
