@@ -42,7 +42,9 @@ describe('AI layer files', () => {
         workflow.split('### Default readiness policy')[1]?.split('### Evidence matrix')[0] ?? '';
       expect(policy).toContain('without a per-component waiver');
       expect(policy).toMatch(/\*\*Required:\*\*[\s\S]*Accessibility semantics/);
-      expect(policy).toMatch(/\*\*Optional and non-blocking:\*\* all iOS validation/);
+      expect(policy).toMatch(
+        /\*\*Optional and non-blocking:\*\* all Android and iOS device validation/
+      );
       expect(policy).toContain('manual screen-reader testing on any');
       expect(policy).toContain(
         'Do not attempt optional checks unless the user explicitly requests'
@@ -76,6 +78,9 @@ describe('AI layer files', () => {
         expect(resolve(dirname(file), link ?? ''), file).toBe(workflowPath);
       }
       const template = read('pull_request_template.md');
+      expect(template).toMatch(
+        /\| Android build \/ runtime \(optional;.*\| Not verified \(optional\)/
+      );
       expect(template).toMatch(/\| iOS build \/ runtime \(optional;.*\| Not verified \(optional\)/);
       expect(template).toMatch(
         /\| Manual screen readers \(optional\) \| Not verified \(optional\)/
@@ -117,6 +122,17 @@ describe('AI layer files', () => {
       expect(open.indexOf('git push')).toBeGreaterThan(approval);
       expect(open).toContain('git status --porcelain');
       expect(open).toContain('Reuse an existing open PR');
+    });
+
+    it('merges only on explicit request and then cleans up merged branches', () => {
+      const open = read('skills', 'open-pr', 'SKILL.md');
+      expect(open).toContain('Do not merge unless the user');
+      expect(open).toContain('--match-head-commit');
+      expect(open.indexOf('sync-after-merge')).toBeGreaterThan(open.indexOf('--match-head-commit'));
+      const sync = read('skills', 'sync-after-merge', 'SKILL.md');
+      expect(sync).toContain('Prune obsolete local branches');
+      expect(sync).toContain('git push origin --delete');
+      expect(sync).toMatch(/Keep branches with open PRs, no PR\s+or unpushed work/);
     });
 
     it('resolves workflow links from all participating skills and agents to the shared convention', () => {
