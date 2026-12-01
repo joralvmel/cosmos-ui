@@ -10,7 +10,7 @@ Main agent: `test-engineer`. Read `AGENTS.md` first.
 ## Inputs
 
 - Component or page
-- Optional explicit request for manual screen-reader or iOS validation (off by default)
+- Optional explicit request for manual screen-reader or Android/iOS device validation (off by default)
 
 ## Steps
 
@@ -20,7 +20,7 @@ Main agent: `test-engineer`. Read `AGENTS.md` first.
 3. Check contrast through the theme validation and in forced-colors mode.
 4. Check `prefers-reduced-motion`.
 5. Native: check accessibility props, 44pt targets and focus order in the applicable demo.
-   TalkBack/VoiceOver runs and iOS validation are optional; do not attempt them unless requested.
+   TalkBack/VoiceOver runs and Android/iOS device validation are optional; do not attempt them unless requested.
 6. Follow the [component workflow](../../../docs/conventions/component-workflow.md): record the
    browser/device and actual tool used for each check. If axe, a screen reader or a native runtime
    is unavailable, state that explicitly instead of checking its box. Scripted DOM activation is

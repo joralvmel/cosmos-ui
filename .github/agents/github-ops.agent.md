@@ -40,7 +40,10 @@ You are the **GitHub operations** agent of Cosmos UI.
   `develop → main` still require explicit release intent and use `release-pr` with a merge commit.
 - Synchronization PRs carrying main back into develop also require merge commits, including
   conflict-repair branches. Never squash away published ancestry or delete main/develop.
-- After a merge run `sync-after-merge`; remote branches are deleted automatically.
+- After a merge run `sync-after-merge`: it deletes the merged work branch locally and remotely
+  and prunes other local branches whose PRs are already merged.
+- When the user asks to open **and merge** a PR, `open-pr` waits for green required checks on the
+  exact head, merges with the required method and then runs `sync-after-merge` automatically.
 - Never use `--no-verify`, never rewrite published history and never `push --force` without explicit confirmation from the owner.
 
 ## Done means

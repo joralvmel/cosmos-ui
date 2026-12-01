@@ -39,7 +39,14 @@ the remote delivery phase, not a bypass around `finish-work` or the human review
    For an open PR, update its summary/evidence instead. Do not guess reviewers or add yourself as
    a required reviewer. Add appropriate existing labels; request a Copilot review only if asked.
 6. Verify the remote HEAD matches the approved local commit. Report the PR URL and actual check
-   status (`gh pr checks <number>`); pending checks are not green. Never merge automatically.
+   status (`gh pr checks <number>`); pending checks are not green. Do not merge unless the user
+   explicitly asked to merge this PR.
+7. When the user explicitly asked to open **and merge** the PR, wait for the required checks on
+   that exact head, then merge with the required method (`--squash` for work PRs, a merge commit
+   for synchronization PRs) using `--match-head-commit <sha>`. A failed, cancelled or changed head
+   stops the merge and is reported. After a confirmed merge, clean up automatically with
+   `sync-after-merge`: switch to develop, fast-forward, delete the merged local and remote work
+   branch and prune other local branches whose PRs are already merged.
 
 ## Files
 
@@ -51,8 +58,10 @@ the remote delivery phase, not a bypass around `finish-work` or the human review
 - [ ] Explicit approval matches unchanged HEAD; validation evidence is available
 - [ ] Template complete
 - [ ] CI started
+- [ ] Merged and cleaned up only when the user explicitly asked to merge
 
 ## Done
 
 The approved commit is present on the expected remote work branch and the correct PR is open or
-updated. Report its actual checks and leave merging to the maintainer.
+updated. Report its actual checks. Merge only on an explicit request, then report the merge
+commit and the branches removed by `sync-after-merge`.

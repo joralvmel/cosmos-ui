@@ -23,7 +23,7 @@ See docs/conventions/component-workflow.md#default-readiness-policy. -->
 | Angular wrapper browser | | |
 | React Native mocked tests | | |
 | React Native Web | | |
-| Android build / runtime (separate results) | | |
+| Android build / runtime (optional; separate results if run) | Not verified (optional) | Outside default validation scope unless explicitly requested |
 | iOS build / runtime (optional; separate results if run) | Not verified (optional) | Outside default validation scope unless explicitly requested |
 | Visual / accessibility | | |
 | Manual screen readers (optional) | Not verified (optional) | Outside default validation scope unless explicitly requested |

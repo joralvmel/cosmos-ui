@@ -46,7 +46,7 @@ Main agent: `component-builder`. Read `AGENTS.md` first.
     Test real web/wrapper integration and the native demo, not just mocks or exports. Inventory
     completeness alone is not readiness. Apply the
     [readiness policy](../../../docs/conventions/component-workflow.md#default-readiness-policy):
-    iOS validation and manual screen readers are optional/non-blocking, with no recurring waiver.
+    Android/iOS device validation and manual screen readers are optional/non-blocking, with no recurring waiver.
     Keep `in-progress` for unresolved required checks or known defects, not optional evidence gaps.
 12. Run `finish-work`: create a local commit and **STOP for user validation**. Revisions get new
     commits and a fresh pause. Only after approval of the current HEAD does `open-pr` push/create PR.

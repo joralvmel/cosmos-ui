@@ -27,7 +27,7 @@ implementation changes.
    Collect the relevant runtime evidence matrix; identify failed/unavailable checks and any
    explicitly deferred limitations. Never claim mocks or exports are real-device tests.
    Apply the [readiness policy](../../../docs/conventions/component-workflow.md#default-readiness-policy):
-   default optional iOS/manual reader checks do not block completion or `stable` and need no
+   default optional Android/iOS device and manual reader checks do not block completion or `stable` and need no
    individual waiver; record them as not verified (optional).
 3. Run `verify-identity` (account and remote included), then `commit` to automatically create a
    **local Conventional Commit** of the validated task files. Honor an explicit no-commit request.

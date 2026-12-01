@@ -21,7 +21,7 @@ Main agent: `architect`. Read `AGENTS.md` first.
 6. File completeness is only a structural check. Follow the
    [component workflow](../../../docs/conventions/component-workflow.md)
    and its [readiness policy](../../../docs/conventions/component-workflow.md#default-readiness-policy).
-   Mark `stable` when the accepted scope and required checks are complete; optional iOS and manual
+   Mark `stable` when the accepted scope and required checks are complete; optional Android/iOS and manual
    screen-reader checks need no individual waiver and remain disclosed as not verified.
    Keep `in-progress` for failed or unresolved required checks and known defects, not the default
    optional categories. The status test does not prove runtime behavior.

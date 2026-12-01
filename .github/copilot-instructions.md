@@ -47,6 +47,6 @@ Biome 2 · Astro 7 + Starlight · Changesets · culori.
 - Report real validation evidence and unavailable checks honestly: mocks, builds and React Native
   Web do not establish native-device behavior.
 - Follow the [readiness policy](../docs/conventions/component-workflow.md#default-readiness-policy):
-  iOS validation and manual screen-reader testing are optional/non-blocking by default. Do not
+  Android/iOS device validation and manual screen-reader testing are optional/non-blocking by default. Do not
   attempt them unless explicitly requested or ask for per-component waivers. Disclose them as
   not verified; they alone do not prevent `stable`. Required checks and known defects still block.

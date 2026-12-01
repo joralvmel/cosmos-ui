@@ -64,7 +64,7 @@ Copy this template and fill in the brackets. Leave out the optional lines you do
 agent researches and asks before deciding, so you do not have to know every feature up front.
 
 ```text
-Create the [component] component using create-component and ADR 0005. The goal is [user need]
+Create the [component] component using create-component. The goal is [user need]
 in web, React, Angular and React Native.
 [Optional: Use use-reference only for this component: imitate [behavior or style] from [path or
 link]; the reference is read-only.]
@@ -483,6 +483,17 @@ Use this only after checking the implementation and its reported limitations.
 I approve the reviewed commit [SHA] and its disclosed limitations. Use open-pr to verify identity,
 unchanged HEAD and validation evidence, push it and open or update its PR to develop.
 Report the URL and actual check status. Do not merge or publish.
+```
+
+### Push, open and merge the accepted commit
+
+Use this when you also want the agent to merge once checks pass and clean up the merged branch.
+
+```text
+I approve the reviewed commit [SHA] and its disclosed limitations. Use open-pr to push it and open
+or update its PR to develop. Wait for the required checks on that exact head and, if they pass,
+merge it with the required method. Then run sync-after-merge to update develop and delete the
+merged branch and other local branches whose PRs are already merged. Do not publish a release.
 ```
 
 ### Resume in another chat
