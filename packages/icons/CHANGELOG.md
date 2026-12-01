@@ -1,5 +1,11 @@
 # @joralvmel/cosmos-icons
 
+## 0.4.0
+
+### Patch Changes
+
+- [#62](https://github.com/joralvmel/cosmos-ui/pull/62) [`0423f17`](https://github.com/joralvmel/cosmos-ui/commit/0423f17e507c7428215f502b3174c4acab9e543a) Thanks [@joralvmel](https://github.com/joralvmel)! - Publish all Cosmos packages with one shared version so compatible package sets are easier to install.
+
 ## 0.2.0
 
 ### Minor Changes
