@@ -1,0 +1,89 @@
+---
+import Preview from './Preview.astro';
+
+interface Props {
+  kind: 'variants' | 'states';
+}
+
+const { kind } = Astro.props;
+const spanish = Astro.currentLocale === 'es';
+const examples =
+  kind === 'variants'
+    ? [
+        { name: 'outlined', title: spanish ? 'Contorno' : 'Outlined' },
+        { name: 'filled', title: spanish ? 'Relleno' : 'Filled' },
+        { name: 'small', title: spanish ? 'Pequeño' : 'Small' },
+        { name: 'large', title: spanish ? 'Grande' : 'Large' },
+      ]
+    : [
+        { name: 'helper', title: spanish ? 'Con ayuda' : 'With helper text' },
+        { name: 'error', title: spanish ? 'Con error' : 'With error' },
+        { name: 'disabled', title: spanish ? 'Deshabilitado' : 'Disabled' },
+        { name: 'no-results', title: spanish ? 'Sin resultados' : 'No results' },
+      ];
+---
+
+<Preview>
+  <div class="combobox-examples">
+    {examples.map(example => (
+      <div data-combobox-example={example.name}>
+        <p>{example.title}</p>
+      </div>
+    ))}
+  </div>
+</Preview>
+
+<script>
+  import { comboboxItemExamples } from '@joralvmel/cosmos-core';
+  import type { CosmCombobox } from '@joralvmel/cosmos-elements/combobox';
+  import '@joralvmel/cosmos-elements/combobox';
+
+  const examples: Record<string, Partial<CosmCombobox>> = {
+    outlined: { variant: 'outlined', defaultValue: 'apple' },
+    filled: { variant: 'filled', defaultValue: 'cherry' },
+    small: { size: 'sm', defaultValue: 'apple' },
+    large: { size: 'lg', defaultValue: 'cherry' },
+    helper: { helperText: 'Choose a seasonal fruit.' },
+    error: { errorText: 'Choose a fruit before continuing.' },
+    disabled: { disabled: true, defaultValue: 'apple' },
+    'no-results': { defaultInputValue: 'xyz' },
+  };
+  const spanish = document.documentElement.lang === 'es';
+  const labels = spanish
+    ? {
+        label: 'Fruta',
+        placeholder: 'Busca una fruta',
+        noResultsText: 'No se encontraron frutas.',
+        helperText: 'Elige una fruta de temporada.',
+        errorText: 'Elige una fruta antes de continuar.',
+        items: [
+          { value: 'apple', label: 'Manzana' },
+          { value: 'cherry', label: 'Cereza' },
+          { value: 'lime', label: 'Lima', disabled: true },
+        ],
+      }
+    : {
+        label: 'Fruit',
+        placeholder: 'Search fruit',
+        noResultsText: 'No fruits found.',
+        helperText: 'Choose a seasonal fruit.',
+        errorText: 'Choose a fruit before continuing.',
+        items: comboboxItemExamples.flat ?? [],
+      };
+
+  for (const host of document.querySelectorAll<HTMLElement>('[data-combobox-example]')) {
+    const combobox = document.createElement('cosm-combobox') as CosmCombobox;
+    const example = examples[host.dataset.comboboxExample ?? ''];
+    Object.assign(combobox, labels, example);
+    host.append(combobox);
+  }
+</script>
+
+<style>
+  .combobox-examples {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    width: 100%;
+  }
+</style>

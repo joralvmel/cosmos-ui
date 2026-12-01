@@ -1,6 +1,7 @@
 import { badgeContract } from './specs/badge.js';
 import { calendarContract } from './specs/calendar.js';
 import { checkboxContract } from './specs/checkbox.js';
+import { comboboxContract } from './specs/combobox.js';
 import { dialogContract } from './specs/dialog.js';
 import { iconContract } from './specs/icon.js';
 import { iconButtonContract } from './specs/icon-button.js';
@@ -26,6 +27,8 @@ export {
   activeProps,
   type ControlValue,
   type ControlValues,
+  comboboxItemExamples,
+  comboboxValueExamples,
   generateComposedSnippets,
   generateSnippets,
   listboxItemExamples,
@@ -77,6 +80,11 @@ export {
   tryAddCalendarMonths,
   validateCalendarBounds,
 } from './headless/calendar.js';
+export {
+  getComboboxMatches,
+  validateComboboxInputValue,
+  validateComboboxValue,
+} from './headless/combobox.js';
 export {
   findListboxMatch,
   getListboxInitialActive,
@@ -158,6 +166,7 @@ export const contracts = {
   select: selectContract,
   pagination: paginationContract,
   dialog: dialogContract,
+  combobox: comboboxContract,
 } as const;
 export { badgeContract } from './specs/badge.js';
 export {
@@ -183,6 +192,22 @@ export {
   checkboxScenarios,
   checkboxScenariosFor,
 } from './specs/checkbox.scenarios.js';
+export {
+  type ComboboxInputValueChangeDetail,
+  type ComboboxItems,
+  type ComboboxOption,
+  type ComboboxReferences,
+  type ComboboxValue,
+  type ComboboxValueChangeDetail,
+  comboboxContract,
+} from './specs/combobox.js';
+export {
+  type ComboboxAction,
+  type ComboboxScenario,
+  comboboxScenarioItems,
+  comboboxScenarios,
+  comboboxScenariosFor,
+} from './specs/combobox.scenarios.js';
 export {
   type DialogCloseReason,
   type DialogHandle,

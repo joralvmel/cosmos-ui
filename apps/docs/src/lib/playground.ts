@@ -97,6 +97,11 @@ export interface PlaygroundLabels {
   selectPlaceholder?: string;
   selectValues?: Readonly<Record<string, string>>;
   selectInvalid?: string;
+  comboboxLabel?: string;
+  comboboxPlaceholder?: string;
+  comboboxNoResults?: string;
+  comboboxValues?: Readonly<Record<string, string>>;
+  comboboxInvalid?: string;
   paginationDefaults?: {
     label: string;
     previousLabel: string;
@@ -272,6 +277,11 @@ export function initPlayground(
   if (contract.name === 'select') {
     values.label = labels.selectLabel ?? 'Fruit';
     values.placeholder = labels.selectPlaceholder ?? 'Choose a fruit';
+  }
+  if (contract.name === 'combobox') {
+    values.label = labels.comboboxLabel ?? 'Fruit';
+    values.placeholder = labels.comboboxPlaceholder ?? 'Choose a fruit';
+    values.noResultsText = labels.comboboxNoResults ?? 'No fruits found.';
   }
   if (contract.name === 'pagination') {
     values.totalPages = 20;
@@ -518,7 +528,11 @@ export function initPlayground(
                 spec.type === 'reference' &&
                 spec.reference === 'SelectValue'
               ? (labels.selectValues?.[value] ?? value)
-              : value,
+              : contract.name === 'combobox' &&
+                  spec.type === 'reference' &&
+                  spec.reference === 'ComboboxValue'
+                ? (labels.comboboxValues?.[value] ?? value)
+                : value,
         ]);
       }
       if (catalog) {
@@ -571,6 +585,30 @@ export function initPlayground(
             | readonly ListboxItem[]
             | undefined;
           const available = sample ? getListboxOptions(sample) : [];
+          valueControl.items = choicesWithLabels
+            .filter(
+              ([value]) =>
+                !value ||
+                value === 'none' ||
+                available.some(entry => entry.value === value && !entry.disabled)
+            )
+            .map(([value, label]) => ({ value: value || SELECT_NONE_VALUE, label }));
+          const current = String(values[name] ?? '');
+          valueControl.value =
+            valueControl.items.some(option => option.value === current) && current ? current : null;
+        });
+      }
+      if (
+        contract.name === 'combobox' &&
+        spec.type === 'reference' &&
+        spec.reference === 'ComboboxValue'
+      ) {
+        const valueControl = control as CosmSelect;
+        refreshControls.push(() => {
+          const sample = options.referenceValues?.ComboboxItems?.[String(values.items)] as
+            | readonly { value: string; label: string; disabled?: boolean }[]
+            | undefined;
+          const available = sample ?? [];
           valueControl.items = choicesWithLabels
             .filter(
               ([value]) =>
@@ -1325,6 +1363,24 @@ export function initPlayground(
           return;
         }
       }
+      if (contract.name === 'combobox') {
+        const next = { ...values, [name]: value };
+        const label = name === 'label' ? value : next.label;
+        const placeholder = name === 'placeholder' ? value : next.placeholder;
+        const noResultsText = name === 'noResultsText' ? value : next.noResultsText;
+        if (
+          typeof label !== 'string' ||
+          !label.trim() ||
+          typeof placeholder !== 'string' ||
+          !placeholder.trim() ||
+          typeof noResultsText !== 'string' ||
+          !noResultsText.trim()
+        ) {
+          referenceStatus.textContent =
+            labels.comboboxInvalid ?? 'Use non-empty label, placeholder, and no-results text.';
+          return;
+        }
+      }
       const catalog =
         spec?.type === 'reference' ? options.referenceCatalogs?.[spec.reference] : undefined;
       if (catalog && typeof value === 'string') {
@@ -1360,6 +1416,18 @@ export function initPlayground(
           }
         }
       }
+      if (contract.name === 'combobox' && name === 'items') {
+        const sample = options.referenceValues?.ComboboxItems?.[String(value)] as
+          | readonly { value: string; label: string; disabled?: boolean }[]
+          | undefined;
+        const available = new Set((sample ?? []).map(option => option.value));
+        for (const prop of ['value', 'defaultValue']) {
+          const current = values[prop];
+          if (typeof current === 'string' && current !== 'none' && !available.has(current)) {
+            values[prop] = undefined;
+          }
+        }
+      }
       if (contract.name === 'radio-group' && name === 'options') {
         values.value = undefined;
         values.defaultValue = undefined;
@@ -1371,6 +1439,7 @@ export function initPlayground(
             (name === 'selectionMode' || name === 'defaultSelectedValues')) ||
           (contract.name === 'radio-group' && (name === 'defaultValue' || name === 'options')) ||
           (contract.name === 'select' && name === 'items') ||
+          (contract.name === 'combobox' && name === 'items') ||
           (contract.name === 'pagination' && name === 'defaultPage'))
       ) {
         const replacement = document.createElement(contract.tag);
@@ -1420,6 +1489,9 @@ export function initPlayground(
           Reflect.set(target, 'valueControlled', value !== undefined);
         }
         if (contract.name === 'select' && name === 'value') {
+          Reflect.set(target, 'valueControlled', value !== undefined);
+        }
+        if (contract.name === 'combobox' && name === 'value') {
           Reflect.set(target, 'valueControlled', value !== undefined);
         }
         const resolved =

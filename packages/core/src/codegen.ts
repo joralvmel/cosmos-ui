@@ -1,4 +1,5 @@
 import type { ComponentContract, Platform, PropSpec } from './contract.js';
+import type { ComboboxItems, ComboboxValue } from './specs/combobox.js';
 import type { ListboxItem } from './specs/listbox.js';
 import type { RadioGroupOption, RadioGroupValue } from './specs/radio-group.js';
 import type { SelectItems, SelectValue } from './specs/select.js';
@@ -35,6 +36,20 @@ export const selectItemExamples: Readonly<Record<string, SelectItems>> = {
     { value: 'cherry', label: 'Cherry' },
     { value: 'lime', label: 'Lime', disabled: true },
   ],
+};
+
+export const comboboxItemExamples: Readonly<Record<string, ComboboxItems>> = {
+  flat: [
+    { value: 'apple', label: 'Apple' },
+    { value: 'cherry', label: 'Cherry' },
+    { value: 'lime', label: 'Lime', disabled: true },
+  ],
+};
+
+export const comboboxValueExamples: Readonly<Record<string, ComboboxValue>> = {
+  none: null,
+  apple: 'apple',
+  cherry: 'cherry',
 };
 
 export const listboxValueExamples: Readonly<Record<string, readonly string[]>> = {
@@ -145,14 +160,17 @@ function referenceImports(props: ActiveProp[], indent = '', typescript = true) {
             spec.type === 'reference' &&
             (spec.reference === 'ListboxItems' ||
               spec.reference === 'ListboxValues' ||
-              spec.reference === 'SelectItems')
+              spec.reference === 'SelectItems' ||
+              spec.reference === 'ComboboxItems')
           ) {
             const samples =
               spec.reference === 'ListboxItems'
                 ? listboxItemExamples
                 : spec.reference === 'SelectItems'
                   ? selectItemExamples
-                  : listboxValueExamples;
+                  : spec.reference === 'ComboboxItems'
+                    ? comboboxItemExamples
+                    : listboxValueExamples;
             const sample = samples[slug];
             if (!sample) throw new Error(`Unknown ${spec.reference} example "${slug}".`);
             return `${indent}const ${referenceBinding(slug)} = ${JSON.stringify(sample)}${typescript ? ' as const' : ''};`;
@@ -174,6 +192,13 @@ function referenceImports(props: ActiveProp[], indent = '', typescript = true) {
               throw new Error(`Unknown ${spec.reference} example "${slug}".`);
             }
             const sample = selectValueExamples[slug];
+            return `${indent}const ${referenceBinding(slug)} = ${JSON.stringify(sample)}${typescript ? ' as const' : ''};`;
+          }
+          if (spec.type === 'reference' && spec.reference === 'ComboboxValue') {
+            if (!Object.hasOwn(comboboxValueExamples, slug)) {
+              throw new Error(`Unknown ${spec.reference} example "${slug}".`);
+            }
+            const sample = comboboxValueExamples[slug];
             return `${indent}const ${referenceBinding(slug)} = ${JSON.stringify(sample)}${typescript ? ' as const' : ''};`;
           }
           return `${indent}import { ${referenceBinding(slug)} } from '@joralvmel/cosmos-icons/${slug}';`;

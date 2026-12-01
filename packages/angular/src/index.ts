@@ -1,6 +1,7 @@
 import { CosmBadgeComponent } from './components/badge.component.js';
 import { CosmCalendarComponent } from './components/calendar.component.js';
 import { CosmCheckboxComponent } from './components/checkbox.component.js';
+import { CosmComboboxComponent } from './components/combobox.component.js';
 import { CosmDialogComponent } from './components/dialog.component.js';
 import { CosmIconButtonComponent } from './components/icon-button.component.js';
 import { CosmListboxComponent } from './components/listbox.component.js';
@@ -15,6 +16,8 @@ import { CosmTextareaComponent } from './components/textarea.component.js';
 export type {
   ButtonPressDetail,
   CheckboxCheckedChangeDetail,
+  ComboboxInputValueChangeDetail,
+  ComboboxValueChangeDetail,
   ListboxSelectionChangeDetail,
   PressSource,
   SwitchCheckedChangeDetail,
@@ -45,10 +48,12 @@ export const COSMOS_COMPONENTS = [
   CosmSelectComponent,
   CosmPaginationComponent,
   CosmDialogComponent,
+  CosmComboboxComponent,
 ] as const;
 export { CosmBadgeComponent } from './components/badge.component.js';
 export { CosmCalendarComponent } from './components/calendar.component.js';
 export { CosmCheckboxComponent } from './components/checkbox.component.js';
+export { CosmComboboxComponent } from './components/combobox.component.js';
 export { CosmDialogComponent } from './components/dialog.component.js';
 export { CosmIconButtonComponent } from './components/icon-button.component.js';
 export { CosmListboxComponent } from './components/listbox.component.js';

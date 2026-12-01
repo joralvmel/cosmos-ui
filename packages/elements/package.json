@@ -96,6 +96,10 @@
       "types": "./dist/components/dialog/cosm-dialog.d.ts",
       "default": "./dist/components/dialog/cosm-dialog.js"
     },
+    "./combobox": {
+      "types": "./dist/components/combobox/cosm-combobox.d.ts",
+      "default": "./dist/components/combobox/cosm-combobox.js"
+    },
     "./custom-elements.json": "./dist/custom-elements.json",
     "./llms.md": "./llms.md",
     "./package.json": "./package.json"

@@ -3,6 +3,9 @@ import {
   badgeContract,
   buttonContract,
   checkboxContract,
+  comboboxContract,
+  comboboxItemExamples,
+  comboboxValueExamples,
   dialogContract,
   generateSnippets,
   iconButtonContract,
@@ -25,6 +28,7 @@ import {
 import type { CosmBadge } from '@joralvmel/cosmos-elements/badge';
 import type { CosmButton } from '@joralvmel/cosmos-elements/button';
 import type { CosmCheckbox } from '@joralvmel/cosmos-elements/checkbox';
+import type { CosmCombobox } from '@joralvmel/cosmos-elements/combobox';
 import type { CosmPagination } from '@joralvmel/cosmos-elements/pagination';
 import type { CosmSelect } from '@joralvmel/cosmos-elements/select';
 import type { CosmSwitch } from '@joralvmel/cosmos-elements/switch';
@@ -38,6 +42,7 @@ import { star } from '@joralvmel/cosmos-icons/star';
 import '@joralvmel/cosmos-elements/button';
 import '@joralvmel/cosmos-elements/badge';
 import '@joralvmel/cosmos-elements/checkbox';
+import '@joralvmel/cosmos-elements/combobox';
 import '@joralvmel/cosmos-elements/dialog';
 import '@joralvmel/cosmos-elements/text-field';
 import '@joralvmel/cosmos-elements/icon-button';
@@ -723,6 +728,65 @@ describe('Playground', () => {
     controller.set('label', ' ');
     expect(controller.values.label).toBe('Fruta');
     expect(root.querySelector('[role="status"]')?.textContent).toContain('non-empty label');
+  });
+
+  it('resolves Combobox options, localized labels, independent state and events', async () => {
+    const root = document.createElement('div');
+    const target = document.createElement('cosm-combobox') as CosmCombobox;
+    target.dataset.playgroundTarget = '';
+    root.append(target);
+    document.body.append(root);
+    const controller = initPlayground(root, {
+      contract: comboboxContract,
+      content: '',
+      labels: {
+        ...labels,
+        comboboxLabel: 'Fruta',
+        comboboxPlaceholder: 'Busca una fruta',
+        comboboxNoResults: 'No hay resultados.',
+        comboboxValues: { none: 'Sin selección', apple: 'Manzana', cherry: 'Cereza' },
+      },
+      themes: [],
+      referenceValues: {
+        ComboboxItems: comboboxItemExamples,
+        ComboboxValue: comboboxValueExamples,
+      },
+    });
+
+    await target.updateComplete;
+    expect(target.label).toBe('Fruta');
+    expect(target.placeholder).toBe('Busca una fruta');
+    expect(target.noResultsText).toBe('No hay resultados.');
+    expect(target.items).toEqual(comboboxItemExamples.flat);
+
+    controller.set('value', 'cherry');
+    await target.updateComplete;
+    expect(target.value).toBe('cherry');
+    expect(target.valueControlled).toBe(true);
+    controller.set('inputValue', 'ap');
+    await target.updateComplete;
+    expect(target.inputValue).toBe('ap');
+    expect(target.inputValueControlled).toBe(true);
+    controller.set('value', 'none');
+    await target.updateComplete;
+    expect(target.value).toBeNull();
+    expect(target.valueControlled).toBe(true);
+
+    for (const platform of ['html', 'react', 'angular', 'native'] as const) {
+      const code = controller.code(platform);
+      expect(code).toContain('cherry');
+      const stateAndEvents = {
+        html: ['input-value', 'cosm-value-change', 'cosm-input-value-change'],
+        react: ['inputValue', 'onValueChange', 'onInputValueChange'],
+        angular: ['inputValue', 'valueChange', 'inputValueChange'],
+        native: ['inputValue', 'onValueChange', 'onInputValueChange'],
+      }[platform];
+      for (const contractName of stateAndEvents) expect(code).toContain(contractName);
+    }
+
+    controller.set('noResultsText', ' ');
+    expect(controller.values.noResultsText).toBe('No hay resultados.');
+    expect(root.querySelector('[role="status"]')?.textContent).toContain('non-empty');
   });
 
   it('validates popover close labels and omits removed positioning controls', async () => {
