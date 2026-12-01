@@ -1,5 +1,14 @@
 # @joralvmel/cosmos-charts-native
 
+## 0.4.0
+
+### Patch Changes
+
+- [#62](https://github.com/joralvmel/cosmos-ui/pull/62) [`0423f17`](https://github.com/joralvmel/cosmos-ui/commit/0423f17e507c7428215f502b3174c4acab9e543a) Thanks [@joralvmel](https://github.com/joralvmel)! - Publish all Cosmos packages with one shared version so compatible package sets are easier to install.
+- Updated dependencies [[`b4919e6`](https://github.com/joralvmel/cosmos-ui/commit/b4919e60121eae09823209bfd82174882f4ab1f1), [`4962b3e`](https://github.com/joralvmel/cosmos-ui/commit/4962b3e7c11d93f0bbfbe11b48360c493df1d484), [`0423f17`](https://github.com/joralvmel/cosmos-ui/commit/0423f17e507c7428215f502b3174c4acab9e543a)]:
+  - @joralvmel/cosmos-tokens@0.4.0
+  - @joralvmel/cosmos-charts-core@0.4.0
+
 ## 0.1.0
 
 ### Minor Changes
