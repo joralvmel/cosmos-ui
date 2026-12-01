@@ -214,8 +214,9 @@ export async function createAggregateRelease({
   gh,
   fetchVersion,
   sleep = ms => new Promise(resolve => setTimeout(resolve, ms)),
-  attempts = 6,
-  delayMs = 20_000,
+  // npm can take several minutes to list freshly published versions.
+  attempts = 16,
+  delayMs = 30_000,
 }) {
   const repo = env.GITHUB_REPOSITORY;
   if (!repo) throw new Error('GITHUB_REPOSITORY is required');
