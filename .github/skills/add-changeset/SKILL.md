@@ -15,6 +15,8 @@ Main agent: `release-manager`. Read `AGENTS.md` first.
 
 1. Find changed publishable packages: `git diff --name-only origin/develop... -- packages/` and `npx changeset status --since=origin/develop`.
 2. Choose bumps: `patch` (fixes/internal), `minor` (new component/prop/event/token/theme), `major` (removed/renamed API, with migration).
+   List only the packages the change touches: every public package shares one version (`fixed`
+   group in `.changeset/config.json`), so Changesets moves the rest to the same version itself.
 3. Create `.changeset/<slug>.md` listing the packages and a one-sentence summary for consumers.
 
 ## Files

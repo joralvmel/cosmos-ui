@@ -48,7 +48,7 @@ export default function SwitchScreen() {
   const [acceptProposals, setAcceptProposals] = useState(true);
   const [disabled, setDisabled] = useState(false);
   const [invalid, setInvalid] = useState(false);
-  const [hideLabel, setHideLabel] = useState(false);
+  const [labelHidden, setLabelHidden] = useState(false);
   const [showHelp, setShowHelp] = useState(true);
   const [revision, setRevision] = useState(0);
   const [lastProposal, setLastProposal] = useState('No checked proposal yet');
@@ -112,9 +112,9 @@ export default function SwitchScreen() {
         <Control
           id="hide-label"
           label="Hide label"
-          value={hideLabel ? 'on' : 'off'}
-          selected={hideLabel}
-          onPress={() => setHideLabel(value => !value)}
+          value={labelHidden ? 'on' : 'off'}
+          selected={labelHidden}
+          onPress={() => setLabelHidden(value => !value)}
         />
         <Control
           id="help-text"
@@ -129,12 +129,12 @@ export default function SwitchScreen() {
         key={revision}
         testID="switch-preference"
         label="Enable product notifications"
-        hideLabel={hideLabel}
+        labelHidden={labelHidden}
         checked={controlled ? checked : undefined}
         defaultChecked={false}
         disabled={disabled}
         invalid={invalid}
-        helpText={
+        helperText={
           showHelp
             ? invalid
               ? 'This preference is not available for your account.'

@@ -21,16 +21,7 @@ type ElementProps = React.ComponentProps<typeof DialogElement>;
 
 type DialogLayoutProps = {
   size?: DialogSize;
-  maxWidth?: number;
-  fullWidth?: boolean;
   responsiveFullscreen?: boolean;
-  movable?: boolean;
-  moveControlsLabel?: string;
-  moveUpLabel?: string;
-  moveDownLabel?: string;
-  moveLeftLabel?: string;
-  moveRightLabel?: string;
-  moveCenterLabel?: string;
 };
 
 /** React wrapper; a supplied `open` value, including false, is controlled. */

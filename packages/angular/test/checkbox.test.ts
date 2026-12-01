@@ -57,10 +57,10 @@ describe('CosmCheckboxComponent', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     const component = componentOf(fixture);
-    component.hideLabel = true;
+    component.labelHidden = true;
     component.disabled = true;
     await component.element.updateComplete;
-    expect(component.element.hideLabel).toBe(true);
+    expect(component.element.labelHidden).toBe(true);
     expect(component.element.disabled).toBe(true);
     expect(COSMOS_COMPONENTS).toContain(CosmCheckboxComponent);
   });

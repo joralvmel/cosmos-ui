@@ -145,6 +145,10 @@ describe('TextField: shared scenarios', () => {
         expect(input(el).selectionStart).toBe(scenario.expected.selectionStart);
       if (scenario.expected.passwordVisible !== undefined)
         expect(input(el).type).toBe(scenario.expected.passwordVisible ? 'text' : 'password');
+      if (scenario.expected.invalid !== undefined)
+        expect(input(el).getAttribute('aria-invalid')).toBe(
+          scenario.expected.invalid ? 'true' : null
+        );
     });
   }
 });
@@ -163,10 +167,10 @@ describe('TextField: contract drift', () => {
       defaultValue: 'default',
       type: 'email',
       variant: 'filled',
-      size: 52,
+      size: 'lg',
       placeholder: 'name@example.com',
-      helpText: 'Help',
-      error: 'Error',
+      helperText: 'Help',
+      errorText: 'Error',
       invalid: true,
       required: true,
       disabled: true,
@@ -179,7 +183,6 @@ describe('TextField: contract drift', () => {
       inputMode: 'email',
       startIcon: { name: 'search', viewBox: '0 0 24 24', nodes: [] },
       endIcon: { name: 'house', viewBox: '0 0 24 24', nodes: [] },
-      iconFocusScope: 'input',
       prefix: '$',
       suffix: 'USD',
       clearable: true,

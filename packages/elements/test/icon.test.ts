@@ -25,11 +25,16 @@ describe('cosm-icon: shared scenarios', () => {
     it(scenario.name, async () => {
       const el = await render(scenario.props);
       expect(el.size).toBe(scenario.expected.size);
-      expect(el.decorative).toBe(scenario.expected.decorative);
-      expect(el.label).toBe(scenario.expected.label);
-      expect(el.shadowRoot?.querySelector('[part="icon"]')?.getAttribute('aria-hidden')).toBe(
-        scenario.expected.decorative ? 'true' : null
-      );
+      expect(el.color).toBe(scenario.expected.color);
+      expect(el.variant).toBe(scenario.expected.variant);
+      expect(el.getAttribute('variant')).toBe(scenario.expected.variant);
+      const svg = el.shadowRoot?.querySelector('[part="icon"]');
+      expect(svg?.getAttribute('aria-hidden')).toBe(scenario.expected.decorative ? 'true' : null);
+      expect(svg?.getAttribute('role')).toBe(scenario.expected.decorative ? null : 'img');
+      expect(svg?.getAttribute('aria-label')).toBe(scenario.expected.label ?? null);
+      expect(svg?.getAttribute('color')).toBe(scenario.expected.color);
+      expect(svg?.getAttribute('fill')).toBe(scenario.expected.filled ? 'currentColor' : 'none');
+      expect(svg?.getAttribute('stroke')).toBe('currentColor');
     });
   }
 });
@@ -59,19 +64,21 @@ describe('cosm-icon', () => {
   });
 
   it('exposes informative icons as one named image', async () => {
-    const el = await render({ decorative: false, label: 'Home' });
+    const el = await render({ label: '  Home ' });
     const svg = el.shadowRoot?.querySelector('svg');
     expect(svg?.getAttribute('role')).toBe('img');
     expect(svg?.getAttribute('aria-label')).toBe('Home');
     expect(svg?.hasAttribute('aria-hidden')).toBe(false);
   });
 
-  it('throws an explicit error for informative icons without a label', async () => {
-    const el = document.createElement('cosm-icon') as CosmIcon;
-    el.icon = house;
-    el.decorative = false;
-    document.body.append(el);
-    await expect(el.updateComplete).rejects.toThrow(/non-empty "label"/);
+  it('becomes decorative again when the label is cleared', async () => {
+    const el = await render({ label: 'Home' });
+    el.label = '';
+    await el.updateComplete;
+    const svg = el.shadowRoot?.querySelector('svg');
+    expect(svg?.getAttribute('aria-hidden')).toBe('true');
+    expect(svg?.hasAttribute('role')).toBe(false);
+    expect(svg?.hasAttribute('aria-label')).toBe(false);
   });
 
   it('surfaces a missing icon as an explicit alert instead of a successful empty SVG', async () => {
@@ -91,26 +98,72 @@ describe('cosm-icon', () => {
     expect(el.querySelectorAll('button,a,input')).toHaveLength(0);
   });
 
-  it('supports numeric sizes and independent root paints without replacing node fills', async () => {
+  it('supports numeric sizes and applies color as currentColor without replacing node fills', async () => {
     const icon = {
       name: 'cutout',
       viewBox: '0 0 24 24',
-      nodes: [['circle', { r: 5, fill: 'none' }]],
+      nodes: [
+        ['circle', { r: 5, fill: 'none' }],
+        ['circle', { r: 1, fill: 'currentColor' }],
+      ],
     } as const;
-    const el = await render({ icon, size: 32, stroke: 'red', fill: 'blue', strokeWidth: 0 });
+    const el = await render({ icon, size: 32, color: 'var(--cosm-danger)' });
     const svg = el.shadowRoot?.querySelector('svg');
     expect(el.style.getPropertyValue('--_cosm-icon-size')).toBe('32px');
-    expect(svg?.getAttribute('stroke')).toBe('red');
-    expect(svg?.getAttribute('fill')).toBe('blue');
-    expect(svg?.getAttribute('stroke-width')).toBe('0');
-    expect(svg?.querySelector('circle')?.getAttribute('fill')).toBe('none');
+    expect(svg?.getAttribute('color')).toBe('var(--cosm-danger)');
+    expect(svg?.getAttribute('stroke')).toBe('currentColor');
+    expect(svg?.getAttribute('fill')).toBe('none');
+    expect(svg?.getAttribute('stroke-width')).toBe('2');
+    const [cutout, dot] = svg?.querySelectorAll('circle') ?? [];
+    expect(cutout?.getAttribute('fill')).toBe('none');
+    expect(dot?.getAttribute('fill')).toBe('currentColor');
+  });
+
+  it('fills shapes with the icon color while explicit node fills still win', async () => {
+    const icon = {
+      name: 'cutout',
+      viewBox: '0 0 24 24',
+      nodes: [
+        ['circle', { r: 5 }],
+        ['circle', { r: 3, fill: 'none' }],
+        ['circle', { r: 1, fill: 'currentColor' }],
+      ],
+    } as const;
+    const el = await render({ icon, variant: 'filled', color: 'red' });
+    const svg = el.shadowRoot?.querySelector('svg');
+    expect(el.getAttribute('variant')).toBe('filled');
+    expect(svg?.getAttribute('fill')).toBe('currentColor');
+    expect(svg?.getAttribute('color')).toBe('red');
+    const [shape, hole, dot] = [...(svg?.querySelectorAll('circle') ?? [])];
+    // Shapes without their own fill inherit the root fill (currentColor = the icon color).
+    expect(shape?.hasAttribute('fill')).toBe(false);
+    expect(hole?.getAttribute('fill')).toBe('none');
+    expect(dot?.getAttribute('fill')).toBe('currentColor');
+    el.variant = 'outline';
+    await el.updateComplete;
+    expect(el.getAttribute('variant')).toBe('outline');
+    expect(svg?.getAttribute('fill')).toBe('none');
+  });
+
+  it('reads the variant from the reflected attribute', async () => {
+    const el = document.createElement('cosm-icon') as CosmIcon;
+    el.icon = house;
+    el.setAttribute('variant', 'filled');
+    document.body.append(el);
+    await el.updateComplete;
+    expect(el.variant).toBe('filled');
+    expect(el.shadowRoot?.querySelector('svg')?.getAttribute('fill')).toBe('currentColor');
   });
 
   it.each([
     { size: 0 },
-    { strokeWidth: -1 },
-    { fill: 'url(https://example.com/a)' },
-    { fill: 'u\\72l(https://example.com/a)' },
+    { variant: 'solid' },
+    { color: '' },
+    { color: 'url(https://example.com/a)' },
+    { color: 'u\\72l(https://example.com/a)' },
+    { color: 'javascript:alert(1)' },
+    { color: 'red; background: blue' },
+    { color: 'red\n' },
   ])('rejects invalid visual inputs', async props => {
     const el = document.createElement('cosm-icon') as CosmIcon;
     el.icon = house;

@@ -34,10 +34,7 @@ describe('codegen', () => {
         open: false,
         presentation: 'fullscreen',
         size: 'lg',
-        maxWidth: 480,
-        fullWidth: true,
         responsiveFullscreen: true,
-        movable: true,
       },
       'Details <carefully>'
     );
@@ -46,8 +43,8 @@ describe('codegen', () => {
       expect(source).toContain('requestOpen()');
       expect(source).toContain('requestClose()');
       expect(source).toContain('fullscreen');
-      expect(source).toContain('480');
-      expect(source).toContain('movable');
+      expect(source).not.toContain('movable');
+      expect(source).not.toMatch(/max-?width|full-?width/i);
     }
     expect(snippets.html).toContain('slot="title"');
     expect(snippets.html).toContain('<cosm-button');
@@ -98,7 +95,7 @@ describe('codegen', () => {
   it('declares listbox collections and selection arrays on every platform', () => {
     const snippets = generateSnippets(
       listboxContract,
-      { selectionMode: 'multiple', selectedValues: 'apple-cherry', size: 57 },
+      { selectionMode: 'multiple', selectedValues: 'apple-cherry', size: 'lg' },
       ''
     );
     for (const source of Object.values(snippets)) {
@@ -113,7 +110,7 @@ describe('codegen', () => {
     expect(snippets.html).not.toContain('as const');
     expect(snippets.react).toContain('selectedValues={appleCherry}');
     expect(snippets.angular).toContain('[items]="grouped"');
-    expect(snippets.native).toContain('size={57}');
+    expect(snippets.native).toContain('size="lg"');
   });
 
   it('generates typed Radio Group options and nullable values on every platform', () => {
@@ -206,7 +203,7 @@ describe('codegen', () => {
       switchContract,
       {
         label: 'Enable notifications',
-        size: 28,
+        size: 'lg',
         checked: false,
         name: 'notifications',
         value: 'yes',
@@ -214,14 +211,14 @@ describe('codegen', () => {
       'ignored child content'
     );
     expect(snippets.html).toContain(
-      '<cosm-switch label="Enable notifications" size="28" name="notifications" value="yes"></cosm-switch>'
+      '<cosm-switch label="Enable notifications" size="lg" name="notifications" value="yes"></cosm-switch>'
     );
     expect(snippets.html).toContain('element.checked = false;');
     expect(snippets.react).toContain('label="Enable notifications"');
     expect(snippets.react).toContain('checked={false}');
-    expect(snippets.react).toContain('size={28}');
+    expect(snippets.react).toContain('size="lg"');
     expect(snippets.angular).toContain('[checked]="false"');
-    expect(snippets.angular).toContain('[size]="28"');
+    expect(snippets.angular).toContain('size="lg"');
     expect(snippets.native).toContain('label="Enable notifications"');
     expect(snippets.native).toContain('checked={false}');
     expect(snippets.native).not.toMatch(/\b(?:size|name|value)=/);
@@ -272,17 +269,14 @@ describe('codegen', () => {
     expect(snippets.native).toContain('<PopoverProvider>');
   });
 
-  it('generates the optional popover interactions and zero distance across adapters', () => {
+  it('generates the optional popover interactions across adapters', () => {
     const snippets = generateSnippets(
       popoverContract,
-      { closable: true, arrow: true, gap: 0, triggerMode: 'hover', closeLabel: 'Dismiss' },
+      { closable: true, arrow: true, triggerMode: 'hover', closeLabel: 'Dismiss' },
       'Details'
     );
-    expect(snippets.html).toContain('gap="0"');
-    expect(snippets.react).toContain('gap={0}');
-    expect(snippets.angular).toContain('[gap]="0"');
-    expect(snippets.native).toContain('gap={0}');
     for (const source of Object.values(snippets)) {
+      expect(source).not.toMatch(/gap|flip|shift|initialFocus|initial-focus|restoreFocus/);
       expect(source).toContain('closable');
       expect(source).toContain('arrow');
       expect(source).toContain('Dismiss');

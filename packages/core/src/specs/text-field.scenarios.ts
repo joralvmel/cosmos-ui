@@ -18,6 +18,8 @@ export interface TextFieldScenario {
     readOnly?: boolean;
     clearable?: boolean;
     passwordReveal?: boolean;
+    invalid?: boolean;
+    errorText?: string;
     type?: 'text' | 'email' | 'password' | 'tel' | 'url' | 'search';
   };
   actions: readonly TextFieldAction[];
@@ -30,6 +32,7 @@ export interface TextFieldScenario {
     selectionStart?: number;
     compositionPreserved?: boolean;
     passwordVisible?: boolean;
+    invalid?: boolean;
   };
   platforms?: readonly Platform[];
 }
@@ -104,6 +107,24 @@ export const textFieldScenarios: readonly TextFieldScenario[] = [
     props: { value: 'ready' },
     actions: [{ type: 'submit' }],
     expected: { value: 'ready', changes: [], disabled: false, submits: ['ready'] },
+  },
+  {
+    name: 'nonempty error text exposes invalid state',
+    props: { defaultValue: 'draft', errorText: 'Enter a valid value.' },
+    actions: [],
+    expected: { value: 'draft', changes: [], disabled: false, invalid: true },
+  },
+  {
+    name: 'blank error text does not expose invalid state',
+    props: { defaultValue: 'draft', errorText: '   ' },
+    actions: [],
+    expected: { value: 'draft', changes: [], disabled: false, invalid: false },
+  },
+  {
+    name: 'invalid exposes external invalid state without error text',
+    props: { defaultValue: 'draft', invalid: true },
+    actions: [],
+    expected: { value: 'draft', changes: [], disabled: false, invalid: true },
   },
   {
     name: 'autonomous web form reset restores the default value',

@@ -8,8 +8,8 @@ ownership rules in [ADR 0003](../adr/0003-state-ownership-and-events.md).
 
 One standard track-and-thumb treatment is included. The label is plain, nonempty text and remains
 the stable accessible name in both states. Optional help text is stable across toggles. The label
-is centered beside the control, with help text below; `hideLabel` visually hides only the label.
-The web/React/Angular `size` accepts `sm`, `md`, `lg` or a positive finite number. Native
+is centered beside the control, with help text below; `labelHidden` visually hides only the label.
+The web/React/Angular `size` accepts `sm`, `md` or `lg`. Native
 does not expose size and uses the platform `Switch` system sizing without scaling; the surrounding
 touch target is at least 44pt.
 
@@ -18,13 +18,13 @@ touch target is at least 44pt.
 | Property | Default / availability | Meaning |
 | --- | --- | --- |
 | `label` | Required on all platforms | Nonempty plain text; stable accessible name. No label slot or interactive children. |
-| `hideLabel` | `false`, all | Visually hides the label but keeps its accessible name. |
+| `labelHidden` | `false`, all | Visually hides the label but keeps its accessible name. |
 | `checked` | `false`, all | Controlled when supplied/bound, including `false`; an activation emits a proposal and does not self-commit. |
 | `defaultChecked` | `false`, all | Initial value for autonomous state; subsequent changes do not reset it. |
-| `size` | `md`, web/React/Angular | `sm`, `md`, `lg` or positive finite CSS-pixel size. Not exposed on native. |
+| `size` | `md`, web/React/Angular | `sm`, `md` or `lg`. Not exposed on native. |
 | `disabled` | `false`, all | Blocks user interaction. Web excludes disabled switch from form submission and honors disabled fieldsets. |
 | `invalid` | `false`, all | External invalid presentation with danger track colors; web exposes `aria-invalid`, without changing form validity or submission. |
-| `helpText` | Optional, all | Supporting text adjacent to the label and associated with the control. |
+| `helperText` | Optional, all | Supporting text adjacent to the label and associated with the control. |
 | `name` | Optional, web/React/Angular | Form field name. Not part of the native API. |
 | `value` | `on`, web/React/Angular | Submitted only when checked and enabled. Not part of the native API. |
 
@@ -45,7 +45,7 @@ requests; controlled rejection or delay must restore/preserve the owner-provided
 
 `invalid` is always supplied by the consumer and has no proposal event. It adds danger track colors
 in both positions and `aria-invalid` on the web input, but never changes checked state, form validity
-or submission. Consumers explain the problem through localized `helpText`. The built-in native
+or submission. Consumers explain the problem through localized `helperText`. The built-in native
 Switch has no equivalent invalid accessibility trait; use its supported track colors and help hint.
 
 The web input is a checkbox with `role="switch"`, native Space/keyboard behavior, visible
@@ -80,8 +80,7 @@ Motion is tokenized and reduced when `prefers-reduced-motion` is requested.
   Space operation and visible focus.
 - Web form includes only checked, enabled `name=value`; reset restores autonomous default and
   disabled fieldsets disable the switch. Angular Forms reads/writes/touches/disables the boolean.
-- Size presets and positive finite numeric values work on web; invalid numeric values fail
-  explicitly. Native exposes no size prop, uses system sizing and maintains a 44pt hit target.
+- Size presets work on web; numeric or unknown sizes fail explicitly. Native exposes no size prop, uses system sizing and maintains a 44pt hit target.
 - Label and help layout remains stable when checked changes. Docs and native demo show sizing,
   controlled accept/refuse and autonomous usage, disabled, hidden label, help text and token
   customization.

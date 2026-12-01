@@ -5,7 +5,7 @@ description: Muestra un SVG basado en Lucide como imagen decorativa o informativ
 
 import ApiTable from '../../../../components/ApiTable.astro';
 import EventsTable from '../../../../components/EventsTable.astro';
-import IconFillExamples from '../../../../components/IconFillExamples.astro';
+import IconColorExamples from '../../../../components/IconColorExamples.astro';
 import Playground from '../../../../components/Playground.astro';
 import StatusBadge from '../../../../components/StatusBadge.astro';
 
@@ -19,18 +19,16 @@ de código no utilizado.
 
 <Playground name="icon" content="" />
 
-Busca por nombre o etiqueta y filtra por categoría. Elige el tamaño y el estilo de contorno o
-trazados rellenos; selecciona una tarjeta para actualizar la vista previa y el código resaltado.
-Cambia entre HTML, React, Angular y React Native y usa **Copiar código** para la tecnología elegida.
-Las miniaturas se cargan por lotes. Rellenar trazados usa `fill` de SVG, no una colección solid
-independiente; consulta las limitaciones geométricas más abajo. Los desplegables de color del
-contorno y del relleno están junto a los filtros: elige el color heredado, ninguno o un token del tema.
-Actualizan el icono seleccionado, las miniaturas y los snippets de forma independiente.
+Busca por nombre o etiqueta y filtra por categoría. Elige el tamaño y selecciona una tarjeta para
+actualizar la vista previa y el código resaltado. Cambia entre HTML, React, Angular y React Native
+y usa **Copiar código** para la tecnología elegida. Las miniaturas se cargan por lotes.
+El desplegable de color está junto a los filtros: elige el color heredado o un token del tema.
+Actualiza el icono seleccionado, las miniaturas y todos los snippets.
 **Tamaño de vista previa** es el único control de tamaño; elige **Personalizado** para introducir
-un número positivo de píxeles. El grosor del contorno, la etiqueta informativa y la casilla de icono
-decorativo están en la misma barra, sin un panel de opciones avanzadas. Las miniaturas comparten el
-tema y el modo claro/oscuro de la vista previa para resolver los tokens de color correctamente.
-El catálogo y su mapa de módulos se cargan solo en el
+El desplegable **variant** alterna el icono seleccionado y las miniaturas entre `outline` y
+`filled`. La etiqueta opcional está en la misma barra, sin un panel de
+opciones avanzadas. Las miniaturas comparten el tema y el modo claro/oscuro de la vista previa para
+resolver los tokens de color correctamente. El catálogo y su mapa de módulos se cargan solo en el
 Playground de Icon, no en las páginas de otros componentes.
 
 ## Variantes
@@ -46,44 +44,57 @@ import { house } from '@joralvmel/cosmos-icons/house';
 <Icon icon={house} size="lg" />;
 ```
 
-`stroke` usa `currentColor` por defecto (heredado en web; `theme.colors.fg` en nativo), `fill`
-usa `none` y `strokeWidth` usa `2` unidades del viewBox SVG. El grosor escala con el icono y debe
-ser finito y no negativo. Los colores deben ser compatibles con la plataforma; se rechazan URL.
-Las variables CSS funcionan en web; en nativo usa cadenas de color de React Native.
+### Relleno
+
+`variant` es `outline` (predeterminado) o `filled`. `outline` dibuja solo el contorno. `filled`
+además rellena las formas del icono con el mismo `color` resuelto que el contorno, útil para
+estados de favorito o valoración como una estrella o un corazón. Los nodos con su propio relleno
+explícito en la definición, incluidos los recortes con `none`, lo conservan en ambas variantes. En
+web, `variant` se refleja como atributo.
 
 ```tsx
-import { circle } from '@joralvmel/cosmos-icons/circle';
+import { heart } from '@joralvmel/cosmos-icons/heart';
+import { star } from '@joralvmel/cosmos-icons/star';
 
-<Icon icon={circle} size={32} stroke="var(--cosm-fg)" fill="var(--cosm-primary)" strokeWidth={1.5} />;
+<Icon icon={star} variant="filled" color="var(--cosm-primary)" />;
+<Icon icon={heart} variant={favorito ? 'filled' : 'outline'} />;
 ```
 
-### Rellenar no equivale a una variante sólida
+Dentro de un IconButton en modo toggle, cambia el Icon hijo a `filled` mientras está activado y
+mantén estable la etiqueta del botón (por ejemplo “Favorito”). Las tecnologías de asistencia
+anuncian el estado activado del botón; el relleno es solo visual y no sustituye a la etiqueta.
 
-`fill` funciona con cualquier definición; no es exclusivo de ciertos nombres de icono. El
-resultado depende de la geometría del SVG:
+### Color
 
-- Los contornos cerrados, como `circle` y `star`, pueden dar formas rellenas útiles.
-- SVG rellena los trazos abiertos como si sus extremos estuvieran unidos. Por ejemplo, aplicar
-  relleno a `arrow-right` crea un triángulo en su punta abierta, no una flecha sólida diseñada
-  expresamente.
-- Los contornos con varias partes pueden perder detalles al rellenarlos. Un relleno explícito
-  de un nodo, incluido `none`, prevalece sobre el relleno raíz.
+`color` usa `currentColor` por defecto: en web el icono hereda el color del texto que lo rodea y en
+nativo sigue al control padre (por ejemplo IconButton, Badge o TextField) o a `theme.colors.fg`.
+Cualquier otro valor pinta el contorno y todos los nodos cuyo relleno sea `currentColor` (por
+ejemplo los puntos de `brain-circuit`). Los nodos con su propio relleno explícito, incluido `none`,
+lo conservan. Los iconos usan siempre el grosor de contorno estándar de 2 unidades del viewBox, que
+escala con el tamaño.
 
-Cada pareja muestra `fill="none"` a la izquierda y `fill="var(--cosm-primary)"` a la derecha.
-Las tres usan la misma propiedad genérica; no hay renderizado especial según el nombre.
+Los colores deben ser compatibles con la plataforma. Se rechazan URL, `javascript:`, declaraciones
+(`;`, `{`, `}`), barras invertidas y caracteres de control. Las variables CSS como
+`var(--cosm-primary)` funcionan en web; en nativo usa una cadena de color de React Native.
 
-<IconFillExamples label="Trazos cerrados y abiertos con y sin relleno" />
+```tsx
+import { brainCircuit } from '@joralvmel/cosmos-icons/brain-circuit';
 
-Lucide es un conjunto de contornos. Cambiar su relleno no proporciona una colección completa de
-variantes sólidas diseñadas como tales; conserva `fill="none"` salvo que la geometría elegida
-produzca el resultado deseado.
+<Icon icon={brainCircuit} size={32} color="var(--cosm-primary)" />;
+```
 
-En React Native usa `const theme = useTheme()` y pasa `stroke={theme.colors.fg}` y
-`fill={theme.colors.primary}`. En nativo, un nodo con relleno `currentColor` (por
-ejemplo los puntos de `brain-circuit`) también usa `theme.colors.fg`, con independencia de
-`stroke`. El Playground acepta `none`, `currentColor`, tokens de color de Cosmos como
-`var(--cosm-primary)` y colores hex/rgb/hsl/con nombre para que todas las pestañas sean válidas;
-su pestaña de React Native convierte los tokens en valores de `theme.colors` de `useTheme()`.
+Cada fila muestra `currentColor`, `var(--cosm-primary)` y `var(--cosm-danger)`; las filas del
+corazón y la estrella usan `variant="filled"`.
+
+<IconColorExamples label="Iconos con color heredado, primario y de peligro" />
+
+En React Native usa `const theme = useTheme()` y pasa `color={theme.colors.primary}`. El
+Playground acepta `currentColor`, tokens de color de Cosmos como `var(--cosm-primary)` y colores
+hex/rgb/hsl/con nombre para que todas las pestañas sean válidas; su pestaña de React Native
+convierte los tokens en valores de `theme.colors` de `useTheme()`.
+
+Icon no expone opciones de bajo nivel de relleno, contorno ni grosor. Usa `variant="filled"` para
+una forma sólida pintada con `color`; el grosor del contorno sigue siendo 2.
 
 ### Catálogo frente al bundle de la aplicación
 
@@ -97,21 +108,32 @@ iconos que utilice tu aplicación nativa.
 ## Estados
 
 Los iconos no son interactivos y no tienen estados ni eventos. De forma predeterminada son
-decorativos. Para transmitir significado, establece `decorative={false}` y proporciona una etiqueta
-concisa con `label`.
+decorativos. Para transmitir significado, proporciona una etiqueta concisa y no vacía con `label`;
+el icono pasa a ser una imagen informativa.
 
 ```tsx
-<Icon icon={house} decorative={false} label="Inicio" />;
+<Icon icon={house} label="Inicio" />;
 ```
 
 ## Accesibilidad
 
-- Los iconos decorativos se ocultan a las tecnologías de asistencia y no reciben el foco.
-- Los iconos informativos exponen un único rol de imagen y el nombre accesible proporcionado.
-- Usar `decorative={false}` sin un `label` no vacío es un error; proporciona una etiqueta o conserva
-  el icono como decorativo.
+- Los iconos sin etiqueta, o con una etiqueta vacía o solo con espacios, son decorativos: se
+  ocultan a las tecnologías de asistencia y no reciben el foco.
+- Los iconos con una etiqueta no vacía exponen un único rol de imagen (`role="img"` en web, imagen
+  en nativo) y la etiqueta sin espacios sobrantes como nombre accesible.
+- Dentro de Button, IconButton, Badge, TextField y otros controles, deja el Icon sin etiqueta; el
+  control proporciona el nombre accesible.
 - No uses un icono como único contenido de un control interactivo. Colócalo dentro de un botón con
   una etiqueta independiente.
+
+### Migración desde las propiedades 0.x de Icon
+
+- Elimina `decorative`; conserva `label` solo en los iconos que transmiten significado.
+- Sustituye `stroke` por `color`. Elimina `strokeWidth`; Icon usa siempre un contorno de grosor 2 y
+  conserva los rellenos explícitos de los nodos de la definición.
+- Sustituye `fill` por `variant="filled"` cuando buscabas una forma sólida del color del icono (por
+  ejemplo `fill="currentColor"`) y elimina `fill="none"`, que equivale al `outline` predeterminado.
+  Ya no se admite un color de relleno distinto del contorno.
 
 ## API
 

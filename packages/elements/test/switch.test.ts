@@ -98,9 +98,9 @@ describe('cosm-switch', () => {
 
   it('renders checkbox input switch semantics with stable label and described help', async () => {
     const element = await createSwitch({
-      hideLabel: true,
+      labelHidden: true,
       defaultChecked: true,
-      helpText: 'You can change this preference at any time.',
+      helperText: 'You can change this preference at any time.',
     });
     const input = inputOf(element);
     expect(input.type).toBe('checkbox');
@@ -145,11 +145,11 @@ describe('cosm-switch', () => {
     expect(changes).toEqual([true]);
   });
 
-  it('uses the visual size hook and rejects invalid sizes and empty labels', async () => {
-    const element = await createSwitch({ size: 28 });
-    expect(element.style.getPropertyValue('--_custom-height')).toBe('28px');
-    element.size = 0;
-    await expect(element.updateComplete).rejects.toThrow(/Switch size/);
+  it('reflects semantic sizes and rejects numeric sizes and empty labels', async () => {
+    const element = await createSwitch({ size: 'lg' });
+    expect(element.getAttribute('size')).toBe('lg');
+    (element as unknown as { size: unknown }).size = 28;
+    await expect(element.updateComplete).rejects.toThrow(/Switch size must be sm, md or lg/);
     const unlabeled = document.createElement('cosm-switch') as CosmSwitch;
     document.body.append(unlabeled);
     await expect(unlabeled.updateComplete).rejects.toThrow(/non-empty label/);

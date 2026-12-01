@@ -110,7 +110,8 @@ with `npx vitest run` (Turborepo filters do it for you).
   single-maintainer work. Force pushes to `main`/`develop` are blocked (`tools/github/setup-repo.mjs`).
 - Squash merges use the PR title as commit message, so it must be a Conventional Commit.
 - Releases: `release-pr` (develop → main) → "Version Packages" pull request by Changesets → npm
-  publish and GitHub Releases (`release` skill). Synchronize main back into develop using a
+  publish → one GitHub Release per version, `cosmos-ui@v<version>` (`release` skill). Every public
+  package shares one version (Changesets `fixed` group). Synchronize main back into develop using a
   **merge commit**, including synchronization repair branches; verify main's ancestry afterward.
   Never squash/rebase synchronization or delete either long-lived branch.
 - Dependencies: Dependabot opens weekly minor/patch PRs into `develop`. Angular development

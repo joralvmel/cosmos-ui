@@ -23,7 +23,7 @@ export default function SelectScreen() {
         value={fruit}
         onValueChange={({ value }) => setFruit(value)}
         required
-        helpText="Select one available fruit."
+        helperText="Select one available fruit."
       />
       <Text style={label}>Selected value: {fruit ?? 'none'}</Text>
       <Select

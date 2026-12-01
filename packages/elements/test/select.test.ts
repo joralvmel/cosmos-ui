@@ -95,11 +95,30 @@ describe('cosm-select: contract drift', () => {
 });
 
 describe('cosm-select', () => {
+  it('ignores whitespace-only errorText while invalid stays independent', async () => {
+    const element = await createSelect({ errorText: '   ' });
+    const trigger = () => element.shadowRoot?.querySelector<HTMLElement>('[part="trigger"]');
+    expect(element.shadowRoot?.querySelector('[part="error"]')).toBeNull();
+    expect(trigger()?.getAttribute('aria-invalid')).not.toBe('true');
+    expect(trigger()?.getAttribute('aria-describedby') ?? '').not.toContain('error');
+    element.invalid = true;
+    await element.updateComplete;
+    expect(trigger()?.getAttribute('aria-invalid')).toBe('true');
+    expect(element.shadowRoot?.querySelector('[part="error"]')).toBeNull();
+    element.invalid = false;
+    element.errorText = 'A fruit is required.';
+    await element.updateComplete;
+    expect(trigger()?.getAttribute('aria-invalid')).toBe('true');
+    expect(element.shadowRoot?.querySelector('[part="error"]')?.textContent).toBe(
+      'A fruit is required.'
+    );
+  });
+
   it('renders a labeled combobox, flat options, variant and validation state', async () => {
     const element = await createSelect({
       required: true,
       invalid: true,
-      helpText: 'Choose one fruit.',
+      helperText: 'Choose one fruit.',
       errorText: 'A fruit is required.',
       defaultValue: 'apple',
       variant: 'filled',

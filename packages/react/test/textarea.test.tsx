@@ -63,6 +63,10 @@ describe('Textarea: shared scenarios', () => {
       expect(el.shadowRoot?.querySelector('textarea')?.value).toBe(scenario.expected.value);
       expect(changes).toEqual(scenario.expected.changes);
       expect(el.disabled).toBe(scenario.expected.disabled);
+      if (scenario.expected.invalid !== undefined)
+        expect(el.shadowRoot?.querySelector('textarea')?.getAttribute('aria-invalid')).toBe(
+          scenario.expected.invalid ? 'true' : null
+        );
     });
   }
 });

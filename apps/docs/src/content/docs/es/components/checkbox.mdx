@@ -21,17 +21,17 @@ nativos en la web.
 
 ## Variantes
 
-Checkbox tiene un solo tratamiento visual. Usa los tamaños semánticos para la escala estándar o
-un tamaño numérico positivo para cambiar únicamente la casilla.
+Checkbox tiene un solo tratamiento visual. Usa `sm`, `md` o `lg` para la escala estándar; en la
+web, `--cosm-checkbox-size` personaliza únicamente la casilla.
 
 <Preview>
   <cosm-checkbox label="Pequeña" size="sm"></cosm-checkbox>
   <cosm-checkbox label="Mediana" size="md"></cosm-checkbox>
   <cosm-checkbox label="Grande" size="lg"></cosm-checkbox>
-  <cosm-checkbox label="Casilla personalizada" size="28"></cosm-checkbox>
+  <cosm-checkbox label="Casilla personalizada" style="--cosm-checkbox-size: 28px"></cosm-checkbox>
 </Preview>
 
-La etiqueta es visible de forma predeterminada. Usa `hideLabel` solo si el contenido cercano ya
+La etiqueta es visible de forma predeterminada. Usa `labelHidden` solo si el contenido cercano ya
 explica la opción. La propiedad `label` sigue siendo el nombre accesible; el slot predeterminado
 puede agregar contenido en línea no interactivo, pero no debe incluir enlaces ni botones.
 
@@ -47,9 +47,8 @@ no reaccionan al hover y el foco de teclado mantiene su contorno independiente. 
   <cosm-checkbox label="Deshabilitada" disabled></cosm-checkbox>
   <cosm-checkbox
     label="No válida"
-    invalid
     error-text="Selecciona esta opción para continuar."
-    help-text="Esta opción es obligatoria."
+    helper-text="Esta opción es obligatoria."
   ></cosm-checkbox>
 </Preview>
 
@@ -100,26 +99,27 @@ import { Checkbox } from '@joralvmel/cosmos-native';
   label="Acepto los términos"
   defaultChecked={false}
   onCheckedChange={({ checked }) => setAccepted(checked)}
-  helpText="Puedes cambiar esta opción más adelante."
+  helperText="Puedes cambiar esta opción más adelante."
 />
 ```
 
 React Native no tiene asociación con formularios HTML ni validación automática de obligatoriedad o
-estado inválido. Incluye la información localizada de obligatoriedad y validación en la etiqueta o
-en el texto de ayuda/error cuando sea necesario. El área táctil nativa mide al menos 44pt, aunque
+estado inválido. Incluye la información localizada de obligatoriedad y validación en la etiqueta,
+`helperText` o `errorText` cuando sea necesario. El área táctil nativa mide al menos 44pt, aunque
 la casilla visual sea menor.
 
 ## Accesibilidad
 
-- Proporciona un `label` no vacío; `hideLabel` lo oculta visualmente sin quitar el nombre accesible.
+- Proporciona un `label` no vacío; `labelHidden` lo oculta visualmente sin quitar el nombre accesible.
 - El componente web usa un input de casilla nativo. Tab mueve el foco y Espacio cambia el estado;
   `required` participa en la validación del formulario del navegador.
-- `indeterminate` se expone como estado mixto. La ayuda y el error se asocian al control, y el
-  estado inválido/error se expone en la web.
+- `indeterminate` se expone como estado mixto. `helperText` y `errorText` se asocian al control; un
+  `errorText` no vacío (sin contar espacios) también expone el estado no válido en la web. Un
+  `errorText` formado solo por espacios se ignora.
 - React Native expone el rol de casilla y los estados marcado/mixto/deshabilitado; la ayuda y el
   error suministrados se exponen como indicación accesible. React Native no expone estados
   equivalentes de obligatoriedad/invalidez ni realiza validación de formularios.
-- Localiza `helpText` y `errorText` en la aplicación consumidora. No incluyas contenido interactivo
+- Localiza `helperText` y `errorText` en la aplicación consumidora. No incluyas contenido interactivo
   en la etiqueta.
 
 ## API

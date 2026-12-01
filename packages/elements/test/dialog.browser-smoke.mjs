@@ -24,7 +24,7 @@ export async function react() {
   const state = { open: false, cancel: false, events: [] };
   const root = createRoot(document.querySelector('#root'));
   const draw = () => flushSync(() => root.render(React.createElement(Dialog, {
-    open: state.open, size: 'sm', fullWidth: true, responsiveFullscreen: true, movable: true,
+    open: state.open, size: 'sm', responsiveFullscreen: true,
     onOpenChange: e => {
       if (state.cancel && !e.detail.open) e.preventDefault();
       state.events.push({ open: e.detail.open, reason: e.detail.reason, cancelable: e.cancelable, canceled: e.defaultPrevented });
@@ -46,7 +46,7 @@ export async function angular() {
     }
   }
   Component({ selector: 'dialog-host', standalone: true, imports: [CosmDialogComponent],
-    template: '<cosm-dialog [open]="open()" size="sm" [fullWidth]="true" [responsiveFullscreen]="true" [movable]="true" (openChange)="onChange($event)"><h2 slot="title">Angular dialog title</h2><button id="first">Continue</button></cosm-dialog>' })(Host);
+    template: '<cosm-dialog [open]="open()" size="sm" [responsiveFullscreen]="true" (openChange)="onChange($event)"><h2 slot="title">Angular dialog title</h2><button id="first">Continue</button></cosm-dialog>' })(Host);
   const app = await bootstrapApplication(Host, { providers: [provideZonelessChangeDetection()] });
   const state = app.components[0].instance, el = document.querySelector('cosm-dialog');
   await el.updateComplete;
@@ -199,23 +199,34 @@ try {
       check(
         'opening',
         opened,
-        opened.open && opened.modal && opened.focus && Math.abs(opened.width - 400) < 1
+        opened.open && opened.modal && opened.focus && opened.width > 0 && opened.width <= 400
       );
       const sizes = await evaluate(`(async () => {
+        const base = () => probe.el.shadowRoot.querySelector('[part=base]').getBoundingClientRect().width;
+        const fill = document.createElement('style');
+        fill.textContent = 'cosm-dialog::part(base) { width: 100%; }';
+        document.head.append(fill);
+        await probe.el.updateComplete;
+        const small = base();
         probe.el.size = 'lg'; await probe.el.updateComplete;
-        const large = probe.el.shadowRoot.querySelector('[part=base]').getBoundingClientRect().width;
-        probe.el.maxWidth = 720; await probe.el.updateComplete;
-        const explicit = probe.el.shadowRoot.querySelector('[part=base]').getBoundingClientRect().width;
-        probe.el.maxWidth = undefined; probe.el.size = 'sm'; await probe.el.updateComplete;
-        const restored = probe.el.shadowRoot.querySelector('[part=base]').getBoundingClientRect().width;
-        return { large, explicit, restored };
+        const large = base();
+        probe.el.style.setProperty('--cosm-dialog-max-width', '720px'); await probe.el.updateComplete;
+        const custom = base();
+        probe.el.style.removeProperty('--cosm-dialog-max-width'); probe.el.size = 'sm';
+        await probe.el.updateComplete;
+        const restored = base();
+        fill.remove(); await probe.el.updateComplete;
+        const content = base();
+        return { small, large, custom, restored, content };
       })()`);
       check(
-        'width precedence',
+        'width via size, --cosm-dialog-max-width and ::part(base)',
         sizes,
-        Math.abs(sizes.large - 960) < 1 &&
-          Math.abs(sizes.explicit - 720) < 1 &&
-          Math.abs(sizes.restored - 400) < 1
+        Math.abs(sizes.small - 400) < 1 &&
+          Math.abs(sizes.large - 960) < 1 &&
+          Math.abs(sizes.custom - 720) < 1 &&
+          Math.abs(sizes.restored - 400) < 1 &&
+          sizes.content < 400
       );
       const ax = await send('Accessibility.getFullAXTree', {}, sessionId);
       const names = ax.nodes
@@ -229,252 +240,9 @@ try {
       check('background inert', inert, inert);
       await key('Tab', 'Tab', 9);
       const wrap = await evaluate(
-        `probe.el.shadowRoot.activeElement?.getAttribute('part') === 'move-trigger'`
+        `probe.el.shadowRoot.activeElement?.getAttribute('part') === 'close'`
       );
       check('Tab wrap', wrap, wrap);
-      await key('Enter', 'Enter', 13);
-      const expanded = await evaluate(`(async () => {
-        await probe.el.updateComplete;
-        const trigger = probe.el.shadowRoot.querySelector('[part="move-trigger"]');
-        await trigger.updateComplete;
-        return trigger.shadowRoot.querySelector('button').getAttribute('aria-expanded');
-      })()`);
-      check('movement controls expanded', expanded, expanded === 'true');
-      await evaluate(
-        `probe.el.shadowRoot.querySelector('[part="move-right"]').shadowRoot.querySelector('button').focus()`
-      );
-      const before = await evaluate(
-        `probe.el.shadowRoot.querySelector('[part=base]').getBoundingClientRect().left`
-      );
-      await key('Enter', 'Enter', 13);
-      const moved = await evaluate(`({
-        left: probe.el.shadowRoot.querySelector('[part=base]').getBoundingClientRect().left,
-        focus: probe.el.shadowRoot.activeElement?.getAttribute('part')
-      })`);
-      check(
-        'keyboard movement',
-        moved.left - before,
-        Math.abs(moved.left - before - 16) < 1 && moved.focus === 'move-right'
-      );
-      const header = await evaluate(`(() => {
-        const r = probe.el.shadowRoot.querySelector('[part=header]').getBoundingClientRect();
-        return { x: r.left + 12, y: r.top + 12 };
-      })()`);
-      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...header }, sessionId);
-      await send(
-        'Input.dispatchMouseEvent',
-        { type: 'mousePressed', ...header, button: 'left', buttons: 1, clickCount: 1 },
-        sessionId
-      );
-      await send(
-        'Input.dispatchMouseEvent',
-        { type: 'mouseMoved', x: header.x + 70, y: header.y + 25, button: 'left', buttons: 1 },
-        sessionId
-      );
-      const preview = await evaluate(
-        `probe.el.shadowRoot.querySelector('[part=base]').getBoundingClientRect().left`
-      );
-      check('drag preview', preview - moved.left, Math.abs(preview - moved.left - 70) < 2);
-      await send(
-        'Input.dispatchMouseEvent',
-        {
-          type: 'mouseReleased',
-          x: header.x + 70,
-          y: header.y + 25,
-          button: 'left',
-          buttons: 0,
-          clickCount: 1,
-        },
-        sessionId
-      );
-      const dragged = await evaluate(
-        `probe.el.shadowRoot.querySelector('[part=base]').getBoundingClientRect().left`
-      );
-      check('drag snaps to grid', dragged - moved.left, Math.abs(dragged - moved.left - 64) < 2);
-      await evaluate(
-        `probe.el.shadowRoot.querySelector('[part="move-center"]').shadowRoot.querySelector('button').focus()`
-      );
-      await key('Enter', 'Enter', 13);
-      await evaluate(
-        `probe.el.shadowRoot.querySelector('[part="move-right"]').shadowRoot.querySelector('button').focus()`
-      );
-      for (let step = 0; step < 5; step++) await key('Enter', 'Enter', 13);
-      const reproduced = await evaluate(
-        `probe.el.shadowRoot.querySelector('[part=base]').getBoundingClientRect().left`
-      );
-      check('buttons reproduce drag', reproduced, Math.abs(reproduced - dragged) < 1);
-      const touchStart = await evaluate(`(() => {
-        const r = probe.el.shadowRoot.querySelector('[part=header]').getBoundingClientRect();
-        return { x: r.left + 12, y: r.top + 12, id: 1 };
-      })()`);
-      await send(
-        'Emulation.setTouchEmulationEnabled',
-        { enabled: true, maxTouchPoints: 1 },
-        sessionId
-      );
-      await send(
-        'Input.dispatchTouchEvent',
-        { type: 'touchStart', touchPoints: [touchStart] },
-        sessionId
-      );
-      await send(
-        'Input.dispatchTouchEvent',
-        { type: 'touchMove', touchPoints: [{ x: touchStart.x + 35, y: touchStart.y + 20, id: 1 }] },
-        sessionId
-      );
-      await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }, sessionId);
-      await send('Emulation.setTouchEmulationEnabled', { enabled: false }, sessionId);
-      const touched = await evaluate(
-        `probe.el.shadowRoot.querySelector('[part=base]').getBoundingClientRect().left`
-      );
-      check('touch drag snaps', touched - dragged, Math.abs(touched - dragged - 32) < 2);
-      const edgeStart = await evaluate(`(() => {
-        const r = probe.el.shadowRoot.querySelector('[part=header]').getBoundingClientRect();
-        return { x: r.left + 12, y: r.top + 12 };
-      })()`);
-      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...edgeStart }, sessionId);
-      await send(
-        'Input.dispatchMouseEvent',
-        { type: 'mousePressed', ...edgeStart, button: 'left', buttons: 1, clickCount: 1 },
-        sessionId
-      );
-      await send(
-        'Input.dispatchMouseEvent',
-        { type: 'mouseMoved', x: 1195, y: 795, button: 'left', buttons: 1 },
-        sessionId
-      );
-      await send(
-        'Input.dispatchMouseEvent',
-        { type: 'mouseReleased', x: 1195, y: 795, button: 'left', buttons: 0, clickCount: 1 },
-        sessionId
-      );
-      const bounded = await evaluate(`(() => {
-        const r = probe.el.shadowRoot.querySelector('[part=base]').getBoundingClientRect();
-        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
-      })()`);
-      check(
-        'viewport bounds',
-        bounded,
-        bounded.left >= 0 && bounded.top >= 0 && bounded.right <= 1200 && bounded.bottom <= 800
-      );
-      await evaluate(
-        `probe.el.shadowRoot.querySelector('[part="move-center"]').shadowRoot.querySelector('button').focus()`
-      );
-      await key('Enter', 'Enter', 13);
-      const centered = await evaluate(`(() => {
-        const r = probe.el.shadowRoot.querySelector('[part=base]').getBoundingClientRect();
-        return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      })()`);
-      check(
-        'keyboard center',
-        centered,
-        Math.abs(centered.x - 600) < 1 && Math.abs(centered.y - 400) < 1
-      );
-      const centerRect = await evaluate(`(() => {
-        const r = probe.el.shadowRoot.querySelector('[part=base]').getBoundingClientRect();
-        return { left: r.left, bottom: r.bottom };
-      })()`);
-      await evaluate(
-        `probe.el.shadowRoot.querySelector('[part="move-right"]').shadowRoot.querySelector('button').focus()`
-      );
-      for (let step = 0; step < Math.ceil((bounded.left - centerRect.left) / 16); step++)
-        await key('Enter', 'Enter', 13);
-      await evaluate(
-        `probe.el.shadowRoot.querySelector('[part="move-down"]').shadowRoot.querySelector('button').focus()`
-      );
-      for (let step = 0; step < Math.ceil((bounded.bottom - centerRect.bottom) / 16); step++)
-        await key('Enter', 'Enter', 13);
-      const buttonEdge = await evaluate(`(() => {
-        const r = probe.el.shadowRoot.querySelector('[part=base]').getBoundingClientRect();
-        return { left: r.left, bottom: r.bottom };
-      })()`);
-      check(
-        'buttons reproduce dragged boundary',
-        buttonEdge,
-        Math.abs(buttonEdge.left - bounded.left) < 1 &&
-          Math.abs(buttonEdge.bottom - bounded.bottom) < 1
-      );
-      await evaluate(
-        `probe.el.shadowRoot.querySelector('[part="move-left"]').shadowRoot.querySelector('button').focus()`
-      );
-      await key('Enter', 'Enter', 13);
-      await evaluate(
-        `probe.el.shadowRoot.querySelector('[part="move-up"]').shadowRoot.querySelector('button').focus()`
-      );
-      await key('Enter', 'Enter', 13);
-      const insideEdge = await evaluate(`(() => {
-        const r = probe.el.shadowRoot.querySelector('[part=base]').getBoundingClientRect();
-        return { left: r.left, bottom: r.bottom };
-      })()`);
-      check(
-        'buttons move inward from boundary',
-        insideEdge,
-        insideEdge.left < buttonEdge.left && insideEdge.bottom < buttonEdge.bottom
-      );
-      await evaluate(
-        `probe.el.shadowRoot.querySelector('[part="move-center"]').shadowRoot.querySelector('button').focus()`
-      );
-      await key('Enter', 'Enter', 13);
-      const abortStart = await evaluate(`(() => {
-        const r = probe.el.shadowRoot.querySelector('[part=header]').getBoundingClientRect();
-        return { x: r.left + 12, y: r.top + 12 };
-      })()`);
-      const eventsBeforeAbort = await evaluate('probe.state.events.length');
-      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...abortStart }, sessionId);
-      await send(
-        'Input.dispatchMouseEvent',
-        { type: 'mousePressed', ...abortStart, button: 'left', buttons: 1, clickCount: 1 },
-        sessionId
-      );
-      await send(
-        'Input.dispatchMouseEvent',
-        {
-          type: 'mouseMoved',
-          x: abortStart.x + 30,
-          y: abortStart.y + 20,
-          button: 'left',
-          buttons: 1,
-        },
-        sessionId
-      );
-      await key('Escape', 'Escape', 27);
-      await send(
-        'Input.dispatchMouseEvent',
-        {
-          type: 'mouseReleased',
-          x: abortStart.x + 30,
-          y: abortStart.y + 20,
-          button: 'left',
-          buttons: 0,
-          clickCount: 1,
-        },
-        sessionId
-      );
-      const aborted = await evaluate(`({
-        open: probe.el.open,
-        transform: probe.el.shadowRoot.querySelector('[part=base]').style.transform,
-        count: probe.state.events.length
-      })`);
-      check(
-        'Escape aborts drag',
-        aborted,
-        aborted.open &&
-          aborted.transform === 'translate(0px, 0px)' &&
-          aborted.count === eventsBeforeAbort
-      );
-      await key('Escape', 'Escape', 27);
-      const collapsed = await evaluate(`(async () => {
-        await probe.el.updateComplete;
-        const trigger = probe.el.shadowRoot.querySelector('[part="move-trigger"]');
-        await trigger.updateComplete;
-        return { open: probe.el.open, hidden: probe.el.shadowRoot.querySelector('[part="move-controls"]').hidden,
-          expanded: trigger.shadowRoot.querySelector('button').getAttribute('aria-expanded') };
-      })()`);
-      check(
-        'Escape collapses movement controls',
-        collapsed,
-        collapsed.open && collapsed.hidden && collapsed.expanded === 'false'
-      );
       await evaluate(`(probe.first.focus(), probe.setCancel(true))`);
       await key('Escape', 'Escape', 27);
       const veto = await evaluate(`({
@@ -508,10 +276,9 @@ try {
       await evaluate('new Promise(r => setTimeout(r, 100))');
       const small = await evaluate(`({
         fullscreen: probe.el.shadowRoot.querySelector('dialog').hasAttribute('data-fullscreen'),
-        controls: !!probe.el.shadowRoot.querySelector('[part=move-trigger]'),
         modal: probe.el.shadowRoot.querySelector('dialog').matches(':modal')
       })`);
-      check('width 639', small, small.fullscreen && !small.controls && small.modal);
+      check('width 639', small, small.fullscreen && small.modal);
       await send(
         'Emulation.setDeviceMetricsOverride',
         { width: 640, height: 800, deviceScaleFactor: 1, mobile: false },
@@ -520,14 +287,10 @@ try {
       await evaluate('new Promise(r => setTimeout(r, 100))');
       const boundary = await evaluate(`({
         fullscreen: probe.el.shadowRoot.querySelector('dialog').hasAttribute('data-fullscreen'),
-        controls: !!probe.el.shadowRoot.querySelector('[part=move-trigger]'),
+        modal: probe.el.shadowRoot.querySelector('dialog').matches(':modal'),
         transform: probe.el.shadowRoot.querySelector('[part=base]').style.transform
       })`);
-      check(
-        'width 640',
-        boundary,
-        !boundary.fullscreen && boundary.controls && boundary.transform === 'translate(0px, 0px)'
-      );
+      check('width 640', boundary, !boundary.fullscreen && boundary.modal && !boundary.transform);
     } catch (error) {
       failures++;
       console.error(`${framework} failed:`, error);

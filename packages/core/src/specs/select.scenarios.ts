@@ -18,7 +18,7 @@ export interface SelectScenario {
     disabled?: boolean;
     required?: boolean;
     invalid?: boolean;
-    helpText?: string;
+    helperText?: string;
     errorText?: string;
     name?: string;
   };

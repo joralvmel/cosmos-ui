@@ -132,7 +132,7 @@ const styles = css`
  * Labeled, multiline plain-text input with native browser constraints and form association.
  *
  * @tag cosm-textarea
- * @slot - No content slot; use `label`, `helpText` and `error` text properties.
+ * @slot - No content slot; use `label`, `helperText` and `errorText` text properties.
  * @csspart label - The visible or visually hidden label.
  * @csspart control - The visual textarea control.
  * @csspart textarea - The native multiline editable textarea.
@@ -163,8 +163,8 @@ export class CosmTextarea extends CosmElement {
     variant: { reflect: true },
     size: { reflect: true },
     placeholder: {},
-    helpText: { attribute: 'help-text' },
-    error: {},
+    helperText: { attribute: 'helper-text' },
+    errorText: { attribute: 'error-text' },
     invalid: { type: Boolean, reflect: true },
     required: { type: Boolean, reflect: true },
     disabled: { type: Boolean, reflect: true },
@@ -183,8 +183,8 @@ export class CosmTextarea extends CosmElement {
   declare variant: Props['variant'];
   declare size: Props['size'];
   declare placeholder: Props['placeholder'];
-  declare helpText: Props['helpText'];
-  declare error: Props['error'];
+  declare helperText: Props['helperText'];
+  declare errorText: Props['errorText'];
   declare invalid: Props['invalid'];
   declare required: Props['required'];
   declare disabled: Props['disabled'];
@@ -224,8 +224,8 @@ export class CosmTextarea extends CosmElement {
     this.variant = props.variant.default;
     this.size = props.size.default;
     this.placeholder = '';
-    this.helpText = '';
-    this.error = '';
+    this.helperText = '';
+    this.errorText = '';
     this.invalid = props.invalid.default;
     this.required = props.required.default;
     this.disabled = props.disabled.default;
@@ -471,10 +471,11 @@ export class CosmTextarea extends CosmElement {
     const value = this.value ?? '';
     const textarea = this.#textarea();
     const nativeInvalid = this.#showNativeError && !(textarea?.validity.valid ?? true);
-    const shownError = this.error || (nativeInvalid ? this.validationMessage : '');
-    const isInvalid = this.invalid || Boolean(this.error) || nativeInvalid;
+    const errorText = this.errorText?.trim() ? this.errorText : '';
+    const shownError = errorText || (nativeInvalid ? this.validationMessage : '');
+    const isInvalid = this.invalid || Boolean(errorText) || nativeInvalid;
     const describedBy = [
-      this.helpText ? `${this.#id}-help` : '',
+      this.helperText ? `${this.#id}-help` : '',
       shownError ? `${this.#id}-error` : '',
     ]
       .filter(Boolean)
@@ -507,8 +508,8 @@ export class CosmTextarea extends CosmElement {
         ></textarea>
       </div>
       ${
-        this.helpText
-          ? html`<span part="help" class="message" id=${`${this.#id}-help`}>${this.helpText}</span>`
+        this.helperText
+          ? html`<span part="help" class="message" id=${`${this.#id}-help`}>${this.helperText}</span>`
           : nothing
       }
       ${

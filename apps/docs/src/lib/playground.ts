@@ -44,27 +44,20 @@ export interface PlaygroundLabels {
   iconLoading?: string;
   iconError?: string;
   iconInvalid?: string;
-  iconLabelRequired?: string;
   iconGallery?: string;
   iconMore?: string;
   iconPreviewError?: string;
   iconCategory?: string;
   iconAllCategories?: string;
   iconPreviewSize?: string;
-  iconStyle?: string;
-  iconStroke?: string;
-  iconFill?: string;
+  iconColor?: string;
   iconInherited?: string;
-  iconOutline?: string;
-  iconFilled?: string;
-  iconFillNote?: string;
   iconSelected?: string;
   iconCategories?: Readonly<Record<string, string>>;
   highlightError?: string;
   advanced?: string;
   none?: string;
   customSize?: string;
-  customHeight?: string;
   textFieldInvalid?: string;
   iconButtonLabel?: string;
   iconButtonInvalid?: string;
@@ -90,14 +83,6 @@ export interface PlaygroundLabels {
   dialogConfirmationDescription?: string;
   dialogConfirmationAction?: string;
   dialogCancel?: string;
-  dialogMovement?: {
-    moveControlsLabel: string;
-    moveUpLabel: string;
-    moveDownLabel: string;
-    moveLeftLabel: string;
-    moveRightLabel: string;
-    moveCenterLabel: string;
-  };
   checkboxLabel?: string;
   textareaLabel?: string;
   textareaInvalid?: string;
@@ -106,8 +91,6 @@ export interface PlaygroundLabels {
   listboxLabel?: string;
   radioGroupLabel?: string;
   radioGroupExamples?: Record<string, string>;
-  radioGroupCustomSize?: string;
-  radioGroupSizeInvalid?: string;
   radioGroupInvalid?: string;
   listboxInvalid?: string;
   selectLabel?: string;
@@ -172,7 +155,7 @@ export interface PlaygroundController {
 }
 
 /**
- * Paints the generated snippets can express on every platform: `none`, `currentColor`, Cosmos color
+ * Colors the generated snippets can express on every platform: `currentColor`, Cosmos color
  * tokens (`var(--cosm-primary)` → `theme.colors.primary` on native) and plain hex/rgb/hsl/named
  * colors. Other CSS (custom variables, `color-mix()`, `oklch()`) would be invalid React Native code.
  */
@@ -180,8 +163,9 @@ export function isPortablePaint(value: string): boolean {
   const paint = value.trim();
   const token = /^var\(--cosm-([a-z0-9-]+)\)$/.exec(paint)?.[1];
   if (token !== undefined) return (semanticColors as readonly string[]).includes(token);
+  if (/^none$/i.test(paint)) return false;
   return (
-    /^(?:none|currentColor|[a-z]+|#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8}))$/i.test(paint) ||
+    /^(?:currentColor|[a-z]+|#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8}))$/i.test(paint) ||
     /^(?:rgba?|hsla?)\([0-9.,%\s/+-]+\)$/i.test(paint)
   );
 }
@@ -269,7 +253,6 @@ export function initPlayground(
   }
   if (contract.name === 'dialog') {
     values.closeLabel = labels.popoverCloseLabel ?? 'Close';
-    Object.assign(values, labels.dialogMovement);
   }
   if (contract.name === 'checkbox') {
     values.label = labels.checkboxLabel ?? 'Accept terms';
@@ -406,26 +389,6 @@ export function initPlayground(
     'startIcon',
     'endIcon',
   ]);
-  const customHeightLabel = element('label');
-  const radioGroup = contract.name === 'radio-group';
-  customHeightLabel.append(
-    element(
-      'span',
-      {},
-      radioGroup
-        ? (labels.radioGroupCustomSize ?? 'Custom indicator size (px)')
-        : (labels.customHeight ?? 'Custom minimum height')
-    )
-  );
-  const customHeight = element('input', {
-    type: 'number',
-    min: radioGroup ? '0' : '1',
-    step: 'any',
-    value: radioGroup ? '28' : '56',
-  });
-  if (radioGroup) customHeight.dataset.radioGroupCustomSize = '';
-  customHeightLabel.append(customHeight);
-  customHeightLabel.hidden = true;
   const referenceStatus = element('span', { role: 'status', 'aria-live': 'polite' });
   let referenceRequest = 0;
   const refreshControls: (() => void)[] = [];
@@ -444,23 +407,18 @@ export function initPlayground(
     if (contract.name === 'dialog' && spec.type === 'reference') continue;
     if (iconToolbar && name === 'size') continue;
     const paintLabel =
-      contract.name === 'icon' && name === 'stroke'
-        ? (labels.iconStroke ?? 'Outline color (stroke)')
-        : contract.name === 'icon' && name === 'fill'
-          ? (labels.iconFill ?? 'Fill color (fill)')
-          : name;
-    if (iconToolbar && (name === 'stroke' || name === 'fill')) {
+      contract.name === 'icon' && name === 'color' ? (labels.iconColor ?? 'Color') : name;
+    if (iconToolbar && name === 'color') {
       const color = select(
         paintLabel,
         [
           ['currentColor', labels.iconInherited ?? 'Inherited (currentColor)'],
-          ['none', labels.none ?? 'None'],
           ...semanticColors.map(
             token => [`var(--cosm-${token})`, `--cosm-${token}`] as [string, string]
           ),
         ],
         String(values[name]),
-        labels.none ?? 'None'
+        labels.iconInherited ?? 'Inherited (currentColor)'
       );
       color.control.dataset.prop = name;
       color.control.title = spec.description;
@@ -498,12 +456,9 @@ export function initPlayground(
       spec.type === 'union'
         ? spec.variants.flatMap(variant => (variant.type === 'enum' ? variant.values : []))
         : [];
-    const fieldSize =
-      (contract.name === 'text-field' || contract.name === 'listbox' || radioGroup) &&
-      name === 'size';
     const enumUnion =
       spec.type === 'union' && spec.variants.every(variant => variant.type === 'enum');
-    if (spec.type === 'string' || (spec.type === 'union' && !enumUnion && !fieldSize)) {
+    if (spec.type === 'string' || (spec.type === 'union' && !enumUnion)) {
       const control = element('cosm-text-field');
       control.classList.add('cosm-playground-text-control');
       control.label = paintLabel;
@@ -529,7 +484,7 @@ export function initPlayground(
     const label = element('label');
     label.append(element('span', {}, paintLabel));
     let control: HTMLInputElement | HTMLSelectElement | CosmSelect;
-    if (spec.type === 'enum' || spec.type === 'reference' || fieldSize || enumUnion) {
+    if (spec.type === 'enum' || spec.type === 'reference' || enumUnion) {
       const catalog =
         spec.type === 'reference' ? options.referenceCatalogs?.[spec.reference] : undefined;
       if (catalog?.preview) label.hidden = true;
@@ -565,9 +520,6 @@ export function initPlayground(
               ? (labels.selectValues?.[value] ?? value)
               : value,
         ]);
-      }
-      if (fieldSize) {
-        choicesWithLabels.push(['custom', labels.customSize ?? 'Custom']);
       }
       if (catalog) {
         const nativeSelect = element('select');
@@ -651,7 +603,7 @@ export function initPlayground(
           },
           `${choices.length} ${labels.iconResults ?? 'icons found'}`
         );
-        searchInput.helpText = results.textContent ?? '';
+        searchInput.helperText = results.textContent ?? '';
         const iconSelect = control as HTMLSelectElement;
         const gallery = element('div', {
           class: 'cosm-icon-gallery',
@@ -714,15 +666,6 @@ export function initPlayground(
         customSize.hidden = true;
         const sizeGroup = element('div', { class: 'cosm-icon-size' });
         sizeGroup.append(size.wrapper, customSize);
-        const style = select(
-          labels.iconStyle ?? 'Style',
-          [
-            ['outline', labels.iconOutline ?? 'Outline'],
-            ['filled', labels.iconFilled ?? 'Filled paths'],
-          ],
-          'outline'
-        );
-        style.control.dataset.iconStyle = '';
         const previewSize = () =>
           typeof values.size === 'number'
             ? values.size
@@ -735,9 +678,8 @@ export function initPlayground(
           const iconSize = previewSize();
           for (const icon of gallery.querySelectorAll('cosm-icon')) {
             icon.size = iconSize;
-            icon.fill = String(values.fill ?? 'none');
-            icon.stroke = String(values.stroke ?? 'currentColor');
-            icon.strokeWidth = Number(values.strokeWidth ?? 2);
+            icon.color = String(values.color ?? 'currentColor');
+            icon.variant = values.variant === 'filled' ? 'filled' : 'outline';
           }
         };
         refreshControls.push(() => {
@@ -748,7 +690,6 @@ export function initPlayground(
           size.control.value = custom ? 'custom' : value;
           customSize.hidden = !custom;
           if (custom) customSize.value = value;
-          style.control.value = values.fill === 'none' ? 'outline' : 'filled';
           paintPreviews();
         });
         size.control.addEventListener('cosm-change', event => {
@@ -758,10 +699,6 @@ export function initPlayground(
         });
         customSize.addEventListener('input', () => {
           controller.set('size', Number(customSize.value));
-        });
-        style.control.addEventListener('cosm-change', event => {
-          const value = (event as CustomEvent<{ value: string | null }>).detail.value;
-          if (value !== null) controller.set('fill', value === 'filled' ? 'currentColor' : 'none');
         });
         const appendPreviews = () => {
           const next = matches.slice(shown, shown + 24);
@@ -805,7 +742,7 @@ export function initPlayground(
           for (const item of matches)
             iconSelect.append(element('option', { value: item.name }, item.name));
           results.textContent = `${matches.length} ${labels.iconResults ?? 'icons found'}`;
-          searchInput.helpText = results.textContent;
+          searchInput.helperText = results.textContent;
           if (catalog.preview) {
             gallery.replaceChildren();
             shown = 0;
@@ -818,17 +755,11 @@ export function initPlayground(
         };
         searchInput.addEventListener('cosm-change', filter);
         category.control.addEventListener('cosm-change', filter);
-        catalogControls.append(searchInput, category.control, sizeGroup, style.control);
+        catalogControls.append(searchInput, category.control, sizeGroup);
         fieldset.append(
           catalogControls,
           results,
-          element('p', { class: 'cosm-icon-note', 'data-icon-selection': '' }),
-          element(
-            'p',
-            { class: 'cosm-icon-note' },
-            labels.iconFillNote ??
-              'Filled paths use SVG fill; this is not a designed solid icon set.'
-          )
+          element('p', { class: 'cosm-icon-note', 'data-icon-selection': '' })
         );
         if (catalog.preview) {
           appendPreviews();
@@ -853,18 +784,6 @@ export function initPlayground(
     } else {
       control = element('input', { type: spec.type === 'number' ? 'number' : 'text' });
       if (values[name] !== undefined) control.value = String(values[name]);
-      if (contract.name === 'icon' && name === 'strokeWidth') {
-        control.min = '0';
-        control.step = 'any';
-      }
-      if (contract.name === 'dialog' && name === 'maxWidth') {
-        control.min = '0';
-        control.step = 'any';
-        const widthControl = control;
-        refreshControls.push(() => {
-          widthControl.value = values[name] === undefined ? '' : String(values[name]);
-        });
-      }
     }
     control.dataset.prop = name;
     control.title = spec.description;
@@ -873,14 +792,6 @@ export function initPlayground(
         const selected = normalizeSelectValue(
           (event as CustomEvent<{ value: string | null }>).detail.value
         );
-        if (fieldSize) {
-          customHeightLabel.hidden = selected !== 'custom';
-          controller.set(
-            name,
-            selected === 'custom' ? Number(customHeight.value) : (selected ?? undefined)
-          );
-          return;
-        }
         const value =
           selected === null
             ? undefined
@@ -892,16 +803,6 @@ export function initPlayground(
         controller.set(name, value);
       });
       refreshControls.push(() => {
-        if (fieldSize) {
-          const current = String(values[name] ?? '');
-          control.value = control.items.some(option => option.value === current)
-            ? current
-            : 'custom';
-          customHeightLabel.hidden = control.value !== 'custom';
-          if (control.value === 'custom' && values[name] !== undefined)
-            customHeight.value = String(values[name]);
-          return;
-        }
         const current = String(values[name] ?? '');
         control.value =
           control.items.some(option => option.value === current) && current ? current : null;
@@ -910,14 +811,6 @@ export function initPlayground(
     } else {
       control.addEventListener('input', () => {
         const input = control;
-        if (fieldSize) {
-          customHeightLabel.hidden = control.value !== 'custom';
-          controller.set(
-            name,
-            control.value === 'custom' ? Number(customHeight.value) : control.value
-          );
-          return;
-        }
         const value =
           spec.type === 'boolean' && contract.states.some(state => state.prop === name)
             ? input.value === ''
@@ -945,11 +838,7 @@ export function initPlayground(
       else if (iconToolbar && name !== 'icon') iconToolbar.append(label);
       else fieldset.append(label);
     }
-    if (fieldSize) fieldset.append(customHeightLabel);
   }
-  customHeight.addEventListener('input', () => {
-    controller.set('size', Number(customHeight.value));
-  });
   if (contract.name === 'dialog') {
     const sample = select(
       labels.dialogSampleLabel ?? 'Example',
@@ -1279,8 +1168,8 @@ export function initPlayground(
           if (typeof next.label !== 'string' || !next.label.trim()) {
             throw new TypeError(labels.listboxInvalid ?? 'Enter a non-empty label.');
           }
-          if (typeof next.size !== 'string' && typeof next.size !== 'number') {
-            throw new TypeError(labels.listboxInvalid ?? 'Enter a positive option height.');
+          if (typeof next.size !== 'string') {
+            throw new TypeError(labels.listboxInvalid ?? 'Choose a semantic size.');
           }
           validateListboxSize(next.size);
           if (next.selectionMode !== 'single' && next.selectionMode !== 'multiple') {
@@ -1304,37 +1193,19 @@ export function initPlayground(
         }
       }
       if (contract.name === 'popover') {
-        const invalidGap =
-          name === 'gap' && !(typeof value === 'number' && Number.isFinite(value) && value >= 0);
-        const invalidLabel = name === 'closeLabel' && (typeof value !== 'string' || !value.trim());
-        if (invalidGap || invalidLabel) {
-          referenceStatus.textContent =
-            labels.popoverInvalid ?? 'Use a non-negative distance and a non-empty close label.';
+        if (name === 'closeLabel' && (typeof value !== 'string' || !value.trim())) {
+          referenceStatus.textContent = labels.popoverInvalid ?? 'Use a non-empty close label.';
           return;
         }
       }
       if (contract.name === 'dialog') {
-        const invalidWidth =
-          name === 'maxWidth' &&
-          value !== undefined &&
-          !(typeof value === 'number' && Number.isFinite(value) && value > 0);
-        const invalidLabel =
-          (name === 'closeLabel' ||
-            /^move(?:Controls|Up|Down|Left|Right|Center)Label$/.test(name)) &&
-          (typeof value !== 'string' || !value.trim());
-        if (invalidWidth || invalidLabel) {
-          referenceStatus.textContent =
-            labels.dialogInvalid ?? 'Use a positive maximum width and a non-empty close label.';
+        if (name === 'closeLabel' && (typeof value !== 'string' || !value.trim())) {
+          referenceStatus.textContent = labels.dialogInvalid ?? 'Use a non-empty close label.';
           return;
         }
       }
       if (contract.name === 'text-field' || contract.name === 'switch') {
-        const invalidSize =
-          name === 'size' &&
-          value !== 'sm' &&
-          value !== 'md' &&
-          value !== 'lg' &&
-          !(typeof value === 'number' && Number.isFinite(value) && value > 0);
+        const invalidSize = name === 'size' && value !== 'sm' && value !== 'md' && value !== 'lg';
         const actionLabels = ['clearLabel', 'revealPasswordLabel', 'hidePasswordLabel'];
         const invalidLabel =
           (name === 'label' || actionLabels.includes(name)) &&
@@ -1346,9 +1217,9 @@ export function initPlayground(
         if (invalidSize || invalidLabel || invalidLength) {
           referenceStatus.textContent =
             contract.name === 'switch'
-              ? (labels.switchInvalid ?? 'Use a non-empty label and a positive size.')
+              ? (labels.switchInvalid ?? 'Use a non-empty label and a semantic size.')
               : (labels.textFieldInvalid ??
-                'Enter a non-empty label or a valid positive size/length.');
+                'Enter a non-empty label, a semantic size or a valid length.');
           return;
         }
         referenceStatus.textContent = '';
@@ -1374,35 +1245,26 @@ export function initPlayground(
         referenceStatus.textContent = '';
       }
       if (contract.name === 'icon') {
-        const label = name === 'label' ? value : values.label;
-        const decorative = name === 'decorative' ? value : values.decorative;
-        if (decorative === false && (typeof label !== 'string' || !label.trim())) {
-          referenceStatus.textContent =
-            labels.iconLabelRequired ?? 'Enter a label before making the icon informative.';
-          return;
-        }
         const invalidSize =
           name === 'size' &&
           !(typeof value === 'number' && Number.isFinite(value) && value > 0) &&
           value !== 'sm' &&
           value !== 'md' &&
           value !== 'lg';
-        const invalidWidth =
-          name === 'strokeWidth' &&
-          !(typeof value === 'number' && Number.isFinite(value) && value >= 0);
-        const invalidPaint =
-          (name === 'stroke' || name === 'fill') &&
+        const invalidColor =
+          name === 'color' &&
           (typeof value !== 'string' ||
             !value.trim() ||
             /url\s*\(|javascript:|[;{}\\]/i.test(value) ||
-            [...value].some(character => character.charCodeAt(0) < 32) ||
+            [...value].some(
+              character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127
+            ) ||
             !isPortablePaint(value) ||
             (typeof CSS !== 'undefined' &&
               typeof CSS.supports === 'function' &&
-              !CSS.supports('fill', value)));
-        if (invalidSize || invalidWidth || invalidPaint) {
-          referenceStatus.textContent =
-            labels.iconInvalid ?? 'Enter a valid size, stroke width or paint.';
+              !CSS.supports('color', value)));
+        if (invalidSize || invalidColor) {
+          referenceStatus.textContent = labels.iconInvalid ?? 'Enter a valid size or color.';
           return;
         }
         referenceStatus.textContent = '';
@@ -1419,7 +1281,7 @@ export function initPlayground(
             validateSize(value, 'RadioGroup');
           } catch (error) {
             if (!(error instanceof TypeError)) throw error;
-            referenceStatus.textContent = labels.radioGroupSizeInvalid ?? error.message;
+            referenceStatus.textContent = error.message;
             return;
           }
         }

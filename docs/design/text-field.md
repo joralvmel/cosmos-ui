@@ -14,9 +14,8 @@ verification matrix and explicitly deferred checks below preserved as unverified
 - Support only `text`, `email`, `password`, `tel`, `url` and `search`; this is not a number field,
   date field, multiline control or textarea.
 - Use an outlined variant by default and also support filled.
-- Support `sm`, `md` (default), `lg`, and a positive finite custom minimum editable-control height.
-  Custom heights are CSS pixels on web and logical units on native. Label and help/error text are
-  outside that height. Icons and text scale independently; the control grows with font scaling.
+- Support `sm`, `md` (default) and `lg`. Label and helper/error text are outside the control
+  height. Icons and text scale independently; the control grows with font scaling.
   Native touch targets remain at least 44 logical units, even if a smaller custom height is asked
   for.
 - Use a required text label above the control, with an opt-in visually hidden label. Show help and
@@ -39,6 +38,12 @@ described by ADR 0005; no global icon registry or catalog is introduced.
 
 ## Public API
 
+> **API cleanup (form controls).** `helpText` and `error` are now `helperText` and `errorText`; a
+> nonempty trimmed `errorText` also marks the field invalid. `size` is `sm`, `md` or `lg` only.
+> `iconFocusScope`, the focus-specific icon color hooks and native `appearance.startIconFocusColor` /
+> `endIconFocusColor` were removed; normal icon colors remain. Historical notes below describe the
+> earlier API. See [component API cleanup](component-api-cleanup.md).
+
 | Prop | Type / default | Contract and platform behavior |
 | --- | --- | --- |
 | `label` | required `string` | Accessible name, rendered above the control. |
@@ -47,11 +52,11 @@ described by ADR 0005; no global icon registry or catalog is introduced.
 | `defaultValue` | `string`, `''` | Initial autonomous value. Web form reset returns to this value. |
 | `type` | `text \| email \| password \| tel \| url \| search`, `text` | Web uses the corresponding input type; native maps to keyboard, autofill and secure-entry behavior supported by the platform. |
 | `variant` | `outlined \| filled`, `outlined` | Visual treatment only. |
-| `size` | `sm \| md \| lg \| number`, `md` | Semantic sizes or a positive finite minimum editable-control height. |
+| `size` | `sm \| md \| lg`, `md` | Small, medium or large editable control. |
 | `placeholder` | `string` | Hint only; never a replacement for the label. |
-| `helpText` | `string` | Optional supporting text below the control. |
-| `error` | `string` | Optional externally supplied error text below the control. |
-| `invalid` | `boolean`, `false` | External invalid state, independent of browser constraints. |
+| `helperText` | `string` | Optional supporting text below the control. |
+| `errorText` | `string` | Optional consumer-localized error text below the control; a nonempty trimmed value also marks the field invalid. |
+| `invalid` | `boolean`, `false` | External invalid state when the visible error is supplied elsewhere, independent of browser constraints. |
 | `required` | `boolean`, `false` | Exposes required semantics; web also participates in native HTML constraint validation. |
 | `disabled` | `boolean`, `false` | Disables editing and interaction; web follows fieldset disabledness and excludes the value from form submission. |
 | `readOnly` | `boolean`, `false` | Prevents editing but remains focusable and form-submittable on web. |
@@ -61,7 +66,6 @@ described by ADR 0005; no global icon registry or catalog is introduced.
 | `autoComplete` | `string` | Consumer-provided completion/autofill hint, mapped to platform-supported attributes. |
 | `inputMode` | `none \| text \| decimal \| numeric \| tel \| search \| email \| url` | Input/keyboard hint, not a change to the supported text-field types. |
 | `startIcon`, `endIcon` | `IconDefinition` | Optional structured decorative icons on either side of the editable text. |
-| `iconFocusScope` | `control \| input`, `control` | Scope for optional icon focus colors: input plus clear/reveal buttons, or input alone. No effect without configured focus colors. |
 | `prefix`, `suffix` | `string` | Optional non-interactive text decorations at the start/end of the editable text. |
 | `clearable` | `boolean`, `false` | Opts into a clear action when there is text and the field is editable. |
 | `clearLabel` | `string` | Required by consumers when `clearable` is enabled; localized accessible name for the clear action. |
@@ -95,7 +99,7 @@ changes the value. Disabled and read-only states suppress editing, clear and rev
   participates in reset and state restoration, and exposes native validity/reporting APIs.
 - Autonomous web reset restores `defaultValue`; controlled reset proposes that value and waits for
   the owner. Native form validity supplies browser-localized messages for `required`, input `type`,
-  `pattern` and length constraints after blur or form submission. An explicit `invalid`/`error`
+  `pattern` and length constraints after blur or form submission. An explicit `invalid`/`errorText`
   remains consumer-owned and is not replaced by a business-rule validator.
 - Angular's wrapper implements `ControlValueAccessor`: touched on blur, reset, disabled state and
   `updateOn: 'blur'` are wrapper integration behavior; value ownership remains defined by the
@@ -126,11 +130,13 @@ component styles/theme values for the same visual roles.
 | `--cosm-text-field-focus` | Visible focus indicator |
 | `--cosm-text-field-radius` | Control corner radius |
 | `--cosm-text-field-start-icon-color` | Start icon only, excluding prefix |
-| `--cosm-text-field-start-icon-focus-color` | Optional start icon focus override |
 | `--cosm-text-field-end-icon-color` | End icon only, excluding suffix and actions |
-| `--cosm-text-field-end-icon-focus-color` | Optional end icon focus override |
 
 ### Approved icon color extension
+
+> Superseded in part: the form-control API cleanup removed the focus-color hooks, native
+> `startIconFocusColor` / `endIconFocusColor` and `iconFocusScope`. Only the normal start/end icon
+> colors remain.
 
 The maintainer approved four independent optional visual hooks, keeping structured IconDefinition
 rendering rather than adding slots or custom child composition. Web/React/Angular use the CSS

@@ -25,7 +25,11 @@ const panelFirst = (el: CosmPopover) =>
 
 async function setup(
   props: Record<string, unknown> = {},
-  fixture: { panelHasFocusableContent?: boolean; triggerFocusable?: boolean } = {}
+  fixture: {
+    panelHasFocusableContent?: boolean;
+    triggerFocusable?: boolean;
+    focusStart?: 'trigger' | 'panel';
+  } = {}
 ) {
   const host = document.createElement('div');
   const el = document.createElement('cosm-popover') as CosmPopover;
@@ -42,7 +46,8 @@ async function setup(
   document.body.append(host);
   localHosts.push(host);
   await el.updateComplete;
-  if (!(el.open && el.initialFocus)) triggerButton.focus();
+  if (fixture.focusStart === 'panel') panelFirst(el)?.focus();
+  else triggerButton.focus();
   return el;
 }
 
@@ -156,7 +161,6 @@ describe('cosm-popover: shared scenarios', () => {
       const active = document.activeElement;
       if (scenario.expected.focus === 'trigger') expect(active).toBe(trigger(el));
       if (scenario.expected.focus === 'panel-first') expect(active).toBe(panelFirst(el));
-      if (scenario.expected.focus === 'panel') expect(el.shadowRoot?.activeElement).toBe(panel(el));
       if (scenario.expected.focus === 'outside') expect(active).toBe(document.activeElement);
       if (scenario.expected.focus === 'unmanaged') expect(active).not.toBe(trigger(el));
     });
@@ -430,14 +434,15 @@ describe('cosm-popover: revised interactions', () => {
     expect(el.open).toBe(false);
   });
 
-  it('uses the real IconButton for trigger state, initial close focus and focus restoration', async () => {
-    const el = await setup({ closable: true, initialFocus: true });
+  it('uses the real IconButton for trigger state, keeps opening focus and restores from close', async () => {
+    const el = await setup({ closable: true });
     const iconButton = document.createElement('cosm-icon-button');
     iconButton.label = 'Information';
     iconButton.slot = 'trigger';
     trigger(el).replaceWith(iconButton);
     await iconButton.updateComplete;
     await new Promise(resolve => setTimeout(resolve, 0));
+    iconButton.focus();
     iconButton.click();
     await el.updateComplete;
     const close = el.shadowRoot?.querySelector('cosm-icon-button');
@@ -445,6 +450,9 @@ describe('cosm-popover: revised interactions', () => {
     expect(iconButton.shadowRoot?.querySelector('button')?.getAttribute('aria-expanded')).toBe(
       'true'
     );
+    expect(document.activeElement).toBe(iconButton);
+    expect(el.shadowRoot?.activeElement).toBeNull();
+    close?.focus();
     expect(el.shadowRoot?.activeElement).toBe(close);
     close?.click();
     await el.updateComplete;
@@ -456,7 +464,7 @@ describe('cosm-popover: revised interactions', () => {
   });
 
   it('keeps focus opening non-modal, Escape dismisses until focus leaves and touch does not hover', async () => {
-    const el = await setup({ triggerMode: 'hover', initialFocus: true });
+    const el = await setup({ triggerMode: 'hover' });
     await el.updateComplete;
     expect(el.open).toBe(true);
     expect(document.activeElement).toBe(trigger(el));
@@ -480,7 +488,7 @@ describe('cosm-popover: revised interactions', () => {
   });
 
   it('allows slow traversal across a large gap and closes only after pointer and focus leave', async () => {
-    const el = await setup({ triggerMode: 'hover', gap: 120 });
+    const el = await setup({ triggerMode: 'hover' });
     trigger(el).blur();
     const surface = panel(el);
     if (!surface) throw new Error('Missing panel');
@@ -512,8 +520,8 @@ describe('cosm-popover: revised interactions', () => {
     expect(el.open).toBe(false);
   });
 
-  it('measures gap to the arrow tip, follows panel colors and hides invalid pointers', async () => {
-    const el = await setup({ open: true, gap: 20, arrow: true, flip: false, shift: false });
+  it('uses the space-sm distance to the arrow tip, follows panel colors and hides invalid pointers', async () => {
+    const el = await setup({ open: true, arrow: true });
     const surface = panel(el);
     if (!surface) throw new Error('Missing panel');
     trigger(el).getBoundingClientRect = () => new DOMRect(100, 100, 40, 20);
@@ -521,15 +529,14 @@ describe('cosm-popover: revised interactions', () => {
     surface.style.backgroundColor = 'rgb(20, 30, 40)';
     surface.style.borderColor = 'rgb(90, 100, 110)';
     window.dispatchEvent(new Event('resize'));
-    expect(surface.style.top).toBe('148px');
+    expect(surface.style.top).toBe('136px');
     const arrow = el.shadowRoot?.querySelector<SVGSVGElement>('[part="arrow"]');
     expect(arrow?.style.display).not.toBe('none');
     expect(arrow?.querySelector('path')?.getAttribute('fill')).toBe('rgb(20, 30, 40)');
     expect(arrow?.querySelector('path')?.getAttribute('stroke')).toBe('rgb(90, 100, 110)');
-    el.gap = 0;
     el.arrow = false;
     await el.updateComplete;
-    expect(surface.style.top).toBe('120px');
+    expect(surface.style.top).toBe('128px');
     el.arrow = true;
     el.align = 'start';
     trigger(el).getBoundingClientRect = () => new DOMRect(100, 100, 2, 20);

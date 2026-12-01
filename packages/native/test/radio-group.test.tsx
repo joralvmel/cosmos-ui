@@ -121,13 +121,35 @@ describe('RadioGroup (native): contract drift', () => {
 });
 
 describe('RadioGroup (native)', () => {
+  it('ignores whitespace-only errorText while invalid stays independent', async () => {
+    Object.assign(Platform, { OS: 'web' });
+    const props = {
+      label: 'Contact method',
+      options: radioGroupScenarioOptions,
+      testID: 'subject',
+    };
+    const group = () => container?.querySelector('[data-testid="subject"]');
+    await render(<RadioGroup {...props} errorText="   " />);
+    expect(group()?.hasAttribute('aria-invalid')).toBe(false);
+    expect(group()?.hasAttribute('aria-describedby')).toBe(false);
+    expect(container?.querySelector('[aria-live="polite"]')).toBeNull();
+    await rerender(<RadioGroup {...props} invalid errorText="   " />);
+    expect(group()?.getAttribute('aria-invalid')).toBe('true');
+    expect(container?.querySelector('[aria-live="polite"]')).toBeNull();
+    await rerender(<RadioGroup {...props} errorText="Choose a contact method." />);
+    expect(group()?.getAttribute('aria-invalid')).toBe('true');
+    expect(container?.querySelector('[aria-live="polite"]')?.textContent).toBe(
+      'Choose a contact method.'
+    );
+  });
+
   it('exposes radiogroup/radio semantics and 44-point option targets', async () => {
     const subject = await render(
       <RadioGroup
         label="Contact method"
         options={radioGroupScenarioOptions}
         required
-        helpText="Choose one contact method."
+        helperText="Choose one contact method."
         testID="subject"
       />
     );

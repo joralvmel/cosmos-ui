@@ -13,5 +13,9 @@ Act as the `component-builder` agent ([definition](../agents/component-builder.a
 
 Follow the [component workflow](../../docs/conventions/component-workflow.md): research first,
 then present feature/design recommendations and ask for scope approval before generation or
-contract edits. Implement and test the accepted scope, create a local commit, and wait for user
+contract edits. Propose the API under the [component API design](../../docs/conventions/component-api.md)
+with a short rationale per prop, event, slot, part and custom property (consumer need, why
+existing props/slots/parts/custom properties/tokens are insufficient, accessibility/platform
+impact); use the shared vocabulary and avoid implementation or styling knobs.
+Implement and test the accepted scope, create a local commit, and wait for user
 validation before any push/PR. Do not treat the initial request as acceptance of unseen changes.

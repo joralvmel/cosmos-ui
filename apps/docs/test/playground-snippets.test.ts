@@ -28,7 +28,7 @@ describe('composed playground snippets', () => {
       for (const controlled of [undefined, false, true]) {
         const snippets = playgroundSnippets(
           dialogContract,
-          { open: controlled, presentation: 'fullscreen', maxWidth: 480 },
+          { open: controlled, presentation: 'fullscreen', size: 'lg' },
           'Review the details.'
         );
         for (const platform of ['html', 'react', 'angular', 'native'] as const) {

@@ -21,10 +21,24 @@ describe('text-field contract', () => {
       values: ['text', 'email', 'password', 'tel', 'url', 'search'],
     });
     expect(textFieldContract.props.size).toMatchObject({
-      type: 'union',
+      type: 'enum',
       default: 'md',
-      variants: [{ type: 'enum', values: ['sm', 'md', 'lg'] }, { type: 'number' }],
+      values: ['sm', 'md', 'lg'],
     });
+  });
+
+  it('uses the shared form-field vocabulary without focus-scope styling props', () => {
+    const names = propNames(textFieldContract, 'web');
+    expect(names).toEqual(expect.arrayContaining(['helperText', 'errorText', 'invalid']));
+    expect(names).not.toEqual(expect.arrayContaining(['helpText']));
+    expect(names).not.toContain('error');
+    expect(names).not.toContain('iconFocusScope');
+    expect(Object.keys(textFieldContract.cssProperties)).not.toContain(
+      '--cosm-text-field-start-icon-focus-color'
+    );
+    expect(Object.keys(textFieldContract.cssProperties)).not.toContain(
+      '--cosm-text-field-end-icon-focus-color'
+    );
   });
 
   it('maps proposals and submit requests to each platform', () => {
@@ -83,10 +97,11 @@ describe('getTextFieldState', () => {
     );
   });
 
-  it('treats external invalid state and error text as invalid', () => {
-    expect(getTextFieldState({ error: 'Required' }).invalid).toBe(true);
+  it('treats external invalid state and nonempty trimmed error text as invalid', () => {
+    expect(getTextFieldState({ errorText: 'Required' }).invalid).toBe(true);
     expect(getTextFieldState({ invalid: true }).invalid).toBe(true);
-    expect(getTextFieldState({ error: '' }).invalid).toBe(false);
+    expect(getTextFieldState({ errorText: '' }).invalid).toBe(false);
+    expect(getTextFieldState({ errorText: '   ' }).invalid).toBe(false);
   });
 });
 

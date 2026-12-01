@@ -34,28 +34,34 @@ permitir de nuevo las solicitudes de cierre.
 
 `presentation` permite elegir entre `standard` y `fullscreen`. La presentación estándar se adapta
 al contenido, con el límite del espacio disponible y de `size`: `sm` hasta 400, `md` (por defecto)
-hasta 640 y `lg` hasta 960 píxeles CSS o unidades lógicas nativas. Un `maxWidth` positivo
-proporcionado explícitamente prevalece sobre `size`; borra su valor en el Playground para volver al
-tamaño nominal. `fullWidth` ocupa la anchura disponible hasta ese máximo.
+hasta 640 y `lg` hasta 960 píxeles CSS o unidades lógicas nativas. El diálogo siempre aparece
+centrado.
 
 La presentación a pantalla completa ocupa la ventana disponible o el área segura nativa.
 `responsiveFullscreen` cambia a pantalla completa por debajo de 640 píxeles CSS o unidades
 lógicas; la pantalla completa explícita tiene prioridad. El cuerpo largo se desplaza; el título y
 las acciones permanecen visibles cuando el espacio lo permite.
 
-Con `movable`, arrastra un diálogo estándar desde el espacio no interactivo de la cabecera o abre
-los controles compactos de movimiento para desplazarlo o centrarlo sin arrastrar. El movimiento
-queda dentro de la ventana disponible o del área segura. En pantalla completa no se mueve; al
-volver a abrir, entrar en pantalla completa o desactivar el movimiento se centra. Traduce las
-etiquetas del grupo y de sus botones, además de `closeLabel`.
+### Anchura personalizada
 
-En cada eje, las posiciones alcanzables son múltiplos de 16 píxeles CSS o unidades lógicas desde
-el centro, además de los límites exactos. Durante el arrastre el movimiento es libre; al soltar,
-la posición se ajusta al valor alcanzable más cercano y, en caso de empate, al menor. Los botones
-de dirección avanzan al siguiente valor alcanzable, incluidos los límites; el botón de centrado
-elige cero limitado a los extremos. Al cambiar la ventana, el área segura o la superficie se
-vuelve a ajustar la posición. Cancelar un arrastre restaura la posición inicial; en web, Escape
-durante el arrastre lo cancela sin cerrar el diálogo.
+Usa `size` para las anchuras estándar. Para otras anchuras:
+
+- **Web:** define `--cosm-dialog-max-width` para sustituir el máximo estándar (por defecto, el
+  valor de `size`) y aplica `width: 100%` a `::part(base)` para ocupar la anchura disponible hasta
+  ese máximo. La superficie nunca supera la ventana.
+
+  ```css
+  cosm-dialog.wide {
+    --cosm-dialog-max-width: 720px;
+  }
+  cosm-dialog.wide::part(base) {
+    width: 100%;
+  }
+  ```
+
+- **Nativo:** pasa un `style` a la superficie, que se aplica después de los valores por defecto;
+  por ejemplo, `style={{ maxWidth: 720 }}` o `style={{ width: '100%' }}`. Un `maxWidth` numérico
+  sigue limitado a la ventana disponible.
 
 La superficie web ofrece las partes y propiedades CSS indicadas más abajo. Traduce `closeLabel`
 para el IconButton de cierre integrado; su X es decorativa. En nativo, `title`, `description` y
@@ -80,8 +86,7 @@ directamente.
 ## Accesibilidad
 
 - Proporciona un título descriptivo y usa la descripción opcional para texto explicativo breve.
-  Pon nombres accesibles a los controles y traduce los controles integrados de cierre y
-  movimiento. Los botones de movimiento ofrecen una alternativa sin arrastre.
+  Pon nombres accesibles a los controles y traduce el control de cierre integrado.
 - En web, el foco entra en el diálogo y Tab y Shift+Tab permanecen dentro. Al cerrar, vuelve al
   control que lo abrió o a una alternativa lógica disponible. Se pueden personalizar los destinos
   del foco inicial y de retorno.

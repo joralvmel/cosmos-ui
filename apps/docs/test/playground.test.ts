@@ -268,11 +268,12 @@ describe('Playground', () => {
     expect(dialog.open).toBe(false);
     controller.set('open', false);
     controller.set('presentation', 'fullscreen');
-    controller.set('maxWidth', 480);
+    controller.set('size', 'lg');
     for (const platform of ['html', 'react', 'angular', 'native'] as const) {
       const code = controller.code(platform);
       expect(code).toContain('fullscreen');
-      expect(code).toContain('480');
+      expect(code).toContain('lg');
+      expect(code).not.toMatch(/movable|max-?width|full-?width/i);
       expect(code).toContain('requestOpen()');
       expect(code).toContain('requestClose()');
     }
@@ -295,8 +296,6 @@ describe('Playground', () => {
     expect(replacement.open).toBe(true);
     expect(replacement.returnFocusTarget).toBe(opener);
     expect(replacement.initialFocusTarget).toBe(initial);
-    controller.set('maxWidth', -1);
-    expect(replacement.maxWidth).toBe(480);
     controller.set('closeLabel', ' ');
     expect(replacement.closeLabel).toBe('Close');
     const long = root.querySelector<CosmCheckbox>('[data-dialog-long]');
@@ -305,7 +304,7 @@ describe('Playground', () => {
     expect(body.textContent?.length).toBeGreaterThan(100);
   });
 
-  it('localizes Dialog movement and exercises sizing and composed examples', async () => {
+  it('exercises Dialog sizing and composed examples', async () => {
     const root = document.createElement('div');
     root.innerHTML = `<cosm-button data-dialog-open>Abrir</cosm-button>
       <cosm-dialog data-playground-target>
@@ -329,42 +328,24 @@ describe('Playground', () => {
         dialogConfirmationTitle: 'Confirmar cambio',
         dialogConfirmationAction: 'Confirmar',
         dialogCancel: 'Cancelar',
-        dialogMovement: {
-          moveControlsLabel: 'Mover diálogo',
-          moveUpLabel: 'Mover arriba',
-          moveDownLabel: 'Mover abajo',
-          moveLeftLabel: 'Mover a la izquierda',
-          moveRightLabel: 'Mover a la derecha',
-          moveCenterLabel: 'Centrar diálogo',
-        },
       },
       themes: [],
     });
     await target.updateComplete;
     await opener.updateComplete;
-    expect(target.moveControlsLabel).toBe('Mover diálogo');
-    expect(target.moveUpLabel).toBe('Mover arriba');
-    expect(target.maxWidth).toBeUndefined();
+    expect(root.querySelector('[data-prop="maxWidth"], [data-prop="fullWidth"]')).toBeNull();
+    expect(root.querySelector('[data-prop^="move"], [data-prop="movable"]')).toBeNull();
     controller.set('size', 'lg');
-    controller.set('fullWidth', true);
     controller.set('responsiveFullscreen', true);
-    controller.set('movable', true);
-    controller.set('maxWidth', 520);
     await target.updateComplete;
     expect(target.size).toBe('lg');
-    expect(target.fullWidth).toBe(true);
     expect(target.responsiveFullscreen).toBe(true);
-    expect(target.movable).toBe(true);
     for (const platform of ['html', 'react', 'angular', 'native'] as const) {
-      expect(controller.code(platform)).toContain('Mover arriba');
-      expect(controller.code(platform)).toContain('520');
+      expect(controller.code(platform)).toContain('lg');
+      expect(controller.code(platform)).not.toMatch(
+        /movable|move(?:Controls|Up|Down|Left|Right|Center)Label|max-?width|full-?width/i
+      );
     }
-    controller.set('maxWidth', undefined);
-    await target.updateComplete;
-    expect(target.maxWidth).toBeUndefined();
-    expect(root.querySelector<HTMLInputElement>('[data-prop="maxWidth"]')?.value).toBe('');
-    controller.set('moveUpLabel', ' ');
-    expect(target.moveUpLabel).toBe('Mover arriba');
 
     const sample = root.querySelector<CosmSelect>('[data-dialog-sample]');
     if (!sample) throw new Error('Missing example selector');
@@ -528,11 +509,11 @@ describe('Playground', () => {
       expect(controller.code(platform)).toContain('Activar notificaciones');
     }
 
-    controller.set('size', 27);
+    controller.set('size', 'lg');
     controller.set('checked', false);
-    expect(controller.code('html')).toContain('size="27"');
-    expect(controller.code('react')).toContain('size={27}');
-    expect(controller.code('angular')).toContain('[size]="27"');
+    expect(controller.code('html')).toContain('size="lg"');
+    expect(controller.code('react')).toContain('size="lg"');
+    expect(controller.code('angular')).toContain('size="lg"');
     expect(controller.code('native')).not.toMatch(/\b(?:size|name|value)=/);
     expect(controller.code('native')).toContain('checked={false}');
     const invalid = root.querySelector<CosmSwitch>('cosm-switch[data-prop="invalid"]');
@@ -553,28 +534,24 @@ describe('Playground', () => {
     await activateSwitch(disabled);
     await target.updateComplete;
     expect(target.disabled).toBe(false);
-    const size = root.querySelector<CosmTextField>('cosm-text-field[data-prop="size"]');
-    if (!size) throw new Error('Missing Switch size editor');
-    await editTextField(size, '0');
-    await size.updateComplete;
-    expect(size.value).toBe('27');
-    expect(target.size).toBe(27);
-    await editTextField(size, '31');
+    const size = root.querySelector<CosmSelect>('cosm-select[data-prop="size"]');
+    if (!size) throw new Error('Missing Switch size select');
+    expect(size.items.map(item => item.value)).toEqual(['sm', 'md', 'lg']);
+    proposeSelect(size, 'sm');
     await target.updateComplete;
-    expect(target.size).toBe(31);
-    expect(controller.code('react')).toContain('size={31}');
-    controller.set('size', 27);
-    for (const invalid of [0, -1, Number.POSITIVE_INFINITY, 'wide']) {
+    expect(target.size).toBe('sm');
+    expect(controller.code('react')).toContain('size="sm"');
+    for (const invalid of [0, 27, Number.POSITIVE_INFINITY, 'wide']) {
       controller.set('size', invalid);
-      expect(target.size).toBe(27);
-      expect(root.textContent).toContain('non-empty label and a positive size');
+      expect(target.size).toBe('sm');
+      expect(root.textContent).toContain('non-empty label and a semantic size');
     }
     controller.set('label', '');
     expect(target.label).toBe('Activar notificaciones');
-    controller.set('size', 'sm');
+    controller.set('size', 'lg');
     await target.updateComplete;
-    expect(target.size).toBe('sm');
-    expect(root.textContent).not.toContain('non-empty label and a positive size');
+    expect(target.size).toBe('lg');
+    expect(root.textContent).not.toContain('non-empty label and a semantic size');
   });
 
   it('initializes the checkbox with a localized accessible label in the preview and snippets', async () => {
@@ -625,14 +602,11 @@ describe('Playground', () => {
     });
     const size = root.querySelector<CosmSelect>('[data-prop="size"]');
     if (!size) throw new Error('Missing indicator size control');
-    proposeSelect(size, 'custom');
-    const custom = root.querySelector<HTMLInputElement>('[data-radio-group-custom-size]');
-    if (!custom) throw new Error('Missing custom size control');
-    custom.value = '27.5';
-    custom.dispatchEvent(new Event('input'));
-    custom.value = '0';
-    custom.dispatchEvent(new Event('input'));
-    expect(controller.values.size).toBe(27.5);
+    expect(size.items.map(item => item.value)).toEqual(['sm', 'md', 'lg']);
+    expect(root.querySelector('[data-radio-group-custom-size]')).toBeNull();
+    proposeSelect(size, 'lg');
+    controller.set('size', 27.5);
+    expect(controller.values.size).toBe('lg');
     controller.set('options', 'plans');
     controller.set('defaultValue', 'plus');
     controller.set('value', 'premium');
@@ -645,18 +619,18 @@ describe('Playground', () => {
     await frequency?.updateComplete;
     expect(frequency?.value).toBeNull();
     expect(frequency?.defaultValue).toBeUndefined();
-    expect(frequency?.size).toBe(27.5);
-    expect(frequency?.getAttribute('size')).toBe('27.5');
+    expect(frequency?.size).toBe('lg');
+    expect(frequency?.getAttribute('size')).toBe('lg');
     expect(
       root
         .querySelector<CosmSelect>('[data-prop="value"]')
         ?.items.some(item => item.value === 'premium')
     ).toBe(false);
     expect(controller.code('native')).toContain('options={frequency}');
-    expect(controller.code('native')).toContain('size={27.5}');
+    expect(controller.code('native')).toContain('size="lg"');
   });
 
-  it('resolves collection controls, ownership and numeric sizes in the listbox preview', async () => {
+  it('resolves collection controls, ownership and semantic sizes in the listbox preview', async () => {
     const root = document.createElement('div');
     const target = document.createElement('cosm-listbox');
     target.dataset.playgroundTarget = '';
@@ -677,14 +651,14 @@ describe('Playground', () => {
     });
     controller.set('selectionMode', 'multiple');
     controller.set('selectedValues', 'apple-cherry');
-    controller.set('size', 57);
+    controller.set('size', 'lg');
     const current = root.querySelector('cosm-listbox');
     if (!current) throw new Error('Missing remounted Listbox');
     await current.updateComplete;
     expect(current.selectedValues).toEqual(['apple', 'cherry']);
-    expect(current.size).toBe(57);
+    expect(current.size).toBe('lg');
     expect(controller.code('html')).toContain('element.selectedValues = appleCherry;');
-    expect(controller.code('react')).toContain('size={57}');
+    expect(controller.code('react')).toContain('size="lg"');
     controller.set('selectionMode', 'single');
     expect(controller.values.selectionMode).toBe('multiple');
     expect(root.querySelector('[role="status"]')?.textContent).toBeTruthy();
@@ -697,8 +671,8 @@ describe('Playground', () => {
     expect(controller.code('native')).not.toContain('selectedValues={');
     controller.set('locale', '');
     expect(controller.values.locale).toBeUndefined();
-    controller.set('size', 0);
-    expect(controller.values.size).toBe(57);
+    controller.set('size', 57);
+    expect(controller.values.size).toBe('lg');
   });
 
   it('resolves Select collections, labels and controlled values across platform snippets', async () => {
@@ -751,7 +725,7 @@ describe('Playground', () => {
     expect(root.querySelector('[role="status"]')?.textContent).toContain('non-empty label');
   });
 
-  it('validates popover spacing and close labels before updating the preview', async () => {
+  it('validates popover close labels and omits removed positioning controls', async () => {
     const root = document.createElement('div');
     const target = document.createElement('cosm-popover');
     target.dataset.playgroundTarget = '';
@@ -764,16 +738,16 @@ describe('Playground', () => {
       themes: [],
       storage: { getItem: () => null, setItem: () => {} },
     });
+    for (const name of ['gap', 'flip', 'shift', 'initialFocus', 'restoreFocus']) {
+      expect(root.querySelector(`[data-prop="${name}"]`), name).toBeNull();
+    }
     controller.set('closable', true);
     controller.set('arrow', true);
-    controller.set('gap', 0);
     await target.updateComplete;
-    expect(target.gap).toBe(0);
     expect(target.closeLabel).toBe('Cerrar');
-    expect(controller.code('react')).toContain('gap={0}');
-    controller.set('gap', -1);
+    expect(controller.code('react')).toContain('arrow');
+    expect(controller.code('react')).not.toContain('gap=');
     controller.set('closeLabel', ' ');
-    expect(target.gap).toBe(0);
     expect(target.closeLabel).toBe('Cerrar');
     expect(root.textContent).toContain('non-empty close label');
   });
@@ -921,8 +895,8 @@ describe('Playground', () => {
     const category = root.querySelector<CosmSelect>('[data-icon-category]');
     const searchInput = root.querySelector<CosmTextField>('[data-icon-search]');
     const size = root.querySelector<CosmSelect>('[data-icon-size]');
-    const style = root.querySelector<CosmSelect>('[data-icon-style]');
-    if (!category || !searchInput || !size || !style) throw new Error('Missing catalog controls');
+    if (!category || !searchInput || !size) throw new Error('Missing catalog controls');
+    expect(root.querySelector('[data-icon-style]')).toBeNull();
     const gallery = root.querySelector<HTMLElement>('.cosm-icon-gallery');
     if (!gallery) throw new Error('Missing gallery');
     expect(gallery.hasAttribute('data-cosm-preview')).toBe(true);
@@ -944,10 +918,9 @@ describe('Playground', () => {
     expect(controller.values.icon).toBe('heart');
     await editTextField(searchInput, 'love');
     proposeSelect(size, '32');
-    proposeSelect(style, 'filled');
     await vi.waitFor(() => expect(target.icon).toBe(heart));
     expect(target.size).toBe(32);
-    expect(target.fill).toBe('currentColor');
+    expect(target.color).toBe('currentColor');
     expect(root.querySelector('cosm-icon[data-playground-target]')).toBe(target);
     for (const technology of ['html', 'react', 'angular', 'native'] as const) {
       controller.select(technology);
@@ -959,12 +932,11 @@ describe('Playground', () => {
     await vi.waitFor(() => {
       const thumbnail = root.querySelector('.cosm-icon-gallery')?.querySelector('cosm-icon');
       expect(thumbnail?.size).toBe(32);
-      expect(thumbnail?.fill).toBe('currentColor');
+      expect(thumbnail?.color).toBe('currentColor');
     });
     proposeSelect(size, 'custom');
     expect(root.querySelector<HTMLInputElement>('[data-icon-custom-size]')?.hidden).toBe(false);
     controller.set('size', 37);
-    controller.set('fill', 'none');
     expect(size.value).toBe('custom');
     const customSize = root.querySelector<HTMLInputElement>('[data-icon-custom-size]');
     if (!customSize) throw new Error('Missing custom size control');
@@ -975,53 +947,47 @@ describe('Playground', () => {
     expect(target.size).toBe(41);
     expect(root.querySelectorAll('[data-prop="size"]')).toHaveLength(1);
     expect(root.querySelector('details [data-prop="size"]')).toBeNull();
-    expect(style.value).toBe('outline');
     expect(root.querySelector('.cosm-icon-gallery')?.querySelector('cosm-icon')?.size).toBe(41);
-    for (const [name, color] of [
-      ['stroke', 'var(--cosm-primary)'],
-      ['fill', 'var(--cosm-danger)'],
-    ] as const) {
-      const control = root.querySelector<CosmSelect>(`cosm-select[data-prop="${name}"]`);
-      if (!control) throw new Error(`Missing ${name} control`);
-      expect(control.closest('.cosm-icon-toolbar')).not.toBeNull();
-      proposeSelect(control, color);
-    }
-    expect(style.value).toBe('filled');
-    expect(target.stroke).toBe('var(--cosm-primary)');
-    expect(target.fill).toBe('var(--cosm-danger)');
+    const color = root.querySelector<CosmSelect>('cosm-select[data-prop="color"]');
+    if (!color) throw new Error('Missing color control');
+    expect(color.closest('.cosm-icon-toolbar')).not.toBeNull();
+    expect(color.items.some(option => option.value === 'none')).toBe(false);
+    proposeSelect(color, 'var(--cosm-danger)');
+    expect(target.color).toBe('var(--cosm-danger)');
     const thumbnail = root.querySelector('.cosm-icon-gallery')?.querySelector('cosm-icon');
-    expect(thumbnail?.stroke).toBe('var(--cosm-primary)');
-    expect(thumbnail?.fill).toBe('var(--cosm-danger)');
+    expect(thumbnail?.color).toBe('var(--cosm-danger)');
     for (const technology of ['html', 'react', 'angular', 'native'] as const) {
-      expect(controller.code(technology)).toContain(
-        technology === 'native' ? 'theme.colors.primary' : 'var(--cosm-primary)'
-      );
       expect(controller.code(technology)).toContain(
         technology === 'native' ? 'theme.colors.danger' : 'var(--cosm-danger)'
       );
     }
-    proposeSelect(style, 'outline');
-    expect(root.querySelector<CosmSelect>('[data-prop="fill"]')?.value).toBe('none');
     expect(root.querySelector('details')).toBeNull();
-    const width = root.querySelector<HTMLInputElement>(
-      '.cosm-icon-toolbar [data-prop="strokeWidth"]'
+    const variant = root.querySelector<CosmSelect>('cosm-select[data-prop="variant"]');
+    if (!variant) throw new Error('Missing variant control');
+    expect(variant.closest('.cosm-icon-toolbar')).not.toBeNull();
+    expect(variant.value).toBe('outline');
+    for (const technology of ['html', 'react', 'angular', 'native'] as const)
+      expect(controller.code(technology)).not.toContain('variant');
+    proposeSelect(variant, 'filled');
+    expect(target.variant).toBe('filled');
+    await target.updateComplete;
+    expect(target.getAttribute('variant')).toBe('filled');
+    expect(target.shadowRoot?.querySelector('svg')?.getAttribute('fill')).toBe('currentColor');
+    expect(root.querySelector('.cosm-icon-gallery')?.querySelector('cosm-icon')?.variant).toBe(
+      'filled'
     );
+    for (const technology of ['html', 'react', 'angular', 'native'] as const)
+      expect(controller.code(technology)).toContain('variant="filled"');
+    for (const removed of ['stroke', 'fill', 'strokeWidth', 'decorative'])
+      expect(root.querySelector(`[data-prop="${removed}"]`)).toBeNull();
     const label = root.querySelector<CosmTextField>(
       '.cosm-icon-toolbar cosm-text-field[data-prop="label"]'
     );
-    const decorative = root.querySelector<CosmSwitch>(
-      '.cosm-icon-toolbar [data-prop="decorative"]'
-    );
-    if (!width || !label || !decorative) throw new Error('Missing icon controls');
-    width.value = '1.5';
-    width.dispatchEvent(new Event('input'));
+    if (!label) throw new Error('Missing icon controls');
     await editTextField(label, 'Favorite');
     await vi.waitFor(() => expect(target.label).toBe('Favorite'));
-    await activateSwitch(decorative);
-    expect(target.strokeWidth).toBe(1.5);
-    expect(target.label).toBe('Favorite');
     expect(controller.code('html')).toContain('label="Favorite"');
-    expect(target.decorative).toBe(false);
+    expect(target.shadowRoot?.querySelector('svg')?.getAttribute('role')).toBe('img');
     proposeSelect(theme, SELECT_NONE_VALUE);
     proposeSelect(mode, SELECT_NONE_VALUE);
     expect(gallery.hasAttribute('data-fixed')).toBe(false);
@@ -1196,18 +1162,15 @@ describe('Playground', () => {
     });
 
     expect(target.icon).toBe(house);
-    const decorative = root.querySelector<CosmSwitch>('cosm-switch[data-prop="decorative"]');
-    if (!decorative) throw new Error('missing decorative control');
-    await activateSwitch(decorative);
-    expect(decorative.checked).toBe(true);
-    expect(target.decorative).toBe(true);
-    expect(root.textContent).toContain('Enter a label');
+    expect(root.querySelector('[data-prop="decorative"]')).toBeNull();
     controller.set('label', 'Home');
-    await activateSwitch(decorative);
-    expect(target.decorative).toBe(false);
-    expect(controller.code('html')).toContain('element.decorative = false');
-    expect(controller.code('react')).toContain('decorative={false}');
-    expect(controller.code('angular')).toContain('[decorative]="false"');
+    await target.updateComplete;
+    expect(target.shadowRoot?.querySelector('svg')?.getAttribute('aria-label')).toBe('Home');
+    expect(controller.code('react')).toContain('label="Home"');
+    expect(controller.code('react')).not.toContain('decorative');
+    controller.set('label', '');
+    await target.updateComplete;
+    expect(target.shadowRoot?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
 
     const icon = root.querySelector<CosmSelect>('[data-prop="icon"]');
     if (!icon) throw new Error('missing icon control');
@@ -1263,20 +1226,16 @@ describe('Playground', () => {
 
     const size = root.querySelector<CosmSelect>('cosm-select[data-prop="size"]');
     if (!size) throw new Error('missing size select');
-    proposeSelect(size, 'custom');
-    const height = root.querySelector<HTMLInputElement>('input[type="number"][step="any"]');
-    if (!height) throw new Error('missing custom height');
-    expect(height.parentElement?.hidden).toBe(false);
-    height.value = '72';
-    height.dispatchEvent(new Event('input'));
-    expect(target.size).toBe(72);
-    height.value = '-1';
-    height.dispatchEvent(new Event('input'));
-    expect(target.size).toBe(72);
-    expect(root.textContent).toContain('valid positive size');
+    expect(size.items.map(item => item.value)).toEqual(['sm', 'md', 'lg']);
+    expect(root.querySelector('input[type="number"][step="any"]')).toBeNull();
+    proposeSelect(size, 'lg');
+    expect(target.size).toBe('lg');
+    controller.set('size', 72);
+    expect(target.size).toBe('lg');
+    expect(root.textContent).toContain('semantic size');
     proposeSelect(size, 'sm');
-    expect(height.parentElement?.hidden).toBe(true);
     expect(target.size).toBe('sm');
+    expect(root.querySelector('[data-prop="iconFocusScope"]')).toBeNull();
 
     const icon = root.querySelector<CosmSelect>('cosm-select[data-prop="startIcon"]');
     if (!icon) throw new Error('missing icon select');
@@ -1307,7 +1266,7 @@ describe('Playground', () => {
     expect(target.label).toBe('Account name');
   });
 
-  it('keeps stroke and fill independent and emits valid native theme colors', () => {
+  it('applies one color and emits valid native theme colors', () => {
     const root = document.createElement('div');
     root.innerHTML = '<div data-cosm-preview><cosm-icon data-playground-target></cosm-icon></div>';
     document.body.append(root);
@@ -1321,25 +1280,24 @@ describe('Playground', () => {
       referenceValues: { IconDefinition: { house, heart } },
       storage: { getItem: () => null, setItem: () => {} },
     });
-    controller.set('stroke', 'var(--cosm-primary)');
-    controller.set('fill', 'var(--cosm-danger)');
-    expect(target.stroke).toBe('var(--cosm-primary)');
-    expect(target.fill).toBe('var(--cosm-danger)');
-    expect(controller.code('react')).toContain('stroke="var(--cosm-primary)"');
+    controller.set('color', 'var(--cosm-primary)');
+    expect(target.color).toBe('var(--cosm-primary)');
+    expect(controller.code('react')).toContain('color="var(--cosm-primary)"');
     const native = controller.code('native');
     expect(native).toContain("import { Icon, useTheme } from '@joralvmel/cosmos-native';");
-    expect(native).toContain('stroke={theme.colors.primary}');
-    expect(native).toContain('fill={theme.colors.danger}');
+    expect(native).toContain('color={theme.colors.primary}');
     expect(native).not.toContain('var(');
 
-    controller.set('fill', 'var(--my-brand)');
-    expect(target.fill).toBe('var(--cosm-danger)');
-    expect(root.textContent).toContain('Enter a valid size, stroke width or paint');
-    expect(controller.code('native')).toContain('fill={theme.colors.danger}');
+    for (const invalid of ['var(--my-brand)', 'none', 'url(https://example.com/a)']) {
+      controller.set('color', invalid);
+      expect(target.color).toBe('var(--cosm-primary)');
+      expect(root.textContent).toContain('Enter a valid size or color');
+    }
+    expect(controller.code('native')).toContain('color={theme.colors.primary}');
   });
 
   it.each([
-    ['none', true],
+    ['none', false],
     ['currentColor', true],
     ['var(--cosm-fg-muted)', true],
     ['#ff000080', true],
@@ -1350,7 +1308,7 @@ describe('Playground', () => {
     ['var(--brand)', false],
     ['color-mix(in srgb, red, blue)', false],
     ['oklch(0.7 0.1 200)', false],
-  ])('treats %s as portable paint: %s', (value, expected) => {
+  ])('treats %s as a portable color: %s', (value, expected) => {
     expect(isPortablePaint(value)).toBe(expected);
   });
 
@@ -1518,13 +1476,13 @@ describe('Playground', () => {
     if (!search) throw new Error('missing gallery search');
     await search.updateComplete;
     expect(search.label).toBe('Search icons');
-    expect(search.helpText).toBe('50 icons found');
+    expect(search.helperText).toBe('50 icons found');
     const input = search.shadowRoot?.querySelector('input');
     expect(
       search.shadowRoot?.getElementById(input?.getAttribute('aria-describedby') ?? '')?.textContent
     ).toBe('50 icons found');
     await editTextField(search, 'no-matching-icons');
-    expect(search.helpText).toBe('0 icons found');
+    expect(search.helperText).toBe('0 icons found');
     expect(root.querySelectorAll('.cosm-icon-choice')).toHaveLength(0);
     expect(more?.hidden).toBe(true);
     expect(root.textContent).toContain('0 icons found');

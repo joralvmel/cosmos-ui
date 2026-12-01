@@ -19,7 +19,11 @@ let container: HTMLElement | undefined;
 
 async function render(
   props: PopoverProps,
-  fixture: { panelHasFocusableContent?: boolean; triggerFocusable?: boolean } = {}
+  fixture: {
+    panelHasFocusableContent?: boolean;
+    triggerFocusable?: boolean;
+    focusStart?: 'trigger' | 'panel';
+  } = {}
 ) {
   container = document.createElement('div');
   document.body.append(container);
@@ -41,7 +45,8 @@ async function render(
   );
   const el = container.querySelector('cosm-popover') as CosmPopover;
   await el.updateComplete;
-  if (!(el.open && el.initialFocus)) trigger(el).focus();
+  if (fixture.focusStart === 'panel') panelFirst(el)?.focus();
+  else trigger(el).focus();
   return el;
 }
 
@@ -78,7 +83,6 @@ afterEach(async () => {
 
 const trigger = (el: CosmPopover) =>
   el.querySelector<HTMLButtonElement>('[slot="trigger"]') as HTMLButtonElement;
-const panel = (el: CosmPopover) => el.shadowRoot?.querySelector<HTMLElement>('[part="panel"]');
 const panelFirst = (el: CosmPopover) =>
   el.querySelector<HTMLButtonElement>(':not([slot="trigger"])');
 
@@ -186,7 +190,6 @@ describe('Popover: shared scenarios', () => {
       if (scenario.expected.focus === 'trigger') expect(document.activeElement).toBe(trigger(el));
       if (scenario.expected.focus === 'panel-first')
         expect(document.activeElement).toBe(panelFirst(el));
-      if (scenario.expected.focus === 'panel') expect(el.shadowRoot?.activeElement).toBe(panel(el));
       if (scenario.expected.focus === 'outside')
         expect(document.activeElement).not.toBe(trigger(el));
       if (scenario.expected.focus === 'unmanaged')
@@ -209,16 +212,11 @@ describe('Popover: contract drift', () => {
       triggerMode: 'hover',
       closable: true,
       closeLabel: 'Dismiss',
-      gap: 20,
       arrow: true,
       closeOnEscape: false,
       closeOnOutsidePress: false,
-      initialFocus: true,
-      restoreFocus: false,
       side: 'left',
       align: 'start',
-      flip: false,
-      shift: false,
     };
     expect(Object.keys(values).sort()).toEqual(propNames(popoverContract, 'react').sort());
     const el = await render(values as PopoverProps);

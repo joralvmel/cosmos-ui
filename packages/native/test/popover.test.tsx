@@ -21,6 +21,7 @@ import {
   popoverPropNames,
   usePopoverHost,
 } from '../src/index.js';
+import { PopoverDistanceContext } from '../src/internal/popover-distance.js';
 import {
   __accessibilityFocusCalls,
   __setPlatformOS,
@@ -226,6 +227,10 @@ describe('Popover (native): shared scenarios', () => {
       if (scenario.fixture?.triggerFocusable === false) trigger.disabled = true;
       const outside = target('outside');
       const panelFirst = () => container?.querySelector<HTMLElement>('[data-testid="panel-first"]');
+      if (scenario.fixture?.focusStart === 'panel') {
+        await act(async () => panelFirst()?.focus());
+        await frames();
+      }
 
       for (const [index, action] of scenario.actions.entries()) {
         cancelProposal = 'cancel' in action && Boolean(action.cancel);
@@ -290,8 +295,6 @@ describe('Popover (native): shared scenarios', () => {
       const focused = document.activeElement;
       if (scenario.expected.focus === 'trigger') expect(focused).toBe(trigger);
       else if (scenario.expected.focus === 'panel-first') expect(focused).toBe(panelFirst());
-      else if (scenario.expected.focus === 'panel')
-        expect(container?.querySelector('[data-testid="panel"]')?.contains(focused)).toBe(true);
       else if (scenario.expected.focus === 'outside') expect(focused).toBe(outside);
       else expect(focused).not.toBe(trigger);
     });
@@ -402,7 +405,7 @@ describe('Popover (native)', () => {
     expect(change).toHaveBeenCalledTimes(1);
   });
 
-  it('positions an arrow using the requested gap and panel override colors', async () => {
+  it('positions an arrow at the theme space-sm distance with panel override colors', async () => {
     await render(
       <PopoverProvider>
         <Popover
@@ -411,7 +414,6 @@ describe('Popover (native)', () => {
           testID="trigger"
           panelTestID="panel"
           arrow
-          gap={0}
           panelStyle={{ backgroundColor: 'red', borderColor: 'blue', borderWidth: 2 }}
         >
           Panel
@@ -420,14 +422,30 @@ describe('Popover (native)', () => {
     );
     await frames();
     const style = JSON.parse(target('panel').getAttribute('data-style') ?? '{}');
-    expect(style.top).toBe(52);
+    // Trigger bottom 44 + space-sm 8 + arrow depth 8.
+    expect(style.top).toBe(60);
     const arrow = target('popover-arrow');
     expect(arrow.querySelector('polygon')?.getAttribute('fill')).toBe('red');
     expect(arrow.querySelector('polygon')?.getAttribute('stroke')).toBe('blue');
     expect(arrow.querySelector('polygon')?.getAttribute('stroke-width')).toBe('2');
   });
 
-  it('keeps the arrow tip at the requested gap on every side with panel borders', async () => {
+  it('accepts the private composition distance used by Select', async () => {
+    await render(
+      <PopoverProvider>
+        <PopoverDistanceContext.Provider value={4}>
+          <Popover defaultOpen trigger="Open" testID="trigger" panelTestID="panel">
+            Panel
+          </Popover>
+        </PopoverDistanceContext.Provider>
+      </PopoverProvider>
+    );
+    await frames();
+    // Trigger bottom 44 + private distance 4, without an arrow.
+    expect(JSON.parse(target('panel').getAttribute('data-style') ?? '{}').top).toBe(48);
+  });
+
+  it('keeps the arrow tip at the space-sm distance on every side with panel borders', async () => {
     const fixture = (side: NonNullable<PopoverProps['side']>, borderWidth: number) => (
       <PopoverProvider>
         <Popover
@@ -437,7 +455,6 @@ describe('Popover (native)', () => {
           panelTestID="panel"
           side={side}
           arrow
-          gap={8}
           panelStyle={{ borderWidth }}
         >
           Panel
@@ -464,7 +481,7 @@ describe('Popover (native)', () => {
     }
   });
 
-  it('flips the arrow with placement, hides it at corners, and uses edge gap without an arrow', async () => {
+  it('flips the arrow with placement, hides it at corners, and measures to the edge without an arrow', async () => {
     const fixture = (arrow: boolean, radius: number) => (
       <PopoverProvider>
         <Popover
@@ -473,7 +490,6 @@ describe('Popover (native)', () => {
           testID="trigger"
           panelTestID="panel"
           side="top"
-          gap={0}
           arrow={arrow}
           panelStyle={{ borderRadius: radius }}
         >
@@ -483,7 +499,7 @@ describe('Popover (native)', () => {
     );
     await render(fixture(true, 4));
     await frames();
-    expect(JSON.parse(target('panel').getAttribute('data-style') ?? '{}').top).toBe(52);
+    expect(JSON.parse(target('panel').getAttribute('data-style') ?? '{}').top).toBe(60);
     expect(target('popover-arrow').querySelector('polygon')?.getAttribute('points')).toBe(
       '0,8 8,0 16,8'
     );
@@ -491,7 +507,7 @@ describe('Popover (native)', () => {
     expect(container?.querySelector('[data-testid="popover-arrow"]')).toBeNull();
     await act(async () => root?.render(fixture(false, 4)));
     await frames();
-    expect(JSON.parse(target('panel').getAttribute('data-style') ?? '{}').top).toBe(44);
+    expect(JSON.parse(target('panel').getAttribute('data-style') ?? '{}').top).toBe(52);
   });
 
   it('closes after both pointer and focus leave for 150ms', async () => {
@@ -558,8 +574,6 @@ describe('Popover (native)', () => {
           testID="trigger"
           panelTestID="panel"
           triggerMode="hover"
-          gap={100}
-          initialFocus
           onOpenChange={change}
         >
           <button type="button" data-testid="panel-first">
@@ -692,10 +706,10 @@ describe('Popover (native)', () => {
     await expect(render(<ScrollHookProbe />)).rejects.toThrow('PopoverProvider');
   });
 
-  it('focuses the first eligible child and handles Escape bubbling from the hosted panel', async () => {
+  it('keeps focus out of the panel on opening and handles Escape bubbling from it', async () => {
     await render(
       <PopoverProvider>
-        <Popover defaultOpen initialFocus trigger="Open" testID="trigger" panelTestID="panel">
+        <Popover defaultOpen trigger="Open" testID="trigger" panelTestID="panel">
           <button type="button" disabled>
             Disabled
           </button>
@@ -709,8 +723,9 @@ describe('Popover (native)', () => {
         </Popover>
       </PopoverProvider>
     );
-    expect(document.activeElement).toBe(target('first-input'));
+    expect(target('panel').contains(document.activeElement)).toBe(false);
     await act(async () => {
+      target('first-input').focus();
       pointer(target('first-input'), 'pointerdown', 20, 70);
       pointer(target('first-input'), 'pointerup', 20, 70);
       target('handled').focus();
@@ -792,15 +807,34 @@ describe('Popover (native)', () => {
     expect(container?.querySelector('[data-testid="panel"]')).not.toBeNull();
   });
 
-  it('requests accessibility focus for initially open content when opted in', async () => {
+  it('does not move accessibility focus when content opens', async () => {
     __setPlatformOS('android');
     await render(
       <PopoverProvider>
-        <Popover defaultOpen initialFocus trigger="More details" panelTestID="panel">
+        <Popover defaultOpen trigger="More details" panelTestID="panel">
           Panel
         </Popover>
       </PopoverProvider>
     );
+    await frames();
+    expect(__accessibilityFocusCalls).toHaveLength(0);
+  });
+
+  it('returns accessibility focus to the trigger after Back closes focused content', async () => {
+    __setPlatformOS('android');
+    await render(
+      <PopoverProvider>
+        <Popover defaultOpen trigger="Open" testID="trigger" panelTestID="panel">
+          <input data-testid="panel-input" />
+        </Popover>
+      </PopoverProvider>
+    );
+    await act(async () => {
+      target('panel-input').focus();
+      BackHandler.__dispatch();
+    });
+    await frames();
+    expect(container?.querySelector('[data-testid="panel"]')).toBeNull();
     expect(__accessibilityFocusCalls.length).toBeGreaterThan(0);
   });
 
@@ -870,7 +904,7 @@ describe('Popover (native)', () => {
     __setPlatformOS('android');
     await render(
       <PopoverProvider>
-        <Popover defaultOpen initialFocus trigger="Open" testID="trigger" panelTestID="panel">
+        <Popover defaultOpen trigger="Open" testID="trigger" panelTestID="panel">
           <input data-testid="panel-input" />
         </Popover>
         <input data-testid="outside-input" />

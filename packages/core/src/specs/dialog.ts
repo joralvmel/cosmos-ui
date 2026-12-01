@@ -38,24 +38,10 @@ export interface DialogHandle {
  * Escape is web-only, Android Back is native-only, and backdrop dismissal defaults to off.
  * Guaranteed nested-modal coordination and iOS swipe dismissal are excluded.
  *
- * Standard sizes cap width at sm=400, md=640, lg=960. An explicitly supplied positive finite
- * maxWidth overrides size; absence uses the named size. fullWidth fills available width up to
- * that maximum. Responsive fullscreen activates below 640 viewport CSS pixels/native logical
- * points; explicit fullscreen always wins. Effective fullscreen never moves.
- *
- * When movable, non-interactive header space supports pointer/touch dragging; a localized
- * movement button reveals directional and center controls as an equivalent non-drag alternative.
- * The controls start collapsed and close when movement becomes unavailable or the dialog closes.
- * On each axis the
- * reachable offsets are multiples of 16 CSS pixels/native logical points from center plus the
- * exact minimum and maximum bounded offsets. Drag previews may move freely but release snaps
- * each axis to the nearest reachable offset; equidistant ties choose the lower offset. Direction
- * buttons move to the next reachable offset in the physical direction, including boundaries.
- * Center selects zero clamped to bounds. Recompute bounds and re-snap when the viewport, safe
- * area or surface changes. Clamp the whole surface to the available viewport or native safe area.
- * Canceling an active drag restores its start position;
- * pressing Escape during a web drag aborts it without closing. Reopening, entering fullscreen or
- * disabling movement resets position to center. Moving never changes modal ownership or focus.
+ * Standard sizes cap width at sm=400, md=640, lg=960. Responsive fullscreen activates below 640
+ * viewport CSS pixels/native logical points; explicit fullscreen always wins. The dialog is
+ * always centered. Web consumers customize the standard maximum with --cosm-dialog-max-width and
+ * fill width through ::part(base); native consumers override the surface style.
  */
 export const dialogContract = defineContract({
   name: 'dialog',
@@ -89,58 +75,11 @@ export const dialogContract = defineContract({
       reflect: true,
       description: 'Maximum standard width: sm 400, md 640, lg 960 pixels or logical points.',
     },
-    maxWidth: {
-      type: 'number',
-      description:
-        'Optional positive finite numeric maximum, overriding size in CSS pixels or native logical points; ignored in fullscreen.',
-    },
-    fullWidth: {
-      type: 'boolean',
-      default: false,
-      reflect: true,
-      description: 'Fill available standard width up to the effective maximum.',
-    },
     responsiveFullscreen: {
       type: 'boolean',
       default: false,
       description:
         'Use fullscreen when available viewport width is below 640 pixels or logical points.',
-    },
-    movable: {
-      type: 'boolean',
-      default: false,
-      description:
-        'Enable header dragging and an expandable movement control in standard presentation only.',
-    },
-    moveControlsLabel: {
-      type: 'string',
-      default: 'Move dialog',
-      description: 'Localized accessible name of the movement button and control group.',
-    },
-    moveUpLabel: {
-      type: 'string',
-      default: 'Move up',
-      description: 'Localized name for moving upward.',
-    },
-    moveDownLabel: {
-      type: 'string',
-      default: 'Move down',
-      description: 'Localized name for moving downward.',
-    },
-    moveLeftLabel: {
-      type: 'string',
-      default: 'Move left',
-      description: 'Localized name for moving left.',
-    },
-    moveRightLabel: {
-      type: 'string',
-      default: 'Move right',
-      description: 'Localized name for moving right.',
-    },
-    moveCenterLabel: {
-      type: 'string',
-      default: 'Center dialog',
-      description: 'Localized name for centering the dialog.',
     },
     closeLabel: {
       type: 'string',
@@ -205,13 +144,6 @@ export const dialogContract = defineContract({
     body: 'Scrollable body.',
     actions: 'Actions container.',
     close: 'Close IconButton.',
-    'move-trigger': 'Button that reveals or hides the movement controls.',
-    'move-controls': 'Movement button group.',
-    'move-up': 'Move up button.',
-    'move-down': 'Move down button.',
-    'move-left': 'Move left button.',
-    'move-right': 'Move right button.',
-    'move-center': 'Center button.',
   },
   cssProperties: {
     '--cosm-dialog-z-index': 'Modal stacking level.',
@@ -226,7 +158,6 @@ export const dialogContract = defineContract({
   keyboard: [
     { keys: ['Escape'], action: 'On web request close unless handled by a child or disabled.' },
     { keys: ['Tab', 'Shift+Tab'], action: 'Keep keyboard focus inside the modal.' },
-    { keys: ['Enter', 'Space'], action: 'Activate a focused movement button.' },
     { keys: ['Android Back'], action: 'On Android request close unless disabled.' },
   ],
 });

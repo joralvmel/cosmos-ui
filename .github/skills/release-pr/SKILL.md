@@ -62,9 +62,12 @@ scope; do not treat stale local refs as current evidence.
    fetch and repeat ancestry, dependency and exact-SHA checks before continuing in the same task.
    Do not merge prerequisites automatically.
 5. List pending changesets: `npx changeset status --since=origin/main --verbose`; if there are none,
-   report no package release needed. Do not manufacture bumps or change versions manually.
-6. Write the body: packages and bumps from the status output, highlights from each `.changeset/*.md`,
-   breaking changes first, and evidence/limitations.
+   report no package release needed. Do not manufacture bumps or change versions manually. All
+   public packages are in one Changesets `fixed` group: the highest pending bump sets the next
+   version of every package, and the release becomes one GitHub Release `cosmos-ui@v<version>`.
+6. Write the body: the shared next version, packages with changesets and their bumps from the
+   status output, highlights from each `.changeset/*.md`, breaking changes first, and
+   evidence/limitations.
 7. With the user's authorization to open, create/reuse
    `gh pr create --base main --head develop --title "chore(release): <name or date>" --label release --body-file <body>`.
    Report its URL and checks, then wait. Opening a PR does not authorize its merge or publication.

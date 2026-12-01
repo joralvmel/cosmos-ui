@@ -7,7 +7,7 @@ React and Angular forms, and `Textarea` in React Native. It uses a native `<text
 and a multiline native `TextInput`. It is independent of the single-line text field.
 
 The public contract includes a required accessible `label`; `labelHidden` (default `false`),
-`placeholder`, `helpText`, `error`, controlled `value`, autonomous `defaultValue` (default `''`),
+`placeholder`, `helperText`, `errorText`, controlled `value`, autonomous `defaultValue` (default `''`),
 `rows` (default `4`), `maxLength`, `required`, `disabled`, `readOnly`, external `invalid`,
 `variant` (`outlined` by default, or `filled`), and `size` (`md` by default; `sm`, `md`, or `lg`).
 Rows control the visible line count and are separate from visual size. Web form controls also
@@ -50,8 +50,8 @@ Enter inserts a newline. There is no custom submit-on-enter event or behavior.
 
 - The non-empty label is required. `labelHidden` visually hides it but preserves its accessible
   name. Placeholder text is never the label.
-- Help and error text are programmatically associated with the editable control. External `invalid`
-  and non-empty `error` expose invalid semantics; browser constraints remain native.
+- Helper and error text are programmatically associated with the editable control. External
+  `invalid` and a nonempty trimmed `errorText` expose invalid semantics; browser constraints remain native.
 - Focus is delegated to the native editor on web and remains visible. Disabled and read-only states
   use native semantics. Native accessibility uses the supplied label and hint; platform-required
   information is not inferred from placeholder text.

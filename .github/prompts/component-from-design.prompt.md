@@ -10,3 +10,9 @@ Act as the `design-system` agent ([definition](../agents/design-system.agent.md)
 
 - Figma URL, screenshot or image: ${input:arg1}
 - Component name: ${input:arg2}
+
+Map the design to the [component API design](../../docs/conventions/component-api.md), not one
+prop per design knob; each proposed public API needs a short rationale (consumer need, why
+existing props/slots/parts/custom properties/tokens are insufficient, accessibility/platform
+impact). Stop for scope/design approval under the
+[component workflow](../../docs/conventions/component-workflow.md) before generation.

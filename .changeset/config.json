@@ -5,7 +5,24 @@
   "changelog": ["@changesets/changelog-github", { "repo": "joralvmel/cosmos-ui" }],
   "commit": false,
   "ignore": [],
-  "fixed": [],
+  "fixed": [
+    [
+      "@joralvmel/cosmos-angular",
+      "@joralvmel/cosmos-charts",
+      "@joralvmel/cosmos-charts-core",
+      "@joralvmel/cosmos-charts-native",
+      "@joralvmel/cosmos-cli",
+      "@joralvmel/cosmos-core",
+      "@joralvmel/cosmos-elements",
+      "@joralvmel/cosmos-i18n",
+      "@joralvmel/cosmos-icons",
+      "@joralvmel/cosmos-mcp",
+      "@joralvmel/cosmos-native",
+      "@joralvmel/cosmos-react",
+      "@joralvmel/cosmos-tailwind",
+      "@joralvmel/cosmos-tokens"
+    ]
+  ],
   "linked": [],
   "updateInternalDependencies": "patch",
   "privatePackages": {

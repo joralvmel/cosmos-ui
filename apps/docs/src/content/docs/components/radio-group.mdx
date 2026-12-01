@@ -19,9 +19,8 @@ should remain visible; use a different control when the choice is optional but s
 <Playground name="radio-group" />
 
 Try **Contact methods**, **Plans**, or **Frequency**. Switching examples resets the preview selection.
-Use `size` to change the circle and dot: `sm`, `md` (default), `lg`, or a positive finite number
-(CSS pixels on Web, React, and Angular; logical units on React Native). The minimum hit area stays
-the same. Use **Custom** in the Playground to try a number and see it in the generated code.
+Use `size` to change the circle and dot: `sm`, `md` (default) or `lg`. The minimum hit area stays
+the same. On the web, `--cosm-radio-group-control-size` sets another circle diameter.
 
 The options control uses named sample collections. The playground shows autonomous and controlled
 snippets for Web, React, Angular, and React Native.
@@ -86,6 +85,8 @@ import { RadioGroup } from '@joralvmel/cosmos-native';
 
 React Native has no HTML form association or browser constraint validation. Provide localized
 required and validation feedback through the label, help text, and error text as appropriate.
+A nonempty `errorText` also marks the group invalid; whitespace-only `errorText` is ignored, and
+`invalid` stays available for errors shown elsewhere.
 
 ## Accessibility
 

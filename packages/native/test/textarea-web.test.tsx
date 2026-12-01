@@ -31,9 +31,8 @@ describe('Textarea with React Native Web', () => {
             rows={5}
             maxLength={60}
             required
-            helpText="Use plain text"
-            error="Review the message"
-            invalid
+            helperText="Use plain text"
+            errorText="Review the message"
             onValueChange={onValueChange}
           />
         )

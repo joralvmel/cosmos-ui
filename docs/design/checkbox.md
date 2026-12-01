@@ -16,13 +16,13 @@ contract and state-ownership rules in [ADR 0001](../adr/0001-platforms-and-contr
   the proposal.
 - `indeterminate` is presentation-only. It exposes a mixed state but does not define a third value
   or add an event.
-- A required nonempty `label` names the checkbox. `hideLabel` visually hides it. An optional default
+- A required nonempty `label` names the checkbox. `labelHidden` visually hides it. An optional default
   slot adds noninteractive inline label content; links and buttons are not allowed in the label.
-- `size` is `sm`, `md`, `lg` or a positive finite number. Presets use the icon-size scale
-  (16/20/24 CSS px); numeric size is CSS px on web and logical units on native. It changes only the
-  visual box. Native touch targets remain at least 44pt.
-- `disabled`, `required`, `invalid`, `helpText` and `errorText` cover interaction and validation
-  presentation. A nonempty `errorText` also marks the control invalid. Help and error strings are
+- `size` is `sm`, `md` or `lg` and uses the icon-size scale (16/20/24 CSS px). It changes only the
+  visual box; `--cosm-checkbox-size` customizes it on the web. Native touch targets remain at least 44pt.
+- `disabled`, `required`, `invalid`, `helperText` and `errorText` cover interaction and validation
+  presentation. A nonempty trimmed `errorText` also marks the control invalid;
+  whitespace-only error text is neither shown nor treated as an error. Help and error strings are
   supplied and localized by the consumer.
 - Web, React and Angular expose `name` and `value` for form submission (`value` defaults to `on`).
   Web uses form association for submission, required validity, reset and disabled-fieldset behavior.
@@ -90,7 +90,7 @@ reported as not verified unless requested.
   autonomous use, and disabled fieldsets disable the control. Required validity is exercised.
 - Angular forms write, change, touch and disable the boolean control. React and Angular callbacks
   preserve the original event detail.
-- Presets and numeric sizing affect only the visual box; invalid sizes fail explicitly. Native
+- Size presets affect only the visual box; numeric or unknown sizes fail explicitly. Native
   touch targets remain at least 44pt.
 - Docs and native demo exercise controlled acceptance/refusal, sizes, mixed, disabled, required,
   invalid and help/error states in the supported themes.

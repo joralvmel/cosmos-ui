@@ -24,9 +24,9 @@ export const checkboxContract = defineContract({
     label: {
       type: 'string',
       required: true,
-      description: 'Required accessible name, visible unless hideLabel is true.',
+      description: 'Required accessible name, visible unless labelHidden is true.',
     },
-    hideLabel: {
+    labelHidden: {
       type: 'boolean',
       default: false,
       reflect: true,
@@ -51,12 +51,11 @@ export const checkboxContract = defineContract({
         'Presentation-only mixed state. Autonomous activation clears it; controlled use leaves it to the owner.',
     },
     size: {
-      type: 'union',
-      variants: [{ type: 'enum', values: ['sm', 'md', 'lg'] }, { type: 'number' }],
+      type: 'enum',
+      values: ['sm', 'md', 'lg'],
       default: 'md',
       reflect: true,
-      description:
-        'Semantic visual-box size or positive finite number in CSS pixels on web and logical units on native.',
+      description: 'Small, medium or large visual box.',
     },
     disabled: {
       type: 'boolean',
@@ -76,16 +75,16 @@ export const checkboxContract = defineContract({
       default: false,
       reflect: true,
       description:
-        'Externally supplied invalid presentation state; web form validity remains based on required.',
+        'Externally supplied invalid presentation state when the visible error is supplied elsewhere; web form validity remains based on required.',
     },
-    helpText: {
+    helperText: {
       type: 'string',
       description: 'Optional consumer-localized supporting text associated with the checkbox.',
     },
     errorText: {
       type: 'string',
       description:
-        'Optional consumer-localized error description; a nonempty value also exposes invalid state.',
+        'Optional consumer-localized error description; a nonempty trimmed value also exposes invalid state.',
     },
     name: {
       type: 'string',

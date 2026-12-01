@@ -7,8 +7,11 @@ import { boxSizing } from '../../internal/styles.js';
 
 type Props = ContractProps<typeof iconContract, 'web', { IconDefinition: IconDefinition }>;
 export type CosmIconSize = Exclude<Props['size'], undefined>;
+export type CosmIconVariant = Exclude<Props['variant'], undefined>;
 
 const svgNamespace = 'http://www.w3.org/2000/svg';
+/** Standard Lucide stroke width in viewBox units; scales with the icon. */
+const strokeWidth = 2;
 
 const styles = css`
   :host {
@@ -36,7 +39,7 @@ const styles = css`
 `;
 
 /**
- * Renders a structured SVG icon as a decorative graphic or a named informative image.
+ * Renders a structured SVG icon as a decorative graphic or, with a nonempty `label`, a named image.
  *
  * @tag cosm-icon
  * @csspart icon - The rendered SVG image.
@@ -55,31 +58,25 @@ export class CosmIcon extends CosmElement {
         toAttribute: (value: CosmIconSize) => String(value),
       },
     },
-    stroke: { type: String },
-    fill: { type: String },
-    strokeWidth: { type: Number, attribute: 'stroke-width' },
+    variant: { type: String, reflect: true },
+    color: { type: String },
     label: { type: String },
-    decorative: { type: Boolean, reflect: true },
   };
 
   static override styles = [boxSizing, styles];
 
   declare icon: Props['icon'];
   declare size: CosmIconSize;
-  declare stroke: string;
-  declare fill: string;
-  declare strokeWidth: number;
+  declare variant: CosmIconVariant;
+  declare color: string;
   declare label: string | undefined;
-  declare decorative: boolean;
 
   constructor() {
     super();
     this.size = iconContract.props.size.default;
-    this.stroke = iconContract.props.stroke.default;
-    this.fill = iconContract.props.fill.default;
-    this.strokeWidth = iconContract.props.strokeWidth.default;
+    this.variant = iconContract.props.variant.default;
+    this.color = iconContract.props.color.default;
     this.label = undefined;
-    this.decorative = iconContract.props.decorative.default;
   }
 
   protected override updated() {
@@ -104,20 +101,21 @@ export class CosmIcon extends CosmElement {
       this.size !== 'lg'
     )
       throw new TypeError('Icon size must be sm, md, lg or a positive finite number.');
-    if (!Number.isFinite(this.strokeWidth) || this.strokeWidth < 0)
-      throw new TypeError('Icon strokeWidth must be a nonnegative finite number.');
-    for (const paint of [this.stroke, this.fill]) {
-      if (
-        typeof paint !== 'string' ||
-        !paint.trim() ||
-        /url\s*\(|javascript:|[;{}\\]/i.test(paint) ||
-        [...paint].some(character => character.charCodeAt(0) < 32) ||
-        (typeof CSS !== 'undefined' &&
-          typeof CSS.supports === 'function' &&
-          !CSS.supports('fill', paint))
-      )
-        throw new TypeError('Icon paint must be a supported SVG paint without a URL.');
-    }
+    if (!(iconContract.props.variant.values as readonly unknown[]).includes(this.variant))
+      throw new TypeError('Icon variant must be outline or filled.');
+    const color = this.color;
+    if (
+      typeof color !== 'string' ||
+      !color.trim() ||
+      /url\s*\(|javascript:|[;{}\\]/i.test(color) ||
+      [...color].some(
+        character => character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127
+      ) ||
+      (typeof CSS !== 'undefined' &&
+        typeof CSS.supports === 'function' &&
+        !CSS.supports('color', color))
+    )
+      throw new TypeError('Icon color must be a supported CSS color without a URL.');
     if (typeof this.size === 'number')
       this.style.setProperty('--_cosm-icon-size', `${this.size}px`);
     else this.style.removeProperty('--_cosm-icon-size');
@@ -127,9 +125,6 @@ export class CosmIcon extends CosmElement {
     if (this.icon === undefined) return undefined;
     if (!isIconDefinition(this.icon)) {
       throw new TypeError('cosm-icon requires a valid IconDefinition in its "icon" property.');
-    }
-    if (!this.decorative && !this.label?.trim()) {
-      throw new TypeError('cosm-icon requires a non-empty "label" when decorative is false.');
     }
     return this.icon;
   }
@@ -141,16 +136,21 @@ export class CosmIcon extends CosmElement {
         cosm-icon requires a valid IconDefinition in its "icon" property.
       </span>`;
     }
+    const label = this.label?.trim();
+    // The root paints currentColor; the color attribute sets it, so explicit node fills
+    // (including currentColor dots) keep their own paint and follow the same color. The filled
+    // variant only changes the inherited root fill, so explicit node fills (even none) still win.
     return html`<svg
       part="icon"
-      aria-hidden=${this.decorative ? 'true' : nothing}
-      role=${this.decorative ? nothing : 'img'}
-      aria-label=${this.decorative ? nothing : this.label}
+      aria-hidden=${label ? nothing : 'true'}
+      role=${label ? 'img' : nothing}
+      aria-label=${label || nothing}
       focusable="false"
       viewBox=${icon.viewBox}
-      stroke=${this.stroke}
-      fill=${this.fill}
-      stroke-width=${this.strokeWidth}
+      color=${this.color}
+      stroke="currentColor"
+      fill=${this.variant === 'filled' ? 'currentColor' : 'none'}
+      stroke-width=${strokeWidth}
     ></svg>`;
   }
 }

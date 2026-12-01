@@ -38,6 +38,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { Polygon, Svg } from 'react-native-svg';
+import { PopoverDistanceContext } from '../internal/popover-distance.js';
 import { useTheme } from '../theme/theme-provider.js';
 import { Icon } from './icon.js';
 import { IconButton } from './icon-button.js';
@@ -418,16 +419,11 @@ export const popoverPropNames = [
   'triggerMode',
   'closable',
   'closeLabel',
-  'gap',
   'arrow',
   'closeOnEscape',
   'closeOnOutsidePress',
-  'initialFocus',
-  'restoreFocus',
   'side',
   'align',
-  'flip',
-  'shift',
 ] as const satisfies readonly (keyof ContractPopoverProps)[];
 
 function oppositeSide(side: PopoverSide): PopoverSide {
@@ -453,8 +449,6 @@ function alignedStart(align: NonNullable<PopoverProps['align']>, rtl: boolean) {
 function getPlacement({
   side,
   align,
-  flip,
-  shift,
   trigger,
   panel,
   bounds,
@@ -463,8 +457,6 @@ function getPlacement({
 }: {
   side: NonNullable<PopoverProps['side']>;
   align: NonNullable<PopoverProps['align']>;
-  flip: boolean;
-  shift: boolean;
   trigger: Rect;
   panel: Rect;
   bounds: Rect;
@@ -501,21 +493,19 @@ function getPlacement({
   };
   let actualSide = requested;
   let rect = candidate(requested);
-  if (flip) {
-    const opposite = oppositeSide(requested);
-    const oppositeRect = candidate(opposite);
-    if (overflow(oppositeRect, bounds, opposite) < overflow(rect, bounds, requested)) {
-      actualSide = opposite;
-      rect = oppositeRect;
-    }
+  // Flip only when the opposite side reduces main-axis overflow; ties keep the request.
+  const opposite = oppositeSide(requested);
+  const oppositeRect = candidate(opposite);
+  if (overflow(oppositeRect, bounds, opposite) < overflow(rect, bounds, requested)) {
+    actualSide = opposite;
+    rect = oppositeRect;
   }
-  if (shift) {
-    rect = {
-      ...rect,
-      x: clamp(rect.x, bounds.x, bounds.x + bounds.width - rect.width),
-      y: clamp(rect.y, bounds.y, bounds.y + bounds.height - rect.height),
-    };
-  }
+  // Then shift within the available safe-area bounds.
+  rect = {
+    ...rect,
+    x: clamp(rect.x, bounds.x, bounds.x + bounds.width - rect.width),
+    y: clamp(rect.y, bounds.y, bounds.y + bounds.height - rect.height),
+  };
   return { left: rect.x - wrapper.x, top: rect.y - wrapper.y, actualSide };
 }
 
@@ -541,16 +531,11 @@ export function Popover({
   triggerMode = popoverContract.props.triggerMode.default,
   closable = popoverContract.props.closable.default,
   closeLabel = popoverContract.props.closeLabel.default,
-  gap = popoverContract.props.gap.default,
   arrow = popoverContract.props.arrow.default,
   closeOnEscape = popoverContract.props.closeOnEscape.default,
   closeOnOutsidePress = popoverContract.props.closeOnOutsidePress.default,
-  initialFocus = popoverContract.props.initialFocus.default,
-  restoreFocus = popoverContract.props.restoreFocus.default,
   side = popoverContract.props.side.default,
   align = popoverContract.props.align.default,
-  flip = popoverContract.props.flip.default,
-  shift = popoverContract.props.shift.default,
   trigger,
   children,
   onOpenChange,
@@ -560,11 +545,12 @@ export function Popover({
   panelTestID,
   ref,
 }: PopoverProps) {
-  if (!Number.isFinite(gap) || gap < 0)
-    throw new TypeError('Popover gap must be finite and non-negative.');
   if (closable && (typeof closeLabel !== 'string' || !closeLabel.trim()))
     throw new TypeError('Popover closeLabel must be non-empty when closable.');
   const theme = useTheme();
+  // Trigger-to-panel distance follows the theme space-sm token (8 by default). Only the private
+  // composition channel (Select) can request another token; it is not a public prop.
+  const gap = useContext(PopoverDistanceContext) ?? theme.space.sm;
   const host = useContext(PopoverHostContext);
   if (!host) throw new Error('Popover requires a PopoverProvider above the component.');
   const hostBounds = host?.bounds;
@@ -606,10 +592,6 @@ export function Popover({
   >(undefined);
   const previousOpen = useRef<boolean | undefined>(undefined);
   const overlayKey = useId();
-  const restoreFocusRef = useRef(restoreFocus);
-  restoreFocusRef.current = restoreFocus;
-  const initialFocusRef = useRef(initialFocus);
-  initialFocusRef.current = initialFocus;
 
   const focus = useCallback((target: ComponentRef<typeof View> | null) => {
     const element = webElement(target);
@@ -629,7 +611,6 @@ export function Popover({
       if (
         closeIntent.current &&
         closeIntent.current !== 'outside' &&
-        restoreFocusRef.current &&
         triggerElement &&
         canFocus(triggerElement)
       ) {
@@ -652,8 +633,6 @@ export function Popover({
         const next = getPlacement({
           side,
           align,
-          flip,
-          shift,
           trigger,
           panel,
           bounds,
@@ -686,11 +665,9 @@ export function Popover({
     align,
     dimensions.height,
     dimensions.width,
-    flip,
     hostBounds,
     hostOrigin,
     panelSize,
-    shift,
     side,
     gap,
     arrow,
@@ -773,7 +750,6 @@ export function Popover({
     if (
       closeIntent.current &&
       closeIntent.current !== 'outside' &&
-      restoreFocus &&
       focusedInPanel.current &&
       Platform.OS !== 'web'
     ) {
@@ -781,34 +757,7 @@ export function Popover({
     }
     if (Platform.OS !== 'web') closeIntent.current = undefined;
     focusedInPanel.current = false;
-  }, [focus, isOpen, restoreFocus, updatePlacement]);
-
-  useEffect(() => {
-    if (
-      !isOpen ||
-      !initialFocusRef.current ||
-      openingReason.current === 'hover' ||
-      openingReason.current === 'focus'
-    )
-      return;
-    const frame = requestAnimationFrame(() => {
-      if (!isOpenRef.current || !panelRef.current) return;
-      const panelElement = webElement(panelRef.current);
-      if (panelElement) {
-        const first = [
-          ...panelElement.querySelectorAll(
-            'button, input, select, textarea, a[href], [tabindex], [contenteditable="true"]'
-          ),
-        ].find(element => element.tabIndex >= 0 && canFocus(element));
-        focus((first ?? panelElement) as unknown as ComponentRef<typeof View>);
-      } else {
-        focus(panelRef.current);
-        // Requesting accessibility focus does not prove ongoing input focus ownership.
-        // Native restoration relies on the panel's observable focus/blur events instead.
-      }
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [focus, isOpen]);
+  }, [focus, isOpen, updatePlacement]);
 
   const requestOpen = useCallback(
     (reason: 'trigger' | 'hover' | 'focus') => {
@@ -1090,7 +1039,10 @@ export function Popover({
               <Icon icon={x} />
             </IconButton>
           )}
-          {children}
+          {/* Do not leak a composed distance into popovers nested in the panel content. */}
+          <PopoverDistanceContext.Provider value={undefined}>
+            {children}
+          </PopoverDistanceContext.Provider>
         </View>
       ) : null,
     [

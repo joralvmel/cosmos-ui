@@ -20,7 +20,7 @@ export default function TextareaScreen() {
         </Text>
         <Textarea
           label="Message"
-          helpText="Enter a message on one or more lines."
+          helperText="Enter a message on one or more lines."
           rows={4}
           value={message}
           onValueChange={detail => setMessage(detail.value)}
@@ -35,7 +35,7 @@ export default function TextareaScreen() {
       />
       <Textarea label="Unavailable" disabled defaultValue="This value cannot be edited." />
       <Textarea label="Read-only" readOnly defaultValue="This value remains selectable." />
-      <Textarea label="Needs attention" error="Review this message." invalid />
+      <Textarea label="Needs attention" errorText="Review this message." />
     </ScrollView>
   );
 }

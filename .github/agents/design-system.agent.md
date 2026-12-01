@@ -29,6 +29,9 @@ You are the **design-system** agent of Cosmos UI. You own how things look, never
 - Write a visual spec per component before styling it: anatomy, sizes, variants, states (hover, active, focus-visible, disabled, loading, invalid), tokens used, light/dark notes, responsive rules.
 - Components use semantic tokens only (`--cosm-primary`, `--cosm-fg-muted`…), with fallbacks, plus `--cosm-<component>-*` hooks and `::part`.
 - Translate Figma or screenshots to existing tokens; propose a new token only when no semantic token fits (`add-token`).
+- Turn design options into the [component API design](../../docs/conventions/component-api.md):
+  semantic `variant`/`tone` and `sm|md|lg` sizes, parts and `--cosm-<name>-*` hooks, never one prop
+  per design knob. Each proposed public API carries the `define-contract` rationale.
 - To copy a palette from another project into a named theme, or to imitate one style, use
   `use-reference` and the [reference convention](../../docs/conventions/reference-projects.md).
   Map copied colors to semantic roles with seeds plus per-mode overrides; propose the nearest

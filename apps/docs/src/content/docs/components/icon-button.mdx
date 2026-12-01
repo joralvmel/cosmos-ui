@@ -41,17 +41,17 @@ Defaults are `solid`, `primary` and `md`.
 
 <IconButtonExamples section="variants" />
 
-Customize the existing Icon child with its own `size`, `strokeWidth`, `stroke` or `fill`;
-keep it decorative. Its inherited foreground follows the button's tone and state. A filled
-path is not a separate solid icon collection; see the Icon page's geometry guidance.
+Customize the existing Icon child with its own `size`, `variant` or `color`; leave it unlabeled so
+it stays decorative. With the default `currentColor` it follows the button's tone and state.
 
 ## States
 
 <IconButtonExamples section="states" />
 
 From left to right: disabled action, autonomous Favorite toggle (initially pressed), and controlled
-Pin toggle (initially unpressed). The controlled example accepts each proposed value and writes
-it back to `pressed`.
+Pin toggle (initially unpressed). The Favorite heart switches to `variant="filled"` while pressed
+and back to `outline` when released; its label stays “Favorite”. The controlled example accepts
+each proposed value and writes it back to `pressed`.
 
 - `mode="action"` emits `press` without toggling. `mode="toggle"` also proposes a boolean
   through `pressedChange`; mixed state is not supported.

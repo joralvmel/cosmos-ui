@@ -138,7 +138,7 @@ describe('Listbox: contract drift', () => {
       selectedValues: [],
       defaultSelectedValues: ['apple'],
       variant: 'outlined',
-      size: 48,
+      size: 'lg',
       disabled: true,
       readOnly: true,
       locale: 'en',

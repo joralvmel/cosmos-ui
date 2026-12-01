@@ -37,7 +37,7 @@ describe('Icon with react-native-svg web', () => {
     expect(svg?.hasAttribute('accessible')).toBe(false);
     expect(svg?.hasAttribute('accessibilityElementsHidden')).toBe(false);
     expect(svg?.hasAttribute('importantForAccessibility')).toBe(false);
-    await act(async () => root.render(<Icon icon={house} decorative={false} label="Home" />));
+    await act(async () => root.render(<Icon icon={house} label="Home" />));
     expect(svg?.getAttribute('role')).toBe('img');
     expect(svg?.getAttribute('aria-label')).toBe('Home');
     expect(svg?.hasAttribute('aria-hidden')).toBe(false);
@@ -51,12 +51,17 @@ describe('Icon with react-native-svg web', () => {
     const container = document.createElement('div');
     document.body.append(container);
     const root = createRoot(container);
-    await act(async () => root.render(<Icon icon={brainCircuit} stroke="red" />));
+    await act(async () => root.render(<Icon icon={brainCircuit} />));
     const svg = container.querySelector('svg');
     const fg = getNativeTheme(defaultThemeName, 'light').colors.fg;
     const color = svg?.getAttribute('color') ?? svg?.style.color;
     expect(color?.toLowerCase()).toBe(fg.toLowerCase());
+    await act(async () => root.render(<Icon icon={brainCircuit} color="red" />));
+    const explicit = svg?.getAttribute('color') ?? svg?.style.color;
+    expect(explicit).toBe('red');
     expect(svg?.querySelector('[fill="currentColor"]')).not.toBeNull();
+    await act(async () => root.render(<Icon icon={house} variant="filled" color="red" />));
+    expect(svg?.getAttribute('fill')).toBe('red');
     expect(errors).not.toHaveBeenCalled();
     await act(async () => root.unmount());
   });

@@ -224,6 +224,11 @@ export const chipScenariosFor = (platform: Platform) =>
 
 /**
  * Chip: TODO(generator) describe the component and link its WAI-ARIA pattern.
+ *
+ * TODO(generator) API: keep only the props, events, slots, parts and custom properties approved in
+ * docs/design/chip.md, with the shared names of docs/conventions/component-api.md (label,
+ * labelHidden, helperText, errorText, required, disabled, readOnly, invalid; size 'sm' | 'md' | 'lg';
+ * value/defaultValue pairs with one typed proposal event). Remove \`disabled\` if it is not interactive.
  */
 export const chipContract = defineContract({
   name: 'chip',
@@ -337,7 +342,7 @@ describe('cosm-chip: contract drift', () => {
 });
 
 describe('cosm-chip', () => {
-  it('reflects styling props', async () => {
+  it('reflects the disabled state', async () => {
     const el = await fixture<CosmChip>('<cosm-chip disabled>Content</cosm-chip>');
     expect(el.hasAttribute('disabled')).toBe(true);
   });

@@ -255,7 +255,7 @@ export class CosmSelect extends CosmElement {
     disabled: { type: Boolean, reflect: true },
     required: { type: Boolean, reflect: true },
     invalid: { type: Boolean, reflect: true },
-    helpText: { type: String, attribute: 'help-text' },
+    helperText: { type: String, attribute: 'helper-text' },
     errorText: { type: String, attribute: 'error-text' },
     name: { type: String, reflect: true },
   };
@@ -270,7 +270,7 @@ export class CosmSelect extends CosmElement {
   declare disabled: Props['disabled'];
   declare required: Props['required'];
   declare invalid: Props['invalid'];
-  declare helpText: Props['helpText'];
+  declare helperText: Props['helperText'];
   declare errorText: Props['errorText'];
   declare name: Props['name'] | undefined;
 
@@ -311,7 +311,7 @@ export class CosmSelect extends CosmElement {
     this.disabled = props.disabled.default;
     this.required = props.required.default;
     this.invalid = props.invalid.default;
-    this.helpText = '';
+    this.helperText = '';
     this.errorText = '';
     this.name = undefined;
     this.#internals =
@@ -399,11 +399,11 @@ export class CosmSelect extends CosmElement {
       if (typeof value !== 'boolean') throw new TypeError(`Select ${name} must be a boolean.`);
     }
     if (
-      typeof this.helpText !== 'string' ||
+      typeof this.helperText !== 'string' ||
       typeof this.errorText !== 'string' ||
       (typeof this.name !== 'string' && this.name !== undefined)
     ) {
-      throw new TypeError('Select helpText, errorText and name must be strings.');
+      throw new TypeError('Select helperText, errorText and name must be strings.');
     }
 
     const options = getListboxOptions(this.items);
@@ -463,7 +463,9 @@ export class CosmSelect extends CosmElement {
     const trigger = this.#trigger();
     this.#internals.setValidity(
       { valueMissing: true },
-      validation?.validationMessage || this.errorText || 'Please select an option.',
+      validation?.validationMessage ||
+        (this.errorText?.trim() ? this.errorText : '') ||
+        'Please select an option.',
       trigger ?? undefined
     );
   }
@@ -670,15 +672,16 @@ export class CosmSelect extends CosmElement {
 
   protected override render() {
     const effectiveDisabled = this.disabled || this.#formDisabled;
-    const invalid = this.invalid || Boolean(this.errorText) || this.#showNativeError;
+    const errorText = this.errorText?.trim() ? this.errorText : '';
+    const invalid = this.invalid || Boolean(errorText) || this.#showNativeError;
     const options = getListboxOptions(this.items);
     const selected = options.find(option => option.value === this.value);
     const activeIndex = options.findIndex(
       option => option.value === this.#activeValue && !option.disabled
     );
     const describedBy = [
-      this.helpText ? `${this.#id}-help` : '',
-      this.errorText || this.#showNativeError ? `${this.#id}-error` : '',
+      this.helperText ? `${this.#id}-help` : '',
+      errorText || this.#showNativeError ? `${this.#id}-error` : '',
     ]
       .filter(Boolean)
       .join(' ');
@@ -750,13 +753,13 @@ export class CosmSelect extends CosmElement {
           ${options.map(option => html`<option value=${option.value} ?disabled=${option.disabled}>${option.label}</option>`)}
         </select>
         ${
-          this.helpText
-            ? html`<div part="help" class="help" id="${this.#id}-help">${this.helpText}</div>`
+          this.helperText
+            ? html`<div part="help" class="help" id="${this.#id}-help">${this.helperText}</div>`
             : nothing
         }
         ${
-          this.errorText || this.#showNativeError
-            ? html`<div part="error" class="error" id="${this.#id}-error">${this.errorText || this.renderRoot.querySelector<HTMLSelectElement>('.native-validation')?.validationMessage || ''}</div>`
+          errorText || this.#showNativeError
+            ? html`<div part="error" class="error" id="${this.#id}-error">${errorText || this.renderRoot.querySelector<HTMLSelectElement>('.native-validation')?.validationMessage || ''}</div>`
             : nothing
         }
       </div>

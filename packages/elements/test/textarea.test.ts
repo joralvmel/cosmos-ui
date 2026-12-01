@@ -46,6 +46,10 @@ describe('cosm-textarea: shared scenarios', () => {
       expect(editor(el).value).toBe(scenario.expected.value);
       expect(changes).toEqual(scenario.expected.changes);
       expect(el.disabled).toBe(scenario.expected.disabled);
+      if (scenario.expected.invalid !== undefined)
+        expect(editor(el).getAttribute('aria-invalid')).toBe(
+          scenario.expected.invalid ? 'true' : null
+        );
     });
   }
 });
@@ -76,9 +80,9 @@ describe('cosm-textarea', () => {
     expect(el.getAttribute('size')).toBe('md');
   });
 
-  it('associates the accessible label, help and error with the editor', async () => {
+  it('associates the accessible label, helper and error text with the editor', async () => {
     const el = await fixture<CosmTextarea>(
-      '<cosm-textarea label="Message" help-text="Use plain text" error="Too short"></cosm-textarea>'
+      '<cosm-textarea label="Message" helper-text="Use plain text" error-text="Too short"></cosm-textarea>'
     );
     const textarea = editor(el);
     const label = el.shadowRoot?.querySelector<HTMLLabelElement>('[part="label"]');

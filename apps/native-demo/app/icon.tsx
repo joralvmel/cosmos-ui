@@ -38,12 +38,17 @@ function useIcon(name: string) {
   return { icon, error };
 }
 
+const colorTones = ['currentColor', 'primary', 'danger', 'fg-muted'] as const;
+const variants = ['outline', 'filled'] as const;
+
 function IconChoice({
   name,
+  variant,
   selected,
   onSelect,
 }: {
   name: string;
+  variant: (typeof variants)[number];
   selected: boolean;
   onSelect: () => void;
 }) {
@@ -70,7 +75,7 @@ function IconChoice({
       }}
     >
       {icon ? (
-        <Icon icon={icon} />
+        <Icon icon={icon} variant={variant} />
       ) : (
         <Text style={{ color: theme.colors['fg-muted'] }}>
           {error ? 'Preview unavailable' : '…'}
@@ -88,14 +93,11 @@ export default function IconScreen() {
   const [name, setName] = useState('circle');
   const { icon, error } = useIcon(name);
   const [size, setSize] = useState('32');
-  const [width, setWidth] = useState('2');
-  const [stroke, setStroke] = useState('foreground');
-  const [fill, setFill] = useState('none');
+  const [tone, setTone] = useState<(typeof colorTones)[number]>('currentColor');
+  const [variant, setVariant] = useState<(typeof variants)[number]>('outline');
   const matches = searchIconCatalog(iconCatalog, query);
   const numberSize = Number(size);
-  const numberWidth = Number(width);
   const validSize = size.trim() !== '' && Number.isFinite(numberSize) && numberSize > 0;
-  const validWidth = width.trim() !== '' && Number.isFinite(numberWidth) && numberWidth >= 0;
   const heading = {
     color: theme.colors.fg,
     fontSize: theme.text.md,
@@ -135,6 +137,7 @@ export default function IconScreen() {
           <IconChoice
             key={item.name}
             name={item.name}
+            variant={variant}
             selected={name === item.name}
             onSelect={() => setName(item.name)}
           />
@@ -163,21 +166,20 @@ export default function IconScreen() {
         <Text accessibilityRole="alert" style={text}>
           {error}
         </Text>
-      ) : icon && validSize && validWidth ? (
+      ) : icon && validSize ? (
         <Icon
           icon={icon}
           size={numberSize}
-          stroke={stroke === 'foreground' ? theme.colors.fg : theme.colors.border}
-          fill={fill === 'none' ? 'none' : theme.colors.surface}
-          strokeWidth={numberWidth}
+          variant={variant}
+          color={tone === 'currentColor' ? tone : theme.colors[tone]}
         />
       ) : (
-        <Text style={text}>{icon ? 'Enter valid dimensions.' : 'Loading icon…'}</Text>
+        <Text style={text}>{icon ? 'Enter a valid size.' : 'Loading icon…'}</Text>
       )}
       {icon && (
         <View>
           <Text style={heading}>Informative</Text>
-          <Icon icon={icon} decorative={false} label={name} />
+          <Icon icon={icon} variant={variant} label={name} />
         </View>
       )}
       <Text style={heading}>Size (positive number)</Text>
@@ -188,33 +190,43 @@ export default function IconScreen() {
         onChangeText={setSize}
         style={inputStyle}
       />
-      <Text style={heading}>Stroke width (nonnegative SVG units)</Text>
-      <TextInput
-        accessibilityLabel="Stroke width"
-        keyboardType="decimal-pad"
-        value={width}
-        onChangeText={setWidth}
-        style={inputStyle}
-      />
-      <Text style={heading}>Stroke: {stroke}</Text>
+      <Text style={heading}>Color: {tone}</Text>
       <Pressable
         accessibilityRole="button"
-        onPress={() => setStroke(stroke === 'foreground' ? 'border' : 'foreground')}
+        onPress={() =>
+          setTone(colorTones[(colorTones.indexOf(tone) + 1) % colorTones.length] ?? 'currentColor')
+        }
         style={{ minHeight: 44 }}
       >
-        <Text style={text}>Toggle stroke token</Text>
+        <Text style={text}>Next color token</Text>
       </Pressable>
-      <Text style={heading}>Fill: {fill}</Text>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => setFill(fill === 'none' ? 'surface' : 'none')}
-        style={{ minHeight: 44 }}
-      >
-        <Text style={text}>Toggle fill token</Text>
-      </Pressable>
+      <Text style={heading}>Variant</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.space.sm }}>
+        {variants.map(option => (
+          <Pressable
+            key={option}
+            accessibilityRole="button"
+            {...(Platform.OS === 'web'
+              ? { 'aria-pressed': variant === option }
+              : { accessibilityState: { selected: variant === option } })}
+            onPress={() => setVariant(option)}
+            style={{
+              minHeight: 44,
+              minWidth: 44,
+              justifyContent: 'center',
+              paddingHorizontal: theme.space.md,
+              borderWidth: 1,
+              borderColor: variant === option ? theme.colors.primary : theme.colors.border,
+            }}
+          >
+            <Text style={text}>{option}</Text>
+          </Pressable>
+        ))}
+      </View>
       <Text style={text}>
-        Fill applies to any icon, but the result depends on its paths. Try circle for a closed
-        outline and arrow-right for open paths. Fill does not create a designed solid variant.
+        currentColor follows the parent control or the theme foreground. Icons keep the standard
+        outline width. The filled variant also fills shapes with the same color, for example a
+        favorite star or heart; nodes with their own fill keep it.
       </Text>
       <Text style={text}>
         This explorer references the full catalog. Native production bundles include all those

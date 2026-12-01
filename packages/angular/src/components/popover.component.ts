@@ -58,9 +58,6 @@ export class CosmPopoverComponent {
   @Input() set closeLabel(value: string) {
     this.element.closeLabel = value;
   }
-  @Input() set gap(value: number) {
-    this.element.gap = value;
-  }
   @Input({ transform: booleanAttribute }) set arrow(value: boolean) {
     this.element.arrow = value;
   }
@@ -70,23 +67,11 @@ export class CosmPopoverComponent {
   @Input({ transform: booleanAttribute }) set closeOnOutsidePress(value: boolean) {
     this.element.closeOnOutsidePress = value;
   }
-  @Input({ transform: booleanAttribute }) set initialFocus(value: boolean) {
-    this.element.initialFocus = value;
-  }
-  @Input({ transform: booleanAttribute }) set restoreFocus(value: boolean) {
-    this.element.restoreFocus = value;
-  }
   @Input() set side(value: Props['side']) {
     if (value !== undefined) this.element.side = value;
   }
   @Input() set align(value: Props['align']) {
     if (value !== undefined) this.element.align = value;
-  }
-  @Input({ transform: booleanAttribute }) set flip(value: boolean) {
-    this.element.flip = value;
-  }
-  @Input({ transform: booleanAttribute }) set shift(value: boolean) {
-    this.element.shift = value;
   }
 
   @Output() readonly openChange = new EventEmitter<CustomEvent<PopoverOpenChangeDetail>>();

@@ -73,11 +73,11 @@ export class CosmTextareaComponent implements ControlValueAccessor {
   @Input() set placeholder(value: Props['placeholder']) {
     this.element.placeholder = value ?? '';
   }
-  @Input() set helpText(value: Props['helpText']) {
-    this.element.helpText = value ?? '';
+  @Input() set helperText(value: Props['helperText']) {
+    this.element.helperText = value ?? '';
   }
-  @Input() set error(value: Props['error']) {
-    this.element.error = value ?? '';
+  @Input() set errorText(value: Props['errorText']) {
+    this.element.errorText = value ?? '';
   }
   @Input({ transform: booleanAttribute }) set invalid(value: boolean) {
     this.element.invalid = value;

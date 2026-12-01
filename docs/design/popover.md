@@ -25,12 +25,12 @@ definitions with the existing Icon renderer.
     existing ownership and focus-restoration rules.
   - `triggerMode=press` remains the default. `hover` adds pointer and focus opening on web,
     React, Angular and React Native Web, retaining press activation. Android/iOS use press.
-    Hover/focus opening does not move focus into the panel, even with `initialFocus`.
+    Hover/focus opening does not move focus into the panel.
     The panel remains reachable across the gap; a 150ms close delay accommodates movement.
     Hover and focus both keep it open; explicit dismissal suppresses reopening until both leave.
-  - `gap=8` is a finite non-negative distance in CSS pixels/native logical units. Zero is
-    supported. With an arrow, measure to the tip, otherwise to the panel edge. Collision
-    handling takes priority over maintaining the requested distance.
+  - The trigger-to-panel distance is the theme `space-sm` token (8 CSS pixels/native logical
+    units by default); it is not configurable. With an arrow, measure to the tip, otherwise to
+    the panel edge. Collision handling takes priority over maintaining the distance.
   - `arrow=false` adds an optional decorative triangle, 16 units wide and 8 deep. Follow
     actual placement and the trigger center, with the panel background and border. Hide it
     if it cannot point correctly without crossing corners or viewport/safe-area bounds.
@@ -47,10 +47,25 @@ canceled. A panel action can request closure in either ownership mode.
 
 The trigger is keyboard-operable and exposes expanded state. Escape on web and React Native Web
 and outside press dismiss by default and are configurable; an outside press must not consume
-the target's interaction. Initial focus remains on the trigger unless the consumer opts in.
-Restore focus to the trigger for Escape and internal close when appropriate, not for outside
-presses. Do not trap focus or apply modal, menu or tooltip semantics. Native supports Android Back
+the target's interaction. Opening never moves focus; it remains on the trigger.
+Restore focus to the trigger for Escape and internal close when focus was inside the panel, not
+for outside presses. Do not trap focus or apply modal, menu or tooltip semantics. Native supports Android Back
 and preserves outside interactions without a touch-consuming backdrop.
+
+## API cleanup (overlays phase)
+
+The approved overlay cleanup removed `gap`, `flip`, `shift`, `initialFocus` and `restoreFocus`
+from every platform. Placement keeps `side` and `align`; the distance is the `space-sm` token,
+and collision handling always flips (when the opposite side reduces overflow) and then shifts
+within the viewport or safe area. Focus policy is the former default: opening never moves focus,
+and closing by trigger, Escape, close button, action or Android Back returns focus to the trigger
+when it was inside the panel. Consumers who need focus in their content move it themselves after
+opening. `open`/`defaultOpen`, `triggerMode`, `closable`/`closeLabel`, `arrow`, `side`/`align`,
+`closeOnEscape` and `closeOnOutsidePress` remain. No consumer-facing platform-specific need was
+found for the removed props: native uses the same flip/shift and restoration rules. The only
+internal use was React Native Select, which composes Popover for its listbox at the `space-xs`
+distance to match the web Select popup; it now uses a private, unexported composition context
+instead of the public `gap` prop (the same approach as Pagination's current-page channel).
 
 ## Deferred and excluded
 

@@ -18,7 +18,7 @@ supplementary information or actions; it does not implement a menu, tooltip or m
 
 <Playground name="popover" content="Additional information." />
 
-Try `closable`, `arrow`, `gap` (including zero), `triggerMode`, side, alignment and dismissal.
+Try `closable`, `arrow`, `triggerMode`, side, alignment and dismissal.
 The trigger is the library's IconButton with an individual information icon.
 Choose autonomous or controlled open
 state to see the difference: a controlled value changes only when its owner accepts a proposal.
@@ -42,10 +42,10 @@ customization; its trigger and content are supplied by the consumer.
 `closable` adds a neutral ghost IconButton with an X. Localize its `closeLabel`; activating it
 proposes reason `close-button` and respects cancellation and controlled state.
 
-`gap` defaults to 8 CSS pixels (native logical units). Zero joins the surfaces. With `arrow`,
-the distance is measured to the tip, not the panel edge. The decorative 16-by-8 pointer follows
-the actual side and trigger center after flip/shift; it is hidden when it cannot point without
-crossing a corner or viewport edge. Collision handling takes priority over the requested gap.
+The panel sits at the theme `space-sm` distance from the trigger (8 CSS pixels or native logical
+units by default). With `arrow`, the distance is measured to the tip, not the panel edge. The
+decorative 16-by-8 pointer follows the actual side and trigger center after collision handling;
+it is hidden when it cannot point without crossing a corner or viewport edge.
 
 Customize background, text and border via theme tokens or `cosm-popover::part(panel)`. The arrow
 follows the panel background and border. Native uses `panelStyle`; style consumer text directly.
@@ -58,7 +58,9 @@ including `false`, to control it. An open-change event proposes a value; assigni
 value commits it. Close requests are cancelable. Panel actions can request closure through
 `requestClose()`; this does not override a controlled owner.
 
-The requested side and alignment can adapt when there is insufficient space. Outside press, and
+The requested side and alignment adapt automatically when there is insufficient space: the panel
+moves to the opposite side when that side has more room, then shifts to stay within the viewport
+or native safe area. Placement follows scrolling, resizing and orientation changes. Outside press, and
 Escape on web and React Native Web, close by default and can be disabled. Outside interaction is
 not consumed. On Android, Back requests closure while the panel is open. Hardware Escape is not
 supported on native Android or iOS.
@@ -70,15 +72,19 @@ older browsers can be clipped or displaced by ancestor overflow, transforms or c
 Native Web; press activation remains available. Android/iOS use press instead. Pointer or focus
 within the trigger/panel keeps it open, including pointer travel across the gap. Leaving both
 requests closure after 150ms. Escape or the X dismisses without immediate reopening until both
-pointer and focus leave. Hover/focus opening never moves focus into the panel, even with
-`initialFocus`. The mode does not turn the content into a tooltip.
+pointer and focus leave. The mode does not turn the content into a tooltip.
 
 ## Accessibility
 
 - Supply a keyboard-operable, named trigger and semantics and a label appropriate to the content.
   Popover does not impose a role or modal behavior.
-- Focus is not trapped. Initial focus stays on the trigger unless `initialFocus` is enabled.
-  Focus restoration depends on the close reason and does not steal focus from an outside target.
+- Focus is not trapped and opening never moves it: focus stays on the trigger and the panel
+  follows it in the Tab order on web. If your content needs focus on opening (for example a
+  field), move focus to it yourself after the panel opens; on native, request accessibility
+  focus on your own content.
+- When the panel closes by the trigger, Escape, the X, an action or Android Back while focus is
+  inside it, focus returns to the trigger. Outside presses and closes the owner makes without a
+  request never move focus.
 - The consumer is responsible for making the trigger and panel controls accessible and for
   providing appropriate touch target sizes on native.
 - Hover content must remain dismissible, hoverable and persistent

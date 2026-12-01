@@ -15,11 +15,10 @@ const examples =
         { name: 'custom-height', label: 'Custom minimum height', value: 'cherry' },
       ]
     : [
-        { name: 'help', label: 'With help text', helpText: 'Choose one seasonal fruit.' },
+        { name: 'help', label: 'With help text', helperText: 'Choose one seasonal fruit.' },
         {
           name: 'error',
           label: 'Invalid',
-          invalid: true,
           errorText: 'Choose a fruit before continuing.',
         },
         { name: 'disabled', label: 'Disabled', disabled: true, value: 'apple' },
@@ -58,10 +57,10 @@ const examples =
           ? { value: 'cherry', valueControlled: true }
           : {}),
         ...(host.dataset.selectExample === 'help'
-          ? { helpText: 'Choose one seasonal fruit.' }
+          ? { helperText: 'Choose one seasonal fruit.' }
           : {}),
         ...(host.dataset.selectExample === 'error'
-          ? { invalid: true, errorText: 'Choose a fruit before continuing.' }
+          ? { errorText: 'Choose a fruit before continuing.' }
           : {}),
         ...(host.dataset.selectExample === 'disabled'
           ? { disabled: true, value: 'apple', valueControlled: true }

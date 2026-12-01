@@ -48,9 +48,8 @@ The example below lets you accept or reject a controlled value proposal:
 
 ## Variants
 
-`outlined` is the default. `filled` changes only the control surface; semantic sizes are `sm`, `md`
-and `lg`. A positive finite numeric `size` sets a minimum editable-control height in CSS pixels.
-Label and supporting text remain outside that height.
+`outlined` is the default. `filled` changes only the control surface. Sizes are `sm`, `md` and
+`lg`; label and supporting text remain outside the control height.
 
 Hover changes the enabled field's border to the theme color without changing its surface. Focusing
 the input or a clear/reveal action adds a subtle themed background and the existing focus boundary.
@@ -70,18 +69,18 @@ instead of expanding it.
   <cosm-text-field label="Small" size="sm"></cosm-text-field>
   <cosm-text-field label="Medium" size="md"></cosm-text-field>
   <cosm-text-field label="Large" size="lg"></cosm-text-field>
-  <cosm-text-field label="Custom minimum height" size="56"></cosm-text-field>
 </Preview>
 
 ## States
 
-Help and external error text are associated with the input. `required`, `type`, `pattern`,
-`minLength` and `maxLength` use browser-native validity on web. A custom error or `invalid` state is
-consumer-owned and is not inferred from business rules.
+`helperText` and `errorText` are associated with the input. A nonempty `errorText` also marks the
+field invalid (whitespace-only text is ignored); use `invalid` alone only when the visible error is shown elsewhere. `required`,
+`type`, `pattern`, `minLength` and `maxLength` use browser-native validity on web. Custom errors
+are consumer-owned and are not inferred from business rules.
 
 <Preview>
-  <cosm-text-field label="Email" type="email" required help-text="Use your work email."></cosm-text-field>
-  <cosm-text-field label="Invalid account" value="taken" error="That name is unavailable." invalid></cosm-text-field>
+  <cosm-text-field label="Email" type="email" required helper-text="Use your work email."></cosm-text-field>
+  <cosm-text-field label="Invalid account" value="taken" error-text="That name is unavailable."></cosm-text-field>
   <cosm-text-field
     label="Password"
     type="password"
@@ -120,64 +119,57 @@ validation; its consumer owns business validation and submit handling.
 
 The field already renders the shared Icon component. Configure each decorative icon independently
 without changing input text, affixes, clear or reveal icons. Unset hooks preserve the current theme.
-A focus color is opt-in and falls back to the same icon's normal color when omitted.
+Icon colors stay the same while the field has focus; the focus boundary shows the focused state.
 
 <TextFieldIconColorsDemo />
 
-Use the Cosmos Select controls to try each color token and focus scope. They follow the active docs
-theme and mode while you explore the field.
+Use the Cosmos Select controls to try each color token. They follow the active docs theme and mode
+while you explore the field.
 
 HTML, React and Angular share these CSS hooks:
 
 ```css
 .colored-icons {
   --cosm-text-field-start-icon-color: var(--cosm-success-text);
-  --cosm-text-field-start-icon-focus-color: var(--cosm-primary-text);
   --cosm-text-field-end-icon-color: var(--cosm-danger-text);
-  --cosm-text-field-end-icon-focus-color: var(--cosm-warning-text);
 }
 ```
 
 Keep passing `startIcon` and `endIcon` definitions as usual. For example, with the shared CSS above:
 
 ```html
-<cosm-text-field class="colored-icons" label="Search" icon-focus-scope="input"></cosm-text-field>
+<cosm-text-field class="colored-icons" label="Search"></cosm-text-field>
 ```
 
 ```tsx
 <TextField className="colored-icons" label="Search"
-  startIcon={search} endIcon={heart} iconFocusScope="input" />
+  startIcon={search} endIcon={heart} />
 ```
 
 ```html
 <cosm-text-field class="colored-icons" label="Search"
-  [startIcon]="search" [endIcon]="heart" iconFocusScope="input"></cosm-text-field>
+  [startIcon]="search" [endIcon]="heart"></cosm-text-field>
 ```
 
-React Native uses the same four hooks in `appearance`, with native theme colors rather than CSS:
+React Native uses the same two hooks in `appearance`, with native theme colors rather than CSS:
 
 ```tsx
-<TextField label="Search" startIcon={search} endIcon={heart} iconFocusScope="input"
+<TextField label="Search" startIcon={search} endIcon={heart}
   appearance={{
     startIconColor: theme.colors['success-text'],
-    startIconFocusColor: theme.colors['primary-text'],
     endIconColor: theme.colors['danger-text'],
-    endIconFocusColor: theme.colors['warning-text'],
   }} />
 ```
 
-`iconFocusScope="control"` (default) includes the editable input and its clear/reveal buttons;
-`"input"` applies the configured focus colors only while the editable input is focused. Without a
-focus-color hook, neither scope changes the icon color. No additional event handlers are needed.
 Custom colors remain the consumer's contrast responsibility; forced-colors mode may replace them
-with system colors. Native accessibility focus is not keyboard/input focus.
+with system colors.
 
 ## Accessibility
 
 - Always provide a meaningful `label`. `labelHidden` visually hides it without removing its
   association with the editable input.
-- Placeholder text is only a hint, never a label. Help and error text use `aria-describedby`, and
-  invalid/required states are exposed on the input.
+- Placeholder text is only a hint, never a label. `helperText` and `errorText` use
+  `aria-describedby`, and invalid/required states are exposed on the input.
 - Clear/reveal controls have localized accessible names, visible focus indication and native button
   keyboard behavior. They are unavailable in disabled or read-only states.
 - Web focus retains a single inward indicator in forced-colors mode, using the system highlight
@@ -188,11 +180,11 @@ with system colors. Native accessibility focus is not keyboard/input focus.
   least 44 units of editable width; long affixes shrink before taking that space from the input.
 - The editable input remains keyboard-operable; Enter reports `cosm-submit` and web form submission
   continues through the containing form.
-- Decorations follow logical inline direction for RTL. Font scaling may grow the control beyond a
-  custom minimum height; content is not clipped.
+- Decorations follow logical inline direction for RTL. Font scaling may grow the control beyond its
+  size height; content is not clipped.
 - React Native 0.88 exposes no native accessibility states for required or invalid. On native,
-  include localized required wording in the existing label or help text and provide explicit error
-  text for invalid fields. Hints may be disabled; error text is readable and is an Android live
+  include localized required wording in the existing label or helper text and provide `errorText`
+  for invalid fields. Hints may be disabled; error text is readable and is an Android live
   region, but TalkBack/VoiceOver behavior is not verified here. Do not assume semantic parity across
   devices.
 

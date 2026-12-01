@@ -20,8 +20,7 @@ panel, filtra datos ni envía formularios: esas responsabilidades se componen po
 <Playground name="listbox" />
 
 Prueba los modos simple/múltiple, colecciones planas/agrupadas, estados, variantes y tamaños.
-Elige **Personalizado** para introducir una altura mínima positiva por opción. Las flechas mueven
-el foco; Enter o Espacio selecciona. Escribe un prefijo para navegar sin filtrar.
+Las flechas mueven el foco; Enter o Espacio selecciona. Escribe un prefijo para navegar sin filtrar.
 
 Los controles de selección usan arrays de ejemplo. Omitir `selectedValues` permite el uso autónomo;
 elegir un array controla el valor y muestra propuestas sin aceptarlas automáticamente. Cambiar modo
@@ -34,14 +33,15 @@ ninguna variante añade sombra. Ambas siguen el tema y el modo claro/oscuro.
 
 <ListboxExamples locale="es" />
 
-`size` admite `sm`, `md` (predeterminado), `lg` o un número positivo finito: altura mínima de cada
-**opción**, en píxeles CSS en web y unidades lógicas en native. Las descripciones y el escalado del
-texto pueden aumentar la altura. En native el área táctil conserva un mínimo de 44 unidades.
+`size` admite `sm`, `md` (predeterminado) o `lg` y define la altura mínima de cada **opción**. Las
+descripciones y el escalado del texto pueden aumentar la altura. En native el área táctil conserva un
+mínimo de 44 unidades con cualquier tamaño. En la web, `--cosm-listbox-option-height` define otra
+altura mínima por opción.
 
 Personaliza colores, borde, radio, texto y espaciado mediante las variables CSS y `::part()`
 documentados. El ancho del elemento y `--cosm-listbox-max-height` controlan las dimensiones y el
 desplazamiento. Native expone estilos tipados equivalentes para superficies y texto; el tamaño
-numérico no es una altura fija que recorte contenido. Mantén distinguibles selección y foco.
+no es una altura fija que recorte contenido. Mantén distinguibles selección y foco.
 
 Los hooks nativos son `style`, `listStyle`, `optionStyle`, `selectedStyle`, `labelStyle` y
 `descriptionStyle`. El objeto tipado `appearance` controla `background`, `text`, `border`, `radius`,

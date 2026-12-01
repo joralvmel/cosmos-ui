@@ -13,16 +13,15 @@ when the available space permits. Consumer content may contain forms and confirm
 
 ## Visual design
 
-- The standard surface sizes itself to content up to a configurable maximum and available space.
-  Semantic maximum widths are `sm` 400, `md` 640 (default), and `lg` 960 CSS pixels or native
-  logical points. An explicitly supplied numeric maximum takes precedence. Optional full width
-  fills the available width up to that maximum.
+- The standard surface sizes itself to content up to a maximum and the available space. Semantic
+  maximum widths are `sm` 400, `md` 640 (default), and `lg` 960 CSS pixels or native logical
+  points. On web, `--cosm-dialog-max-width` replaces that maximum and `::part(base)` with
+  `width: 100%` fills the available width up to it; on native, the surface `style` (applied after
+  the defaults, numeric `maxWidth` clamped to the viewport) customizes width.
 - Fullscreen occupies the available viewport or native safe area. An optional responsive mode
   switches to fullscreen below 640 CSS pixels or native logical points; explicit fullscreen
   takes precedence.
-- A movable standard dialog can be dragged using its header on web and native, or repositioned
-  without dragging using accessible directional controls and a center action. Fixed positioning
-  is the default. Constrain movement to the available viewport or safe area. Fullscreen is fixed.
+- The dialog is always centered; it cannot be dragged or repositioned.
 - Use theme surface, text, border, radius, spacing, typography and shadow tokens in light and dark.
   Compose a clean elevated surface with a prominent title, spacious body and grouped end-aligned
   actions. Expose web parts and CSS custom properties, and native style overrides.
@@ -62,10 +61,6 @@ surfaces retain a visible structural edge rather than relying on shadow alone. V
 themes without lowering thresholds: normal text at least 4.5:1 and interactive boundaries/focus at
 least 3:1. The accent and section separators are decorative, not required UI indicators.
 
-The movement trigger reveals directional and center controls, keeping the header compact while
-providing equivalent click, tap and keyboard operation without dragging. Controls start collapsed
-and close when the dialog closes or movement becomes unavailable.
-
 ## Ownership and accessibility
 
 Open state supports autonomous and controlled ownership. User actions propose visibility changes;
@@ -81,6 +76,15 @@ focus restoration; React Native does not expose the current invoker for automati
 Native behavior uses platform accessibility and focus mechanisms rather than assuming DOM
 keyboard semantics.
 
+## API cleanup
+
+Movement (the seven props `movable`, `moveControlsLabel`, `moveUpLabel`, `moveDownLabel`,
+`moveLeftLabel`, `moveRightLabel` and `moveCenterLabel`, plus the movement parts) and the `maxWidth`
+and `fullWidth` props were removed in the overlay API cleanup. Width is `size` plus
+`--cosm-dialog-max-width` and `::part(base)` on web, or the surface `style` on native.
+`presentation`, `size`, `responsiveFullscreen`, the close label and close policies, and the
+initial/return focus targets are kept.
+
 ## Deferred and excluded
 
 Non-modal and alert dialogs, guaranteed nested-dialog coordination, iOS swipe dismissal, Escape
@@ -91,15 +95,15 @@ variants.
 ## Acceptance scenarios
 
 - Standard, fullscreen and responsive presentations fit narrow and wide layouts, safe areas and
-  long content. Named sizes, numeric maximum and full width follow their stated precedence.
-- A movable standard dialog stays in bounds, supports pointer and touch dragging, and can be moved
-  and centered without dragging. Fixed and fullscreen dialogs do not move.
+  long content. Named sizes cap the standard width; web `--cosm-dialog-max-width` and
+  `::part(base)` and the native surface `style` customize it within the viewport.
+- Standard and fullscreen dialogs stay centered and never move.
 - The consumer supplies a title, body and actions, customizes the surface, and localizes the close
   label. The close icon remains decorative.
 - Autonomous changes commit; controlled changes are proposals until accepted. Canceled requests
   leave the modal and focus intact. Escape, Android Back and close-button requests are distinguishable.
 - Opening and closing manage focus correctly; background interaction is blocked while modal.
-- Playground and native demo controls exercise presentations, sizes, width, movement, long content,
+- Playground and native demo controls exercise presentations, sizes, width, long content,
   ownership and close behavior; examples show a basic dialog, form and confirmation.
 - Validate shared scenarios, platform drift, browser and wrapper integration, React Native Web and
   Android runtime separately. Report unavailable checks and do not treat exports or mocks as device

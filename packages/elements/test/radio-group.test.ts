@@ -90,11 +90,30 @@ describe('cosm-radio-group: contract drift', () => {
 });
 
 describe('cosm-radio-group', () => {
+  it('ignores whitespace-only errorText while invalid stays independent', async () => {
+    const element = await createRadioGroup({ errorText: '   ' });
+    const group = () => element.shadowRoot?.querySelector<HTMLElement>('[part="base"]');
+    expect(element.shadowRoot?.querySelector('[part="error-text"]')).toBeNull();
+    expect(group()?.getAttribute('aria-invalid')).not.toBe('true');
+    expect(group()?.getAttribute('aria-describedby') ?? '').not.toContain('error');
+    element.invalid = true;
+    await element.updateComplete;
+    expect(group()?.getAttribute('aria-invalid')).toBe('true');
+    expect(element.shadowRoot?.querySelector('[part="error-text"]')).toBeNull();
+    element.invalid = false;
+    element.errorText = 'A contact method is required.';
+    await element.updateComplete;
+    expect(group()?.getAttribute('aria-invalid')).toBe('true');
+    expect(element.shadowRoot?.querySelector('[part="error-text"]')?.textContent).toBe(
+      'A contact method is required.'
+    );
+  });
+
   it('renders labeled radio semantics, descriptions and validation state', async () => {
     const element = await createRadioGroup({
       required: true,
       invalid: true,
-      helpText: 'Choose one contact method.',
+      helperText: 'Choose one contact method.',
       errorText: 'A contact method is required.',
       orientation: 'horizontal',
     });

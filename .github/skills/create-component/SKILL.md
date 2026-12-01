@@ -22,11 +22,19 @@ Main agent: `component-builder`. Read `AGENTS.md` first.
 2. Start a branch with `start-work` (`feat/<package>-<name>`). Ask `researcher` for references when the behavior is new (`research-reference`).
 3. Follow the [component workflow](../../../docs/conventions/component-workflow.md): get research
    before selecting features, present required/recommended/optional capabilities, then ask informed
-   design/API questions in the main conversation. **STOP for explicit user scope/design approval.**
+   design/API questions in the main conversation. Apply the
+   [component API design](../../../docs/conventions/component-api.md) rules and the API rationale
+   and rules of `define-contract`: each proposed prop, event, slot, part and custom property states
+   its consumer need, why existing props/slots/parts/custom properties/tokens are insufficient, and
+   its accessibility/platform impact. Propose the shared vocabulary, semantic `sm|md|lg` sizes and
+   controlled `value`/`defaultValue` pairs; exclude implementation and styling knobs.
+   **STOP for explicit user scope/design approval.**
    Do not generate or edit contracts while those choices are still open.
-4. Record accepted scope, exclusions, defaults and acceptance scenarios in `docs/design/<name>.md`
-   with `design-component`. Run `npm run generate -- component <name>` (`--dry-run` first), then
-   finalize the generated contract and shared scenarios with `define-contract` before behavior.
+4. Record accepted scope, exclusions, defaults, API rationale and acceptance scenarios in
+   `docs/design/<name>.md` with `design-component`. Run `npm run generate -- component <name>`
+   (`--dry-run` first), then finalize the generated contract and shared scenarios with
+   `define-contract` before behavior; remove scaffold props (such as `disabled`) that the approved
+   API does not include.
 5. Implement the Web Component with core headless helpers, keeping the anatomy order and accepted
    visual spec. Reopen scope approval instead of silently adding features, dependencies or API.
 6. Complete the React events map and the Angular inputs/outputs from the contract.
@@ -51,6 +59,7 @@ Main agent: `component-builder`. Read `AGENTS.md` first.
 ## Checklist
 
 - [ ] Dependencies stable (or noted in the catalog)
+- [ ] Public API follows `component-api.md`, each item with an approved rationale
 - [ ] No `TODO(generator)` left
 - [ ] Structure test green
 - [ ] Drift tests green on 4 platforms

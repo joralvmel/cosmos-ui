@@ -1,9 +1,27 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { checkManifest, checkPackFiles, listPackages, publishOrder } from '../release/packages.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const packages = listPackages(root);
+
+describe('changesets configuration', () => {
+  const config = JSON.parse(readFileSync(join(root, '.changeset/config.json'), 'utf8'));
+
+  it('releases every public package, and only those, in one fixed version group', () => {
+    const names = packages.map(pkg => pkg.manifest.name).sort();
+    expect(config.fixed).toHaveLength(1);
+    expect([...config.fixed[0]].sort()).toEqual(names);
+    expect(config.linked).toEqual([]);
+  });
+
+  it('keeps private workspaces out of versioning and tagging', () => {
+    expect(config.privatePackages).toEqual({ version: false, tag: false });
+    expect(config.ignore).toEqual([]);
+  });
+});
 
 describe('publishable packages', () => {
   it('all have a valid manifest', () => {

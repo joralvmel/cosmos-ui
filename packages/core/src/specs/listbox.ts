@@ -81,12 +81,12 @@ export const listboxContract = defineContract({
       description: 'Plain composes inside a panel; outlined adds a standalone container boundary.',
     },
     size: {
-      type: 'union',
-      variants: [{ type: 'enum', values: ['sm', 'md', 'lg'] }, { type: 'number' }],
+      type: 'enum',
+      values: ['sm', 'md', 'lg'],
       default: 'md',
       reflect: true,
       description:
-        'Semantic size or a positive finite minimum option height in CSS pixels/native logical units. Content may grow; native touch targets remain at least 44.',
+        'Small, medium or large option rows. Content may grow; native touch targets remain at least 44.',
     },
     disabled: {
       type: 'boolean',

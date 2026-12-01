@@ -62,12 +62,11 @@ export const radioGroupContract = defineContract({
       description: 'Initial autonomous selection; null by default.',
     },
     size: {
-      type: 'union',
-      variants: [{ type: 'enum', values: ['sm', 'md', 'lg'] }, { type: 'number' }],
+      type: 'enum',
+      values: ['sm', 'md', 'lg'],
       default: 'md',
       reflect: true,
-      description:
-        'Indicator size token or positive finite number in CSS pixels on web and logical units on native.',
+      description: 'Small, medium or large radio indicator.',
     },
     orientation: {
       type: 'enum',
@@ -93,16 +92,17 @@ export const radioGroupContract = defineContract({
       type: 'boolean',
       default: false,
       reflect: true,
-      description: 'Externally supplied invalid presentation state.',
+      description:
+        'Externally supplied invalid presentation state when the visible error is supplied elsewhere.',
     },
-    helpText: {
+    helperText: {
       type: 'string',
       description: 'Optional supporting text associated with the group.',
     },
     errorText: {
       type: 'string',
       description:
-        'Optional consumer-localized error text; a nonempty value also exposes invalid state.',
+        'Optional consumer-localized error text; a nonempty trimmed value also exposes invalid state.',
     },
     name: {
       type: 'string',

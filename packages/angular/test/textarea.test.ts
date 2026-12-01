@@ -80,6 +80,10 @@ describe('CosmTextareaComponent', () => {
       expect(editor(el).value).toBe(scenario.expected.value);
       expect(changes).toEqual(scenario.expected.changes);
       expect(el.disabled).toBe(scenario.expected.disabled);
+      if (scenario.expected.invalid !== undefined)
+        expect(editor(el).getAttribute('aria-invalid')).toBe(
+          scenario.expected.invalid ? 'true' : null
+        );
     });
   }
 

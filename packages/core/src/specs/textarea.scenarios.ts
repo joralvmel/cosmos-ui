@@ -12,12 +12,15 @@ export interface TextareaScenario {
     defaultValue?: string;
     disabled?: boolean;
     readOnly?: boolean;
+    invalid?: boolean;
+    errorText?: string;
   };
   actions: readonly TextareaAction[];
   expected: {
     value: string;
     changes: readonly string[];
     disabled: boolean;
+    invalid?: boolean;
   };
   platforms?: readonly Platform[];
 }
@@ -68,6 +71,24 @@ export const textareaScenarios: readonly TextareaScenario[] = [
     props: { defaultValue: 'first' },
     actions: [{ type: 'edit', value: 'first\nsecond' }],
     expected: { value: 'first\nsecond', changes: ['first\nsecond'], disabled: false },
+  },
+  {
+    name: 'nonempty error text exposes invalid state',
+    props: { defaultValue: 'draft', errorText: 'Enter a valid value.' },
+    actions: [],
+    expected: { value: 'draft', changes: [], disabled: false, invalid: true },
+  },
+  {
+    name: 'blank error text does not expose invalid state',
+    props: { defaultValue: 'draft', errorText: '   ' },
+    actions: [],
+    expected: { value: 'draft', changes: [], disabled: false, invalid: false },
+  },
+  {
+    name: 'invalid exposes external invalid state without error text',
+    props: { defaultValue: 'draft', invalid: true },
+    actions: [],
+    expected: { value: 'draft', changes: [], disabled: false, invalid: true },
   },
   {
     name: 'autonomous web form reset restores the default value',

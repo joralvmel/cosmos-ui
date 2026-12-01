@@ -19,6 +19,7 @@ import {
   View,
   type ViewStyle,
 } from 'react-native';
+import { CurrentPageContext } from '../internal/current-page.js';
 import { useTheme } from '../theme/theme-provider.js';
 import { Button } from './button.js';
 import { Icon } from './icon.js';
@@ -210,24 +211,24 @@ export function Pagination({
       ) : (
         view.items.map((item, index) =>
           typeof item === 'number' ? (
-            <Button
-              ref={bindControl(`page-${item}`)}
-              key={item}
-              label={view.pageName(item)}
-              currentPage={item === view.page}
-              variant={item === view.page ? view.variant : 'ghost'}
-              size={view.size}
-              disabled={disabled}
-              style={pageStyle}
-              onPress={() => selectPage(item, `page-${item}`)}
-            >
-              {cell(
-                view.number(item),
-                item === view.page && view.variant === 'solid'
-                  ? theme.colors['primary-fg']
-                  : theme.colors['primary-text']
-              )}
-            </Button>
+            <CurrentPageContext key={item} value={item === view.page}>
+              <Button
+                ref={bindControl(`page-${item}`)}
+                label={view.pageName(item)}
+                variant={item === view.page ? view.variant : 'ghost'}
+                size={view.size}
+                disabled={disabled}
+                style={pageStyle}
+                onPress={() => selectPage(item, `page-${item}`)}
+              >
+                {cell(
+                  view.number(item),
+                  item === view.page && view.variant === 'solid'
+                    ? theme.colors['primary-fg']
+                    : theme.colors['primary-text']
+                )}
+              </Button>
+            </CurrentPageContext>
           ) : (
             <View
               key={`gap-after-${view.items[index - 1]}`}

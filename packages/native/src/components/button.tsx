@@ -5,7 +5,7 @@ import {
   getPressableState,
 } from '@joralvmel/cosmos-core';
 import type { NativeTheme } from '@joralvmel/cosmos-tokens/native';
-import type { ComponentRef, ReactNode, Ref } from 'react';
+import { type ComponentRef, type ReactNode, type Ref, useContext } from 'react';
 import {
   ActivityIndicator,
   Platform,
@@ -15,6 +15,7 @@ import {
   Text,
   type ViewStyle,
 } from 'react-native';
+import { CurrentPageContext } from '../internal/current-page.js';
 import { useTheme } from '../theme/theme-provider.js';
 
 type ContractButtonProps = ContractProps<typeof buttonContract, 'native'>;
@@ -37,7 +38,6 @@ export const buttonPropNames = [
   'loading',
   'fullWidth',
   'label',
-  'currentPage',
 ] as const satisfies readonly (keyof ContractButtonProps)[];
 
 const MIN_TOUCH_TARGET = 44;
@@ -69,7 +69,6 @@ export function Button({
   loading = buttonContract.props.loading.default,
   fullWidth = buttonContract.props.fullWidth.default,
   label,
-  currentPage = buttonContract.props.currentPage.default,
   children,
   onPress,
   style,
@@ -77,6 +76,8 @@ export function Button({
   ref,
 }: ButtonProps) {
   const theme = useTheme();
+  // Only Pagination provides this private flag; it is not a public Button prop.
+  const currentPage = useContext(CurrentPageContext);
   const state = getPressableState({ disabled, loading });
   const colors = palette(theme, tone);
   const height = theme.control[size];
@@ -122,19 +123,21 @@ export function Button({
       style={containerStyle}
     >
       {loading ? <ActivityIndicator size="small" color={foreground} /> : null}
-      {typeof children === 'string' || typeof children === 'number' ? (
-        <Text
-          style={{
-            color: foreground,
-            fontSize: size === 'lg' ? theme.text.md : theme.text.sm,
-            fontWeight: theme.weight.semibold,
-          }}
-        >
-          {children}
-        </Text>
-      ) : (
-        children
-      )}
+      <CurrentPageContext value={false}>
+        {typeof children === 'string' || typeof children === 'number' ? (
+          <Text
+            style={{
+              color: foreground,
+              fontSize: size === 'lg' ? theme.text.md : theme.text.sm,
+              fontWeight: theme.weight.semibold,
+            }}
+          >
+            {children}
+          </Text>
+        ) : (
+          children
+        )}
+      </CurrentPageContext>
     </Pressable>
   );
 }

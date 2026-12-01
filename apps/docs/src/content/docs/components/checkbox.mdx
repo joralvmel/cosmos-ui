@@ -21,17 +21,17 @@ web.
 
 ## Variants
 
-Checkbox has one visual treatment. Use semantic sizes for the standard scale or a positive numeric
-size to change only the visual box.
+Checkbox has one visual treatment. Use `sm`, `md` or `lg` for the standard scale; on the web,
+`--cosm-checkbox-size` customizes only the visual box.
 
 <Preview>
   <cosm-checkbox label="Small" size="sm"></cosm-checkbox>
   <cosm-checkbox label="Medium" size="md"></cosm-checkbox>
   <cosm-checkbox label="Large" size="lg"></cosm-checkbox>
-  <cosm-checkbox label="Custom box" size="28"></cosm-checkbox>
+  <cosm-checkbox label="Custom box" style="--cosm-checkbox-size: 28px"></cosm-checkbox>
 </Preview>
 
-The default label is visible. Set `hideLabel` only when nearby content already explains the choice.
+The default label is visible. Set `labelHidden` only when nearby content already explains the choice.
 The label property remains the accessible name; the default slot can add noninteractive inline
 content, but must not contain links or buttons.
 
@@ -47,9 +47,8 @@ and keyboard focus retains its separate outline. Touch does not simulate hover.
   <cosm-checkbox label="Disabled" disabled></cosm-checkbox>
   <cosm-checkbox
     label="Invalid"
-    invalid
     error-text="Choose this option to continue."
-    help-text="This setting is required."
+    helper-text="This setting is required."
   ></cosm-checkbox>
 </Preview>
 
@@ -99,25 +98,26 @@ import { Checkbox } from '@joralvmel/cosmos-native';
   label="Accept terms"
   defaultChecked={false}
   onCheckedChange={({ checked }) => setAccepted(checked)}
-  helpText="You can change this choice later."
+  helperText="You can change this choice later."
 />
 ```
 
 React Native has no HTML form association or automatic required/invalid validation. Include
-consumer-localized required and validation information in the label or help/error text as needed.
+consumer-localized required and validation information in the label, `helperText` or `errorText`.
 The native touch target is at least 44pt even when the visual box is smaller.
 
 ## Accessibility
 
-- Supply a nonempty `label`; `hideLabel` hides it visually without removing its accessible name.
+- Supply a nonempty `label`; `labelHidden` hides it visually without removing its accessible name.
 - The web component uses a native checkbox input. Tab moves focus and Space toggles it; `required`
   participates in browser form validation.
-- `indeterminate` is exposed as mixed state. Help and error text are associated with the control,
-  and invalid/error state is exposed on the web.
+- `indeterminate` is exposed as mixed state. `helperText` and `errorText` are associated with the
+  control; a nonempty trimmed `errorText` also exposes invalid state on the web. Whitespace-only
+  `errorText` is ignored.
 - React Native exposes checkbox role, checked/mixed/disabled state and the supplied help/error as
   an accessibility hint. React Native does not expose equivalent required/invalid accessibility
   states or perform form validation.
-- Localize `helpText` and `errorText` in the consumer. Do not place interactive content in the label.
+- Localize `helperText` and `errorText` in the consumer. Do not place interactive content in the label.
 
 ## API
 

@@ -29,6 +29,13 @@ You are the **architect** of Cosmos UI. You keep the system coherent across pack
   conversation first; then finalize the scaffolded contract and shared scenarios before behavior
   ([ADR 0001](../../docs/adr/0001-platforms-and-contracts.md)).
 - Decide state ownership and event names per [ADR 0003](../../docs/adr/0003-state-ownership-and-events.md) and write the mapping table in the contract.
+- Own API quality with the [component API design](../../docs/conventions/component-api.md) rules
+  and the `define-contract` API rules. Every proposed prop, event, slot, part and custom property
+  carries a short rationale: consumer need, why existing props/slots/parts/custom properties/tokens
+  are insufficient, and accessibility/platform impact. Enforce the shared vocabulary (`label`,
+  `labelHidden`, `helperText`, `errorText`, `required`, `disabled`, `readOnly`, `invalid`), semantic
+  `sm|md|lg` sizes, controlled `value`/`defaultValue` pairs and minimal typed events; reject
+  implementation and styling knobs.
 - Propose new dependencies only after `researcher` compares options and licenses. The user approves
   their inclusion; record accepted non-obvious decisions in an ADR.
 - Flag breaking changes explicitly and require a `major` changeset with a migration note.

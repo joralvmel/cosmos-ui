@@ -23,12 +23,21 @@ per-icon Cosmos Lucide imports. Web uses a named navigation landmark, native but
 with `aria-current="page"`, ordinary Tab/Enter/Space and button type; native exposes
 selected and disabled semantics and React Native Web current-page semantics. Preserve
 focus during interaction without stealing it on unrelated prop changes. Composition
-uses stable Button/IconButton with the approved minimal typed current-page, focus and
-sizing extensions. Wrappers forward only.
+uses stable Button/IconButton with focus and sizing extensions. Current-page semantics are
+private to Pagination (an internal channel on web and native, not a public Button prop) since
+the API cleanup pilot removed Button `currentPage`. Wrappers forward only.
 
 Excluded: links/routing, page-size selection, jump input, unknown totals, fetching,
 loading, infinite scrolling, automatic compact mode, custom content and extra tones.
 Applications own fetching, announcements and content focus.
+
+## API cleanup (data-controls phase)
+
+Reviewed against the [component API design](../conventions/component-api.md); no public API was
+removed. Localized labels stay because Pagination owns its built-in actions, `presentation` stays
+because compact versus numbered is an explicit layout decision (automatic compact mode is excluded),
+and `direction` stays because number formatting does not determine layout and React Native cannot
+inherit document direction. `showFirstLast`, `variant` and `size` remain semantic choices.
 
 ## Acceptance scenarios
 

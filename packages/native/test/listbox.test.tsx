@@ -346,8 +346,8 @@ describe('Listbox (native)', () => {
     expect(subjectOption('banana')?.getAttribute('aria-disabled')).toBe('true');
   });
 
-  it('keeps touch targets at least 44pt for small and numeric sizes', async () => {
-    for (const size of ['sm', 24] as const) {
+  it('keeps touch targets at least 44pt for small sizes', async () => {
+    for (const size of ['sm'] as const) {
       await render(<Listbox label="Choose fruit" items={items} size={size} testID="subject" />);
       expect(styleOf(subjectOption('apple') as Element).minHeight).toBe(44);
       await act(async () => root?.render(null));
@@ -381,9 +381,9 @@ describe('Listbox (native)', () => {
     );
   });
 
-  it('validates numeric size, values and collection structure', async () => {
-    await expect(render(<Listbox label="Choose fruit" items={items} size={0} />)).rejects.toThrow(
-      /size must be/
-    );
+  it('rejects numeric sizes', async () => {
+    await expect(
+      render(<Listbox label="Choose fruit" items={items} size={48 as unknown as 'md'} />)
+    ).rejects.toThrow(/size must be sm, md or lg/);
   });
 });

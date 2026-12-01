@@ -21,6 +21,12 @@ Main agent: `design-system`. Read `AGENTS.md` first.
    relevant behavior, present extracted versus suggested features and ask the user about unseen
    states, interactions and platform differences. Stop for scope/design approval; a screenshot
    is not a complete behavior contract. Then ask `architect` for `define-contract`.
+   Translate design layers and variant properties into the
+   [component API design](../../../docs/conventions/component-api.md), not one prop per design
+   knob: give each proposed prop, event, slot, part and custom property its API rationale (consumer
+   need, why existing props/slots/parts/custom properties/tokens are insufficient, accessibility/
+   platform impact). Map visual options to semantic `variant`/`tone` and `sm|md|lg` sizes, form
+   labels and messages to the shared vocabulary, and pixel values to tokens rather than props.
 5. Run `create-component` and apply the visual spec (`design-component`).
 
 ## Files
@@ -32,6 +38,7 @@ Main agent: `design-system`. Read `AGENTS.md` first.
 
 - [ ] No literal colors from the design
 - [ ] Design states covered by contract props
+- [ ] No design-only knobs in the API; each public API has an approved rationale
 - [ ] Screenshot comparison noted in the PR
 
 ## Done

@@ -36,7 +36,8 @@ The web component exposes `base`, `label`, and conditional `icon` parts, with
 `--cosm-badge-padding-inline`, `--cosm-badge-padding-block`, `--cosm-badge-gap`,
 `--cosm-badge-font-family`, `--cosm-badge-font-size`, `--cosm-badge-font-weight`,
 `--cosm-badge-line-height`, and `--cosm-badge-radius` hooks. Defaults derive from theme
-spacing, typography, and `radius.md`; there is no fixed height.
+spacing, typography, and `radius.md`; there is no fixed height. The icon-label gap uses `space-xs`
+for small and medium badges and `space-sm` for large badges.
 
 The icon uses the existing structured `IconDefinition` API and per-icon imports/reuse; web icons
 are decorative Lucide icons, and native uses the existing `Icon` component. It has no accessible

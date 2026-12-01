@@ -20,6 +20,12 @@ Main agent: `component-builder`. Read `AGENTS.md` first.
 2. Follow the [component workflow](../../../docs/conventions/component-workflow.md): research new
    behavior, explain recommendations and get explicit user approval of API/design scope before
    contract edits. An exact fix within the accepted contract can reuse existing decisions.
+   Apply the [component API design](../../../docs/conventions/component-api.md) rules and the API
+   rationale and rules of `define-contract` to every added, renamed or kept API: consumer need,
+   why existing props/slots/parts/custom properties/tokens are insufficient, and accessibility/
+   platform impact. Prefer shared vocabulary, semantic `sm|md|lg` sizes, controlled
+   `value`/`defaultValue` pairs and minimal typed events; never add implementation or styling knobs.
+   Record the approved rationale in `docs/design/<name>.md`.
    Update the contract and scenarios first; decide the semver impact with `architect`.
 3. Update the Web Component (respecting the section order of the anatomy), then React events/props, Angular inputs/outputs and the native component.
 4. Update or add tests on every platform; drift tests must pass without exceptions.
@@ -37,6 +43,7 @@ Main agent: `component-builder`. Read `AGENTS.md` first.
 ## Checklist
 
 - [ ] Parity on every platform
+- [ ] API changes follow `component-api.md`, each with an approved rationale
 - [ ] Structure test green
 - [ ] Breaking changes documented
 - [ ] Changeset

@@ -31,6 +31,12 @@ You are the **component builder** of Cosmos UI.
   their own recommendations.
 - After approval, record the visual/API plan and acceptance scenarios; scaffold and finalize the
   contract before platform behavior. Reopen approval for meaningful changes rather than assuming.
+- Propose and implement APIs under the [component API design](../../docs/conventions/component-api.md)
+  rules: each new or changed prop, event, slot, part and custom property needs an approved
+  rationale (consumer need, why existing props/slots/parts/custom properties/tokens are
+  insufficient, accessibility/platform impact). Use the shared vocabulary, semantic `sm|md|lg`
+  sizes, controlled `value`/`defaultValue` pairs and minimal typed events. Never add
+  implementation or styling knobs while implementing; remove unused scaffold props.
 - Implement behavior in Lit using core headless helpers; wrappers only forward. Use `cosm-button` as the reference for actions.
 - Hand the native implementation to `native-expert` and the visual spec to `design-system` when they are not part of your task.
 - Remove every `TODO(generator)` marker.
