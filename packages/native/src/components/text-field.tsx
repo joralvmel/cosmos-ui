@@ -38,8 +38,8 @@ export interface TextFieldProps extends ContractTextFieldProps {
   controlStyle?: StyleProp<ViewStyle>;
   inputStyle?: StyleProp<TextStyle>;
   labelStyle?: StyleProp<TextStyle>;
-  helpStyle?: StyleProp<TextStyle>;
-  errorStyle?: StyleProp<TextStyle>;
+  helperTextStyle?: StyleProp<TextStyle>;
+  errorTextStyle?: StyleProp<TextStyle>;
   /** Independent visual hooks; omitted values follow the active theme. */
   appearance?: {
     background?: string;
@@ -226,8 +226,8 @@ export function TextField({
   controlStyle,
   inputStyle,
   labelStyle,
-  helpStyle,
-  errorStyle,
+  helperTextStyle,
+  errorTextStyle,
   appearance,
   testID,
 }: TextFieldProps) {
@@ -473,7 +473,7 @@ export function TextField({
           nativeID={`${descriptionId}-help`}
           style={[
             { color: theme.colors['fg-muted'], fontSize: theme.text.sm, marginTop: theme.space.xs },
-            helpStyle,
+            helperTextStyle,
           ]}
         >
           {helperText}
@@ -485,7 +485,7 @@ export function TextField({
           accessibilityLiveRegion="polite"
           style={[
             { color: theme.colors.danger, fontSize: theme.text.sm, marginTop: theme.space.xs },
-            errorStyle,
+            errorTextStyle,
           ]}
         >
           {shownError}

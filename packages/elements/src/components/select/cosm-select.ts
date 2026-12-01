@@ -225,8 +225,8 @@ const styles = css`
  * @csspart option - Selectable option row.
  * @csspart content - Option text wrapper.
  * @csspart option-label - Primary option text.
- * @csspart help - Supporting text.
- * @csspart error - Error description.
+ * @csspart helper-text - Supporting text.
+ * @csspart error-text - Error description.
  * @fires {CustomEvent<SelectChangeDetail>} cosm-change - Proposes a selection.
  * @cssprop --cosm-select-background - Control background.
  * @cssprop --cosm-select-color - Control and value text color.
@@ -754,12 +754,12 @@ export class CosmSelect extends CosmElement {
         </select>
         ${
           this.helperText
-            ? html`<div part="help" class="help" id="${this.#id}-help">${this.helperText}</div>`
+            ? html`<div part="helper-text" class="help" id="${this.#id}-help">${this.helperText}</div>`
             : nothing
         }
         ${
           errorText || this.#showNativeError
-            ? html`<div part="error" class="error" id="${this.#id}-error">${errorText || this.renderRoot.querySelector<HTMLSelectElement>('.native-validation')?.validationMessage || ''}</div>`
+            ? html`<div part="error-text" class="error" id="${this.#id}-error">${errorText || this.renderRoot.querySelector<HTMLSelectElement>('.native-validation')?.validationMessage || ''}</div>`
             : nothing
         }
       </div>

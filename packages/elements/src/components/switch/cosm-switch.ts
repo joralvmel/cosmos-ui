@@ -180,7 +180,7 @@ const styles = css`
  * @csspart track - Visible switch track.
  * @csspart thumb - Visible switch thumb.
  * @csspart label - Visible or visually hidden accessible label.
- * @csspart help-text - Supporting text.
+ * @csspart helper-text - Supporting text.
  * @fires {CustomEvent<SwitchCheckedChangeDetail>} cosm-checked-change - Proposed checked value.
  * @cssprop --cosm-switch-width - Track width.
  * @cssprop --cosm-switch-height - Track height.
@@ -387,7 +387,7 @@ export class CosmSwitch extends CosmElement {
       </label>
       ${
         this.helperText
-          ? html`<span part="help-text" class="help" id=${`${this.#id}-help`}
+          ? html`<span part="helper-text" class="help" id=${`${this.#id}-help`}
               >${this.helperText}</span
             >`
           : nothing

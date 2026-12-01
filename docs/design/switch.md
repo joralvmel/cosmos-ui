@@ -57,7 +57,7 @@ boolean. Native has no HTML form lifecycle and uses the built-in React Native `S
 
 ## Anatomy and customization
 
-Parts: `base`, `input`, `track`, `thumb`, `label`, `help-text`. The input is the web focus target;
+Parts: `base`, `input`, `track`, `thumb`, `label`, `helper-text`. The input is the web focus target;
 the visible track/thumb communicate state without icons or text. The web component uses Cosmos
 tokens and exposes `--cosm-switch-*` custom properties for track, thumb, label spacing, radius and
 focus styling, including the track border. It provides CSS parts for the documented anatomy. Native colors come from `useTheme()`

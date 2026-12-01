@@ -117,9 +117,9 @@ changes the value. Disabled and read-only states suppress editing, clear and rev
 Anatomy: label; control with optional start icon/prefix, editable input, suffix/end icon and optional
 clear/reveal action; then help or error text. Help and error are simple text props, not slots.
 
-The control's `input` part identifies the editable input; `label`, `control`, `start`, `end`, `help`,
-`error`, `clear-button` and `reveal-button` identify the corresponding web parts. Native exposes
-component styles/theme values for the same visual roles.
+The control's `input` part identifies the editable input; `label`, `control`, `start`, `end`,
+`helper-text`, `error-text`, `clear-button` and `reveal-button` identify the corresponding web parts.
+Native exposes component styles/theme values for the same visual roles.
 
 | Hook | Role |
 | --- | --- |

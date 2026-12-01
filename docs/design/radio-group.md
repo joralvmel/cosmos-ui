@@ -39,7 +39,7 @@ host, not the internal inputs, owns the public form value to prevent duplicate s
 Native has no HTML form lifecycle or browser constraint validation.
 
 Parts: `base`, `label`, `options`, `option`, `input`, `control`, `indicator`, `option-label`,
-`description`, `help-text`, and `error-text`.
+`description`, `helper-text`, and `error-text`.
 
 The group label is the accessible name of the fieldset/radiogroup. Help and error text are
 associated with the group; option descriptions are associated with their radio. The required group

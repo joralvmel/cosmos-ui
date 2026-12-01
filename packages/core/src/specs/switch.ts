@@ -102,7 +102,7 @@ export const switchContract = defineContract({
     track: 'Visible switch track.',
     thumb: 'Visible switch thumb.',
     label: 'Visible or visually hidden label text.',
-    'help-text': 'Supporting text associated with the switch.',
+    'helper-text': 'Supporting text associated with the switch.',
   },
   cssProperties: {
     '--cosm-switch-width': 'Track width.',

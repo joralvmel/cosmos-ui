@@ -166,7 +166,7 @@ const styles = css`
  * @csspart input - Native checkbox input and focus target.
  * @csspart box - Visible checkbox box and indicator.
  * @csspart label - Visible or visually hidden label text.
- * @csspart help-text - Supporting text.
+ * @csspart helper-text - Supporting text.
  * @csspart error-text - Error description.
  * @fires {CustomEvent<CheckboxCheckedChangeDetail>} cosm-checked-change - Proposed checked value.
  * @cssprop --cosm-checkbox-size - Visual box width and height.
@@ -459,7 +459,7 @@ export class CosmCheckbox extends CosmElement {
       </label>
       ${
         this.helperText
-          ? html`<span part="help-text" class="message" id=${`${this.#id}-help`}
+          ? html`<span part="helper-text" class="message" id=${`${this.#id}-help`}
             >${this.helperText}</span
           >`
           : nothing

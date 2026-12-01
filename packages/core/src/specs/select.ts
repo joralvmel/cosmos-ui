@@ -136,8 +136,8 @@ export const selectContract = defineContract({
     option: 'Selectable row with selected, active, and disabled states.',
     content: 'Option text wrapper.',
     'option-label': 'Primary option text.',
-    help: 'Supporting text associated with the control.',
-    error: 'Error description associated with the control.',
+    'helper-text': 'Supporting text associated with the control.',
+    'error-text': 'Error description associated with the control.',
   },
   cssProperties: {
     '--cosm-select-background': 'Control background.',

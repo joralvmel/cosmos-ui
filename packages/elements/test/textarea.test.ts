@@ -90,8 +90,11 @@ describe('cosm-textarea', () => {
     expect(textarea.labels?.[0]?.textContent).toBe('Message');
     expect(textarea.getAttribute('aria-invalid')).toBe('true');
     expect(textarea.getAttribute('aria-describedby')).toContain('help');
+    expect(el.shadowRoot?.querySelector('[part="helper-text"]')?.textContent).toBe(
+      'Use plain text'
+    );
     expect(textarea.getAttribute('aria-describedby')).toContain('error');
-    expect(el.shadowRoot?.querySelector('[part="error"]')?.textContent).toBe('Too short');
+    expect(el.shadowRoot?.querySelector('[part="error-text"]')?.textContent).toBe('Too short');
   });
 
   it('keeps visually hidden labels available to assistive technology', async () => {

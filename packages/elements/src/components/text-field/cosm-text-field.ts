@@ -199,8 +199,8 @@ const styles = css`
  * @csspart input - The editable native input.
  * @csspart start - Start icon or prefix decoration.
  * @csspart end - End icon, suffix or action region.
- * @csspart help - Supporting helper text.
- * @csspart error - External or browser constraint error text.
+ * @csspart helper-text - Supporting helper text.
+ * @csspart error-text - External or browser constraint error text.
  * @csspart clear-button - Optional accessible clear action.
  * @csspart reveal-button - Optional accessible password visibility action.
  * @fires {CustomEvent<TextFieldChangeDetail>} cosm-change - A value edit or clear proposal.
@@ -737,12 +737,12 @@ export class CosmTextField extends CosmElement {
       </div>
       ${
         this.helperText
-          ? html`<span part="help" class="message" id=${`${this.#id}-help`}>${this.helperText}</span>`
+          ? html`<span part="helper-text" class="message" id=${`${this.#id}-help`}>${this.helperText}</span>`
           : nothing
       }
       ${
         shownError
-          ? html`<span part="error" class="message error" id=${`${this.#id}-error`} role="alert"
+          ? html`<span part="error-text" class="message error" id=${`${this.#id}-error`} role="alert"
             >${shownError}</span
           >`
           : nothing

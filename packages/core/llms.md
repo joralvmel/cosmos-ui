@@ -145,8 +145,8 @@ Accepts a single line of text with an accessible label, optional helper and erro
 | `input` | The single-line editable input. |
 | `start` | Start icon or prefix decoration. |
 | `end` | End icon, suffix decoration or clear/reveal action. |
-| `help` | Supporting text associated with the editable input. |
-| `error` | External or native-validity error text associated with the editable input. |
+| `helper-text` | Supporting text associated with the editable input. |
+| `error-text` | External or native-validity error text associated with the editable input. |
 | `clear-button` | Optional accessible clear action. |
 | `reveal-button` | Optional accessible password visibility action. |
 
@@ -387,7 +387,7 @@ Selects an independent boolean value with accessible labeling and native form be
 | `input` | The native checkbox input and web focus target. |
 | `box` | The visible checkbox box and indicator. |
 | `label` | Visible or visually hidden label text. |
-| `help-text` | Supporting text associated with the checkbox. |
+| `helper-text` | Supporting text associated with the checkbox. |
 | `error-text` | Error description associated with the checkbox. |
 
 **CSS custom properties**
@@ -442,7 +442,7 @@ Toggles a binary setting immediately with a stable accessible name and form beha
 | `track` | Visible switch track. |
 | `thumb` | Visible switch thumb. |
 | `label` | Visible or visually hidden label text. |
-| `help-text` | Supporting text associated with the switch. |
+| `helper-text` | Supporting text associated with the switch. |
 
 **CSS custom properties**
 
@@ -610,8 +610,8 @@ Accepts multiline plain text with an accessible label, optional helper and error
 | `label` | Accessible label above the control. |
 | `control` | Visual control containing the editable textarea. |
 | `textarea` | The native multiline editable textarea. |
-| `help` | Supporting text associated with the editable textarea. |
-| `error` | External or native-constraint error text associated with the editable textarea. |
+| `helper-text` | Supporting text associated with the editable textarea. |
+| `error-text` | External or native-constraint error text associated with the editable textarea. |
 
 **CSS custom properties**
 
@@ -669,7 +669,7 @@ Selects one option from a labeled collection, with optional selection and native
 | `indicator` | Selected radio dot. |
 | `option-label` | Primary option text. |
 | `description` | Optional option description. |
-| `help-text` | Supporting text associated with the group. |
+| `helper-text` | Supporting text associated with the group. |
 | `error-text` | Error description associated with the group. |
 
 **CSS custom properties**
@@ -732,8 +732,8 @@ Selects one option from an accessible collection, with native Web form behavior.
 | `option` | Selectable row with selected, active, and disabled states. |
 | `content` | Option text wrapper. |
 | `option-label` | Primary option text. |
-| `help` | Supporting text associated with the control. |
-| `error` | Error description associated with the control. |
+| `helper-text` | Supporting text associated with the control. |
+| `error-text` | Error description associated with the control. |
 
 **CSS custom properties**
 

@@ -136,8 +136,8 @@ const styles = css`
  * @csspart label - The visible or visually hidden label.
  * @csspart control - The visual textarea control.
  * @csspart textarea - The native multiline editable textarea.
- * @csspart help - Supporting help text.
- * @csspart error - External or browser constraint error text.
+ * @csspart helper-text - Supporting help text.
+ * @csspart error-text - External or browser constraint error text.
  * @fires {CustomEvent<TextareaChangeDetail>} cosm-change - A value edit proposal.
  * @cssprop --cosm-textarea-background - Control background.
  * @cssprop --cosm-textarea-color - Editable text color.
@@ -509,12 +509,12 @@ export class CosmTextarea extends CosmElement {
       </div>
       ${
         this.helperText
-          ? html`<span part="help" class="message" id=${`${this.#id}-help`}>${this.helperText}</span>`
+          ? html`<span part="helper-text" class="message" id=${`${this.#id}-help`}>${this.helperText}</span>`
           : nothing
       }
       ${
         shownError
-          ? html`<span part="error" class="message error" id=${`${this.#id}-error`}>${shownError}</span>`
+          ? html`<span part="error-text" class="message error" id=${`${this.#id}-error`}>${shownError}</span>`
           : nothing
       }
     `;

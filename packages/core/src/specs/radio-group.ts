@@ -136,7 +136,7 @@ export const radioGroupContract = defineContract({
     indicator: 'Selected radio dot.',
     'option-label': 'Primary option text.',
     description: 'Optional option description.',
-    'help-text': 'Supporting text associated with the group.',
+    'helper-text': 'Supporting text associated with the group.',
     'error-text': 'Error description associated with the group.',
   },
   cssProperties: {

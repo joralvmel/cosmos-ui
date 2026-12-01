@@ -110,6 +110,9 @@ describe('cosm-text-field', () => {
     expect(label?.htmlFor).toBe(field.id);
     expect(field.getAttribute('aria-invalid')).toBe('true');
     expect(field.getAttribute('aria-describedby')).toContain('help');
+    expect(el.shadowRoot?.querySelector('[part="helper-text"]')?.textContent).toBe(
+      'Use a work address'
+    );
     expect(field.getAttribute('aria-describedby')).toContain('error');
     expect(label?.classList.contains('label-hidden')).toBe(false);
   });
@@ -176,7 +179,7 @@ describe('cosm-text-field', () => {
     expect(el.reportValidity()).toBe(false);
     await el.updateComplete;
     expect(input(el).getAttribute('aria-invalid')).toBe('true');
-    expect(el.shadowRoot?.querySelector('[part="error"]')?.textContent).toBeTruthy();
+    expect(el.shadowRoot?.querySelector('[part="error-text"]')?.textContent).toBeTruthy();
   });
 
   it('follows form-disabled state and excludes the field while disabled', async () => {
