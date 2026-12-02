@@ -179,6 +179,36 @@ describe('cosm-menu', () => {
     }
   );
 
+  it('names the menu from the visible text of a Cosmos button without a label prop', async () => {
+    const { element, trigger } = await setup();
+    const custom = document.createElement('cosm-button');
+    custom.slot = 'trigger';
+    custom.textContent = 'Account actions';
+    trigger.replaceWith(custom);
+    await custom.updateComplete;
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const menu = element.shadowRoot?.querySelector<HTMLElement>('[role="menu"]');
+    expect(menu?.getAttribute('aria-label')).toBe('Account actions');
+  });
+
+  it('excludes hidden content when naming a menu from a Cosmos button', async () => {
+    const { element, trigger } = await setup();
+    const custom = document.createElement('cosm-button');
+    const decorative = document.createElement('span');
+    decorative.setAttribute('aria-hidden', 'true');
+    decorative.textContent = 'Decorative ';
+    custom.slot = 'trigger';
+    custom.append(decorative, 'Account actions');
+    trigger.replaceWith(custom);
+    await custom.updateComplete;
+    await new Promise(resolve => setTimeout(resolve, 0));
+    const menu = element.shadowRoot?.querySelector<HTMLElement>('[role="menu"]');
+    expect(menu?.getAttribute('aria-label')).toBe('Account actions');
+    decorative.removeAttribute('aria-hidden');
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(menu?.getAttribute('aria-label')).toBe('Decorative Account actions');
+  });
+
   it('switches back to a button text label when a Cosmos button label is removed', async () => {
     const { element, trigger } = await setup();
     const custom = document.createElement('cosm-button');
@@ -193,12 +223,10 @@ describe('cosm-menu', () => {
     custom.label = undefined;
     await custom.updateComplete;
     await new Promise(resolve => setTimeout(resolve, 0));
-    if ('ariaLabelledByElements' in HTMLElement.prototype) {
-      expect(menu?.ariaLabelledByElements).toEqual([custom]);
-      expect(menu?.hasAttribute('aria-label')).toBe(false);
-    } else {
-      expect(menu?.getAttribute('aria-label')).toBe('Visible actions');
-    }
+    expect(menu?.getAttribute('aria-label')).toBe('Visible actions');
+    custom.textContent = 'Updated actions';
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(menu?.getAttribute('aria-label')).toBe('Updated actions');
   });
 
   it('updates and prioritizes explicit labelled-by references over a Cosmos trigger label', async () => {

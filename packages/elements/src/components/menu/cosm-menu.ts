@@ -108,6 +108,15 @@ const styles = css`
 
 let menuId = 0;
 
+function buttonText(node: Node): string {
+  if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? '';
+  if (!(node instanceof Element)) return '';
+  if (node.hasAttribute('hidden') || node.getAttribute('aria-hidden') === 'true') return '';
+  const style = node.ownerDocument.defaultView?.getComputedStyle(node);
+  if (style?.display === 'none' || style?.visibility === 'hidden') return '';
+  return Array.from(node.childNodes, buttonText).join('');
+}
+
 /**
  * Presents structured actions and links from a consumer-owned button trigger.
  *
@@ -333,7 +342,14 @@ export class CosmMenu extends CosmElement {
     for (const trigger of triggers) {
       this.#labelObserver.observe(trigger, {
         attributes: true,
-        attributeFilter: ['aria-label', 'aria-labelledby'],
+        attributeFilter: [
+          'aria-label',
+          'aria-labelledby',
+          'aria-hidden',
+          'hidden',
+          'style',
+          'class',
+        ],
         childList: true,
         characterData: true,
         subtree: true,
@@ -388,12 +404,17 @@ export class CosmMenu extends CosmElement {
     const innerLabel = cosmosButton
       ? trigger.shadowRoot?.querySelector('button')?.getAttribute('aria-label')
       : null;
+    const buttonLabel =
+      innerLabel ||
+      (trigger.localName === 'cosm-button' && !trigger.hasAttribute('aria-label')
+        ? Array.from(trigger.childNodes, buttonText).join('').trim()
+        : undefined);
     if (labels.length && 'ariaLabelledByElements' in HTMLElement.prototype) {
       menu.removeAttribute('aria-label');
       menu.ariaLabelledByElements = labels;
-    } else if (!labels.length && innerLabel) {
+    } else if (!labels.length && buttonLabel) {
       if ('ariaLabelledByElements' in HTMLElement.prototype) menu.ariaLabelledByElements = null;
-      menu.setAttribute('aria-label', innerLabel);
+      menu.setAttribute('aria-label', buttonLabel);
     } else if ('ariaLabelledByElements' in HTMLElement.prototype) {
       menu.removeAttribute('aria-label');
       menu.ariaLabelledByElements = labels.length ? labels : [trigger];
