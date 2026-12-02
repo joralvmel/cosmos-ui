@@ -306,7 +306,7 @@ export const catalog: readonly CatalogEntry[] = [
     category: 'overlay',
     batch: 'C',
     priority: 2,
-    dependsOn: ['popover'],
+    dependsOn: ['popover', 'icon'],
     pattern: apg('menu-button'),
   }),
   entry({

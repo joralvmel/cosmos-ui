@@ -116,6 +116,10 @@ export function mdxToMarkdown(source, { report } = {}) {
       );
       continue;
     }
+    if (trimmed.startsWith('<MenuExamples')) {
+      output.push(snippetsMarkdown(contracts.menu, '', { items: 'actions', size: 'sm' }));
+      continue;
+    }
     if (trimmed.startsWith('<ApiTable')) {
       const contract = contractOf(trimmed);
       if (contract) output.push(contractMarkdown(contract, { events: false }));

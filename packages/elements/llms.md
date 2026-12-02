@@ -572,6 +572,32 @@ Events: `cosm-value-change` → `ComboboxValueChangeDetail`, `cosm-input-value-c
   element.addEventListener('cosm-input-value-change', event => console.log(event.detail));
 </script>
 ```
+### `<cosm-menu>`
+
+Presents a structured set of actions and links from a consumer-owned button trigger.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | MenuItems | Required | Ordered action, link and separator entries. Every id is unique and nonempty. Action and link labels, plus link href destinations, are nonempty. Entries may include disabled and a decorative IconDefinition. |
+| `open` | boolean | `false` | Committed visibility. Supplying this prop, including false, controls state; changes are proposed with openChange. |
+| `defaultOpen` (`default-open`) | boolean | `false` | Initial autonomous visibility only; ignored when open is supplied. Later updates do not reset state. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Semantic menu row density. |
+
+Events: `cosm-open-change` → `MenuOpenChangeDetail`, `cosm-item-activate` → `MenuItemActivateDetail`.
+
+```html
+<cosm-menu><button slot="trigger" type="button">Details</button></cosm-menu>
+
+<script type="module">
+  import '@joralvmel/cosmos-elements/menu';
+  const actions = [{"type":"action","id":"profile","label":"Profile"},{"type":"link","id":"help","label":"Help","href":"https://example.com/help"},{"type":"separator","id":"account-actions"},{"type":"action","id":"sign-out","label":"Sign out"}];
+
+  const element = document.querySelector('cosm-menu');
+  element.items = actions;
+  element.addEventListener('cosm-open-change', event => console.log(event.detail));
+  element.addEventListener('cosm-item-activate', event => console.log(event.detail));
+</script>
+```
 
 ## Themes
 

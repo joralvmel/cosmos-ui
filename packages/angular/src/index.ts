@@ -5,6 +5,7 @@ import { CosmComboboxComponent } from './components/combobox.component.js';
 import { CosmDialogComponent } from './components/dialog.component.js';
 import { CosmIconButtonComponent } from './components/icon-button.component.js';
 import { CosmListboxComponent } from './components/listbox.component.js';
+import { CosmMenuComponent } from './components/menu.component.js';
 import { CosmPaginationComponent } from './components/pagination.component.js';
 import { CosmPopoverComponent } from './components/popover.component.js';
 import { CosmRadioGroupComponent } from './components/radio-group.component.js';
@@ -19,6 +20,8 @@ export type {
   ComboboxInputValueChangeDetail,
   ComboboxValueChangeDetail,
   ListboxSelectionChangeDetail,
+  MenuItemActivateDetail,
+  MenuOpenChangeDetail,
   PressSource,
   SwitchCheckedChangeDetail,
   TextareaChangeDetail,
@@ -49,6 +52,7 @@ export const COSMOS_COMPONENTS = [
   CosmPaginationComponent,
   CosmDialogComponent,
   CosmComboboxComponent,
+  CosmMenuComponent,
 ] as const;
 export { CosmBadgeComponent } from './components/badge.component.js';
 export { CosmCalendarComponent } from './components/calendar.component.js';
@@ -57,6 +61,7 @@ export { CosmComboboxComponent } from './components/combobox.component.js';
 export { CosmDialogComponent } from './components/dialog.component.js';
 export { CosmIconButtonComponent } from './components/icon-button.component.js';
 export { CosmListboxComponent } from './components/listbox.component.js';
+export { CosmMenuComponent } from './components/menu.component.js';
 export { CosmPaginationComponent } from './components/pagination.component.js';
 export { CosmPopoverComponent } from './components/popover.component.js';
 export { CosmRadioGroupComponent } from './components/radio-group.component.js';

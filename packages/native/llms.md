@@ -615,6 +615,38 @@ export function Example() {
   );
 }
 ```
+### `Menu`
+
+Presents a structured set of actions and links from a consumer-owned button trigger.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | MenuItems | Required | Ordered action, link and separator entries. Every id is unique and nonempty. Action and link labels, plus link href destinations, are nonempty. Entries may include disabled and a decorative IconDefinition. |
+| `open` | boolean | `false` | Committed visibility. Supplying this prop, including false, controls state; changes are proposed with openChange. |
+| `defaultOpen` | boolean | `false` | Initial autonomous visibility only; ignored when open is supplied. Later updates do not reset state. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Semantic menu row density. |
+
+Events: `onOpenChange` → `MenuOpenChangeDetail`, `onItemActivate` → `MenuItemActivateDetail`.
+
+```tsx
+import { Menu, PopoverProvider } from '@joralvmel/cosmos-native';
+import { Pressable, Text } from 'react-native';
+const actions = [{"type":"action","id":"profile","label":"Profile"},{"type":"link","id":"help","label":"Help","href":"https://example.com/help"},{"type":"separator","id":"account-actions"},{"type":"action","id":"sign-out","label":"Sign out"}] as const;
+
+export function Example() {
+  return (
+    <PopoverProvider>
+      <Menu
+        trigger={props => <Pressable {...props} accessibilityRole="button"><Text>Actions</Text></Pressable>}
+        items={actions}
+        onOpenChange={detail => console.log(detail)}
+        onItemActivate={detail => console.log(detail)}
+      >
+      </Menu>
+    </PopoverProvider>
+  );
+}
+```
 
 ## Themes
 

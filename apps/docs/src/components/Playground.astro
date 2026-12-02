@@ -103,6 +103,7 @@ const themes = builtInThemes.map(theme => ({ name: theme.name, label: theme.labe
     comboboxValueExamples,
     listboxItemExamples,
     listboxValueExamples,
+    menuItemExamples,
     radioGroupOptionsExamples,
     radioGroupValueExamples,
     selectItemExamples,
@@ -156,6 +157,11 @@ const themes = builtInThemes.map(theme => ({ name: theme.name, label: theme.labe
           ListboxItems: listboxItemExamples,
           ListboxValues: listboxValueExamples,
         },
+      });
+    } else if (contract.name === 'menu') {
+      initPlayground(root, {
+        ...options,
+        referenceValues: { MenuItems: menuItemExamples },
       });
     } else if (contract.name === 'radio-group') {
       initPlayground(root, {

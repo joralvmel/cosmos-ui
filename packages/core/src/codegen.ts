@@ -1,6 +1,7 @@
 import type { ComponentContract, Platform, PropSpec } from './contract.js';
 import type { ComboboxItems, ComboboxValue } from './specs/combobox.js';
 import type { ListboxItem } from './specs/listbox.js';
+import type { MenuItems } from './specs/menu.js';
 import type { RadioGroupOption, RadioGroupValue } from './specs/radio-group.js';
 import type { SelectItems, SelectValue } from './specs/select.js';
 
@@ -27,6 +28,15 @@ export const listboxItemExamples: Readonly<Record<string, readonly ListboxItem<n
         { value: 'broccoli', label: 'Broccoli', disabled: true },
       ],
     },
+  ],
+};
+
+export const menuItemExamples: Readonly<Record<string, MenuItems<never>>> = {
+  actions: [
+    { type: 'action', id: 'profile', label: 'Profile' },
+    { type: 'link', id: 'help', label: 'Help', href: 'https://example.com/help' },
+    { type: 'separator', id: 'account-actions' },
+    { type: 'action', id: 'sign-out', label: 'Sign out' },
   ],
 };
 
@@ -161,16 +171,19 @@ function referenceImports(props: ActiveProp[], indent = '', typescript = true) {
             (spec.reference === 'ListboxItems' ||
               spec.reference === 'ListboxValues' ||
               spec.reference === 'SelectItems' ||
-              spec.reference === 'ComboboxItems')
+              spec.reference === 'ComboboxItems' ||
+              spec.reference === 'MenuItems')
           ) {
             const samples =
               spec.reference === 'ListboxItems'
                 ? listboxItemExamples
-                : spec.reference === 'SelectItems'
-                  ? selectItemExamples
-                  : spec.reference === 'ComboboxItems'
-                    ? comboboxItemExamples
-                    : listboxValueExamples;
+                : spec.reference === 'MenuItems'
+                  ? menuItemExamples
+                  : spec.reference === 'SelectItems'
+                    ? selectItemExamples
+                    : spec.reference === 'ComboboxItems'
+                      ? comboboxItemExamples
+                      : listboxValueExamples;
             const sample = samples[slug];
             if (!sample) throw new Error(`Unknown ${spec.reference} example "${slug}".`);
             return `${indent}const ${referenceBinding(slug)} = ${JSON.stringify(sample)}${typescript ? ' as const' : ''};`;
@@ -495,7 +508,7 @@ function react(contract: ComponentContract, values: ControlValues, content: stri
   ];
   return example(
     [
-      `import { ${component}${contract.name === 'popover' ? ', IconButton, Icon' : ''} } from '@joralvmel/cosmos-react';`,
+      `import { ${component}${contract.name === 'popover' ? ', IconButton, Icon' : contract.name === 'menu' ? ', Button' : ''} } from '@joralvmel/cosmos-react';`,
       ...(contract.name === 'popover'
         ? ["import { info } from '@joralvmel/cosmos-icons/info';"]
         : []),
@@ -508,7 +521,9 @@ function react(contract: ComponentContract, values: ControlValues, content: stri
       Object.hasOwn(contract.slots, 'trigger')
         ? contract.name === 'popover'
           ? '<IconButton slot="trigger" label="Details" variant="ghost" tone="neutral"><Icon icon={info} /></IconButton>'
-          : '<button slot="trigger" type="button">Details</button>'
+          : contract.name === 'menu'
+            ? '<Button slot="trigger">Details</Button>'
+            : '<button slot="trigger" type="button">Details</button>'
         : ''
     )
   );
@@ -603,13 +618,18 @@ function native(contract: ComponentContract, values: ControlValues, content: str
   const component = pascalCase(contract.name);
   const props = activeProps(contract, values, 'native');
   const isPopover = contract.name === 'popover';
+  const isMenu = contract.name === 'menu';
   let themed = false;
   const attributes = [
     ...(isPopover
       ? [
           'trigger={props => <IconButton {...props} label="Details" variant="ghost" tone="neutral"><Icon icon={info} /></IconButton>}',
         ]
-      : []),
+      : isMenu
+        ? [
+            'trigger={props => <Pressable {...props} accessibilityRole="button"><Text>Actions</Text></Pressable>}',
+          ]
+        : []),
     ...props.map(prop => {
       const token = themedPaintProps[contract.name]?.includes(prop.name)
         ? colorToken(prop.value)
@@ -625,17 +645,19 @@ function native(contract: ComponentContract, values: ControlValues, content: str
   const imports = [
     component,
     ...(isPopover ? ['PopoverProvider', 'IconButton', 'Icon'] : []),
+    ...(isMenu ? ['PopoverProvider'] : []),
     ...(themed ? ['useTheme'] : []),
   ].join(', ');
-  const element = jsxElement(component, attributes, content, '', isPopover);
+  const element = jsxElement(component, attributes, content, '', isPopover || isMenu);
   return example(
     [
       `import { ${imports} } from '@joralvmel/cosmos-native';`,
       ...(isPopover ? ["import { info } from '@joralvmel/cosmos-icons/info';"] : []),
       ...(isPopover && content ? ["import { Text } from 'react-native';"] : []),
+      ...(isMenu ? ["import { Pressable, Text } from 'react-native';"] : []),
       ...referenceImports(props),
     ].join('\n'),
-    isPopover
+    isPopover || isMenu
       ? ['    <PopoverProvider>', ...element.map(line => `  ${line}`), '    </PopoverProvider>']
       : element,
     themed ? ['  const theme = useTheme();'] : []
