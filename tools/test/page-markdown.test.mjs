@@ -30,7 +30,7 @@ describe('MDX to Markdown', () => {
     expect(markdown).toMatch(/^# \S/);
     expect(markdown).not.toMatch(/^import .*(\.astro|@astrojs\/starlight\/components)';$/m);
     expect(markdown).not.toMatch(
-      /<(?:Playground|IconButtonExamples|PopoverExamples|ListboxExamples|ApiTable|EventsTable|StatusBadge|StatusTable|ThemeGallery|SetupSteps|AgentsTable|Preview|Steps|Tabs|TabItem|Card|CardGrid)\b/
+      /<(?:Playground|IconButtonExamples|PopoverExamples|ListboxExamples|MenuExamples|ApiTable|EventsTable|StatusBadge|StatusTable|ThemeGallery|SetupSteps|AgentsTable|Preview|Steps|Tabs|TabItem|Card|CardGrid)\b/
     );
   });
 
@@ -73,5 +73,12 @@ describe('MDX to Markdown', () => {
     expect(markdown).toContain('size={56}');
     expect(markdown).toContain('"options":[');
     expect(markdown).not.toContain('cosmos-icons/grouped');
+  });
+
+  it('converts Menu examples to usable collection snippets', () => {
+    const markdown = convert('components/menu.mdx');
+    expect(markdown).not.toContain('<MenuExamples');
+    expect(markdown).toContain('<Button slot="trigger">Details</Button>');
+    expect(markdown).toContain('items={actions}');
   });
 });

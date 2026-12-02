@@ -5,59 +5,21 @@ description: Present a compact collection of actions and links from an accessibl
 
 import ApiTable from '../../../components/ApiTable.astro';
 import EventsTable from '../../../components/EventsTable.astro';
+import MenuExamples from '../../../components/MenuExamples.astro';
 import Playground from '../../../components/Playground.astro';
-import Preview from '../../../components/Preview.astro';
 import StatusBadge from '../../../components/StatusBadge.astro';
 
 <StatusBadge name="menu" />
 
-Menu displays a short collection of related actions and links from a consumer-supplied button.
-Use it for contextual choices such as account or item actions. For navigation between sections,
-prefer regular links or a navigation component; Menu is not a menubar.
+Menu presents related actions and links from a button. Use it for contextual choices such as
+account actions; use regular links for site navigation.
 
 ## Playground
 
 <Playground name="menu" />
 
-The playground uses representative action, link, separator and disabled-item data. On the web,
-provide a button in the `trigger` slot and a structured `items` collection. Links remain real
-anchors. The Menu controls visibility independently of the trigger content.
-
-```tsx
-const items = [
-  { type: 'action', id: 'profile', label: 'Profile' },
-  { type: 'link', id: 'help', label: 'Help', href: 'https://example.com/help' },
-  { type: 'separator', id: 'account-separator' },
-  { type: 'action', id: 'sign-out', label: 'Sign out', disabled: true },
-];
-
-<cosm-menu items={items}>
-  <button slot="trigger" type="button">Account actions</button>
-</cosm-menu>
-```
-
-In React and Angular, supply the same consumer-owned button through the wrapper's children/slot.
-In React Native, `trigger` is a render callback; forward its props to the consumer-owned button so
-the press handler, ref, expanded state and trigger ID remain connected:
-
-```tsx
-<Menu
-  items={items}
-  trigger={triggerProps => (
-    <Pressable {...triggerProps} accessibilityRole="button" accessibilityLabel="Account actions">
-      <Text>Account actions</Text>
-    </Pressable>
-  )}
-  onItemActivate={({ id, destination }) => {
-    if (destination) navigate(destination);
-    else runAction(id);
-  }}
-/>
-```
-
-Native link activation returns the destination to the app; the component does not perform
-navigation. See the [React Native demo](https://github.com/joralvmel/cosmos-ui/blob/develop/apps/native-demo/app/menu.tsx)
-for a working example.
+Try different sizes and open states with the example actions and links. On React Native, supply
+a trigger render function and handle link destinations in your app.
 
 ## Variants
 
@@ -66,11 +28,7 @@ padding and text scale without changing the anchored placement. The surface is p
 bottom-start and inherits collision handling from Popover; placement is intentionally not
 configurable.
 
-<Preview>
-  <cosm-menu size="sm">
-    <cosm-button slot="trigger" type="button">Small menu</cosm-button>
-  </cosm-menu>
-</Preview>
+<MenuExamples kind="variants" />
 
 Use the documented `::part()` hooks and `--cosm-menu-*` custom properties to style the trigger,
 surface, rows, decorative icons and separators. React Native exposes typed styles for those same
@@ -84,11 +42,7 @@ owner updates `open`. `item-activate` identifies the selected item and includes 
 link. Disabled entries remain focusable on the web but cannot activate. Separators never receive
 focus or activation. Empty collections are valid and can still be dismissed.
 
-<Preview>
-  <cosm-menu>
-    <cosm-button slot="trigger" type="button">Account actions</cosm-button>
-  </cosm-menu>
-</Preview>
+<MenuExamples kind="states" />
 
 ## Accessibility
 

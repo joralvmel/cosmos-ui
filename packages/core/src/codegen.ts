@@ -508,7 +508,7 @@ function react(contract: ComponentContract, values: ControlValues, content: stri
   ];
   return example(
     [
-      `import { ${component}${contract.name === 'popover' ? ', IconButton, Icon' : ''} } from '@joralvmel/cosmos-react';`,
+      `import { ${component}${contract.name === 'popover' ? ', IconButton, Icon' : contract.name === 'menu' ? ', Button' : ''} } from '@joralvmel/cosmos-react';`,
       ...(contract.name === 'popover'
         ? ["import { info } from '@joralvmel/cosmos-icons/info';"]
         : []),
@@ -521,7 +521,9 @@ function react(contract: ComponentContract, values: ControlValues, content: stri
       Object.hasOwn(contract.slots, 'trigger')
         ? contract.name === 'popover'
           ? '<IconButton slot="trigger" label="Details" variant="ghost" tone="neutral"><Icon icon={info} /></IconButton>'
-          : '<button slot="trigger" type="button">Details</button>'
+          : contract.name === 'menu'
+            ? '<Button slot="trigger">Details</Button>'
+            : '<button slot="trigger" type="button">Details</button>'
         : ''
     )
   );

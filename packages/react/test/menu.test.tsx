@@ -11,7 +11,7 @@ import type { CosmMenu } from '@joralvmel/cosmos-elements/menu';
 import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Menu, type MenuProps, menuEvents } from '../src/index.js';
+import { Button, Menu, type MenuProps, menuEvents } from '../src/index.js';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -150,6 +150,40 @@ describe('Menu: contract drift', () => {
 });
 
 describe('Menu', () => {
+  it('opens and activates items with a Cosmos Button trigger', async () => {
+    const onItemActivate = vi.fn<(event: CustomEvent<MenuItemActivateDetail>) => void>();
+    container = document.createElement('div');
+    document.body.append(container);
+    root = createRoot(container);
+    await act(async () =>
+      root?.render(
+        <Menu items={menuScenarioItems} onItemActivate={onItemActivate}>
+          <Button slot="trigger">Details</Button>
+        </Menu>
+      )
+    );
+    const el = container.querySelector('cosm-menu') as CosmMenu;
+    const trigger = container.querySelector('cosm-button');
+    await trigger?.updateComplete;
+    await settle(el);
+    const popover = el.shadowRoot?.querySelector('cosm-popover');
+    if (popover?.shadowRoot) {
+      Object.defineProperty(popover.shadowRoot, 'activeElement', { get: () => null });
+    }
+    if (el.shadowRoot) {
+      Object.defineProperty(el.shadowRoot, 'activeElement', { get: () => null });
+    }
+    await act(async () => trigger?.shadowRoot?.querySelector('button')?.click());
+    await settle(el);
+    expect(el.open).toBe(true);
+    await act(async () =>
+      el.shadowRoot?.querySelector<HTMLElement>('[data-menu-id="profile"]')?.click()
+    );
+    await settle(el);
+    expect(onItemActivate.mock.calls[0]?.[0].detail).toEqual({ id: 'profile' });
+    expect(el.open).toBe(false);
+  });
+
   it('emits one proposal when a controlled owner accepts the trigger click', async () => {
     const changes: boolean[] = [];
     container = document.createElement('div');

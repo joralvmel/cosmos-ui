@@ -666,7 +666,7 @@ Presents a structured set of actions and links from a consumer-owned button trig
 Events: `onOpenChange` → `MenuOpenChangeDetail`, `onItemActivate` → `MenuItemActivateDetail`.
 
 ```tsx
-import { Menu } from '@joralvmel/cosmos-react';
+import { Menu, Button } from '@joralvmel/cosmos-react';
 const actions = [{"type":"action","id":"profile","label":"Profile"},{"type":"link","id":"help","label":"Help","href":"https://example.com/help"},{"type":"separator","id":"account-actions"},{"type":"action","id":"sign-out","label":"Sign out"}] as const;
 
 export function Example() {
@@ -676,7 +676,7 @@ export function Example() {
       onOpenChange={event => console.log(event.detail)}
       onItemActivate={event => console.log(event.detail)}
     >
-      <button slot="trigger" type="button">Details</button>
+      <Button slot="trigger">Details</Button>
     </Menu>
   );
 }

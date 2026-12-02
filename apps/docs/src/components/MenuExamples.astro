@@ -1,0 +1,58 @@
+---
+import Preview from './Preview.astro';
+
+interface Props {
+  kind: 'variants' | 'states';
+  locale?: string;
+}
+
+const { kind, locale } = Astro.props;
+const es = locale === 'es';
+const examples =
+  kind === 'variants'
+    ? [
+        { size: 'sm', label: es ? 'Menú pequeño' : 'Small menu' },
+        { size: 'md', label: es ? 'Menú mediano' : 'Medium menu' },
+        { size: 'lg', label: es ? 'Menú grande' : 'Large menu' },
+      ]
+    : [{ size: 'md', label: es ? 'Acciones de cuenta' : 'Account actions' }];
+---
+
+<Preview>
+  <div class="menu-examples">
+    {examples.map(example => (
+      <cosm-menu size={example.size} data-menu-example={kind} data-locale={es ? 'es' : 'en'}>
+        <cosm-button {...{ slot: 'trigger' }} type="button">{example.label}</cosm-button>
+      </cosm-menu>
+    ))}
+  </div>
+</Preview>
+
+<style>
+  .menu-examples {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cosm-space-md);
+  }
+</style>
+
+<script>
+  import '@joralvmel/cosmos-elements/menu';
+
+  for (const menu of document.querySelectorAll<HTMLElementTagNameMap['cosm-menu']>(
+    '[data-menu-example]'
+  )) {
+    const es = menu.dataset.locale === 'es';
+    menu.items = [
+      { type: 'action', id: 'edit', label: es ? 'Editar' : 'Edit' },
+      { type: 'action', id: 'duplicate', label: es ? 'Duplicar' : 'Duplicate' },
+      { type: 'separator', id: 'separator' },
+      {
+        type: 'action',
+        id: 'archive',
+        label: es ? 'Archivar' : 'Archive',
+        disabled: menu.dataset.menuExample === 'states',
+      },
+    ];
+  }
+</script>

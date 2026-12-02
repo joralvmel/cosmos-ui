@@ -315,7 +315,8 @@ describe('codegen', () => {
     expect(snippets.html).toContain('element.items = actions;');
     expect(snippets.html).toContain('https://example.com/help');
     expect(snippets.react).toContain('items={actions}');
-    expect(snippets.react).toContain('<button slot="trigger" type="button">Details</button>');
+    expect(snippets.react).toContain("import { Menu, Button } from '@joralvmel/cosmos-react';");
+    expect(snippets.react).toContain('<Button slot="trigger">Details</Button>');
     expect(snippets.angular).toContain('[items]="actions"');
     expect(snippets.angular).toContain('(itemActivate)="onItemActivate($event.detail)"');
     expect(snippets.native).toContain('<PopoverProvider>');
