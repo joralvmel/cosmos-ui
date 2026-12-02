@@ -57,6 +57,9 @@ const styles = css`
       var(--cosm-radius-md, 0.5rem)
     );
   }
+  cosm-popover:focus-visible {
+    outline: none;
+  }
   cosm-popover::part(panel) {
     min-width: min(100%, 12rem);
     padding: var(--cosm-space-xs, 0.25rem);
@@ -79,6 +82,7 @@ const styles = css`
     color: var(--cosm-combobox-color, var(--cosm-fg, oklch(0.24 0.01 268)));
     font: inherit;
     font-size: var(--_font-size, var(--cosm-text-md, 1rem));
+    transition: border-color var(--cosm-duration-fast, 120ms) var(--cosm-easing-standard, ease);
   }
   :host([variant='filled']) .input {
     background: var(--cosm-combobox-background, var(--cosm-neutral-2, oklch(0.96 0.008 268)));
@@ -87,14 +91,23 @@ const styles = css`
     color: var(--cosm-fg-muted, oklch(0.48 0.01 268));
     opacity: 1;
   }
-  .input:focus-visible {
-    border-color: var(--cosm-combobox-focus, var(--cosm-focus-ring, oklch(0.55 0.2 268)));
-    outline: 2px solid
-      var(--cosm-combobox-focus, var(--cosm-focus-ring, oklch(0.55 0.2 268)));
-    outline-offset: 2px;
-  }
   .input[aria-invalid='true'] {
     border-color: var(--cosm-danger, oklch(0.55 0.2 25));
+  }
+  @media (hover: hover) {
+    .input:hover:where(:not(:disabled)):where(:not([aria-invalid='true'])) {
+      border-color: var(--cosm-combobox-border, var(--cosm-primary, oklch(0.55 0.2 268)));
+    }
+  }
+  :host .input:focus {
+    border-color: var(--cosm-combobox-focus, var(--cosm-focus-ring, oklch(0.55 0.2 268)));
+    outline: none;
+    background: var(
+      --cosm-combobox-background,
+      var(--cosm-primary-subtle, oklch(0.94 0.024 268))
+    );
+    box-shadow: inset 0 0 0 1px
+      var(--cosm-combobox-focus, var(--cosm-focus-ring, oklch(0.55 0.2 268)));
   }
   .input:disabled {
     cursor: not-allowed;
@@ -166,8 +179,11 @@ const styles = css`
     }
   }
   @media (forced-colors: active) {
-    .input:focus-visible {
-      outline-color: Highlight;
+    :host .input:focus {
+      border-color: Highlight;
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+      box-shadow: none;
     }
     .option[data-active='true'] {
       outline: 1px solid Highlight;

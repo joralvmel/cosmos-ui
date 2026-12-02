@@ -241,6 +241,98 @@ try {
     const initialValidity = await evaluate(`comboboxProbe.web.checkValidity()`);
     check('required browser form validity', initialValidity, initialValidity === false);
 
+    await evaluate(`(async () => {
+      const el = comboboxProbe.web;
+      el.formResetCallback();
+      el.required = false;
+      for (const [name, value] of Object.entries({
+        '--cosm-border-strong': 'rgb(100, 100, 100)',
+        '--cosm-primary': 'rgb(10, 20, 30)',
+        '--cosm-focus-ring': 'rgb(40, 50, 60)',
+        '--cosm-primary-subtle': 'rgb(210, 220, 230)',
+        '--cosm-neutral-2': 'rgb(240, 240, 240)',
+        '--cosm-danger': 'rgb(180, 20, 20)',
+        '--cosm-duration-fast': '0ms'
+      })) el.style.setProperty(name, value);
+      await el.updateComplete;
+    })()`);
+    const hoverInput = async (name = 'web') => {
+      const point = await evaluate(`(() => {
+        const rect = comboboxProbe.${name}.shadowRoot.querySelector('[part=input]').getBoundingClientRect();
+        return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+      })()`);
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point }, sessionId);
+    };
+    const inputStyles = (name = 'web') =>
+      evaluate(`(() => {
+        const el = comboboxProbe.${name};
+        const input = el.shadowRoot.querySelector('[part=input]');
+        const style = getComputedStyle(input);
+        const popover = getComputedStyle(el.shadowRoot.querySelector('cosm-popover'));
+        return { border: style.borderColor, background: style.backgroundColor,
+          outline: style.outlineStyle, shadow: style.boxShadow, popoverOutline: popover.outlineStyle };
+      })()`);
+    await hoverInput();
+    const hover = await inputStyles();
+    check('enabled hover border', hover, hover.border === 'rgb(10, 20, 30)');
+    await evaluate(`comboboxProbe.web.shadowRoot.querySelector('[part=input]').focus()`);
+    const focused = await inputStyles();
+    check(
+      'focused border and fill without duplicate outline',
+      focused,
+      focused.border === 'rgb(40, 50, 60)' &&
+        focused.background === 'rgb(210, 220, 230)' &&
+        focused.outline === 'none' &&
+        focused.popoverOutline === 'none' &&
+        focused.shadow.includes('inset')
+    );
+    await evaluate(`(async () => {
+      comboboxProbe.web.variant = 'filled';
+      await comboboxProbe.web.updateComplete;
+    })()`);
+    const filledFocus = await inputStyles();
+    check('filled focus background', filledFocus, filledFocus.background === 'rgb(210, 220, 230)');
+    await send(
+      'Emulation.setEmulatedMedia',
+      { features: [{ name: 'forced-colors', value: 'active' }] },
+      sessionId
+    );
+    const forcedColors = await inputStyles();
+    check('forced-colors focus indicator', forcedColors, forcedColors.outline === 'solid');
+    await send('Emulation.setEmulatedMedia', { features: [] }, sessionId);
+    await evaluate(`(async () => {
+      const el = comboboxProbe.web;
+      el.shadowRoot.querySelector('[part=input]').blur();
+      el.variant = 'outlined';
+      el.invalid = true;
+      await el.updateComplete;
+    })()`);
+    await hoverInput();
+    const invalid = await inputStyles();
+    check('invalid hover preserves error border', invalid, invalid.border === 'rgb(180, 20, 20)');
+    await evaluate(`(async () => {
+      const el = comboboxProbe.web;
+      el.invalid = false;
+      await el.updateComplete;
+      const disabled = document.createElement('cosm-combobox');
+      Object.assign(disabled, {
+        label: 'Disabled fruit', items: el.items, placeholder: 'Search fruit',
+        noResultsText: 'No fruits found.', disabled: true
+      });
+      disabled.style.cssText = el.style.cssText;
+      document.body.append(disabled);
+      comboboxProbe.disabled = disabled;
+      await disabled.updateComplete;
+    })()`);
+    await hoverInput('disabled');
+    const disabled = await inputStyles('disabled');
+    check('disabled hover preserves border', disabled, disabled.border === 'rgb(100, 100, 100)');
+    await evaluate(`(async () => {
+      comboboxProbe.disabled.remove();
+      comboboxProbe.web.required = true;
+      await comboboxProbe.web.updateComplete;
+    })()`);
+
     for (const name of names) {
       await evaluate(`comboboxProbe.${name}.shadowRoot.querySelector('[part=input]').focus()`);
       await key('ArrowDown', 'ArrowDown', 40);
