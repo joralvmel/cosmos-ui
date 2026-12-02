@@ -12,6 +12,13 @@ export type {
   ListboxOption,
   ListboxSelectionChangeDetail,
   ListboxSelectionMode,
+  MenuActionItem,
+  MenuItem,
+  MenuItemActivateDetail,
+  MenuItems,
+  MenuLinkItem,
+  MenuOpenChangeDetail,
+  MenuSeparatorItem,
   PopoverAlign,
   PopoverCloseReason,
   PopoverOpenChangeDetail,
@@ -40,6 +47,12 @@ export {
   type ListboxProps,
   listboxPropNames,
 } from './components/listbox.js';
+export {
+  Menu,
+  type MenuProps,
+  type MenuTriggerProps,
+  menuPropNames,
+} from './components/menu.js';
 export { Pagination, type PaginationProps, paginationPropNames } from './components/pagination.js';
 export {
   Popover,

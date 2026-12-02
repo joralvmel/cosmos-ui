@@ -950,6 +950,66 @@ Filters a static option collection as the user types and commits only explicitly
 | `Escape` | Closes the popup and restores the committed option label or empty query. |
 | `Printable characters`, `Backspace`, `Delete`, `Home`, `End`, `Left`, `Right` | Edits the query using native input behavior; matching uses locale-aware prefix filtering. |
 
+### `menu` (`<cosm-menu>`)
+
+Presents a structured set of actions and links from a consumer-owned button trigger.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | MenuItems | Required | Ordered action, link and separator entries. Every id is unique and nonempty. Action and link labels, plus link href destinations, are nonempty. Entries may include disabled and a decorative IconDefinition. |
+| `open` | boolean | `false` | Committed visibility. Supplying this prop, including false, controls state; changes are proposed with openChange. |
+| `defaultOpen` | boolean | `false` | Initial autonomous visibility only; ignored when open is supplied. Later updates do not reset state. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Semantic menu row density. |
+
+**Events**
+
+| DOM | React | Angular | React Native | Detail | Description |
+| --- | --- | --- | --- | --- | --- |
+| `cosm-open-change` | `onOpenChange` | `(openChange)` | `onOpenChange` | `MenuOpenChangeDetail` | Proposes opening or closing the menu; autonomous state commits after dispatch, while controlled state waits for the owner. |
+| `cosm-item-activate` | `onItemActivate` | `(itemActivate)` | `onItemActivate` | `MenuItemActivateDetail` | An enabled action or link was activated. The detail includes its stable id and includes destination for links. |
+
+**Slots**
+
+| Name | Description |
+| --- | --- |
+| `trigger` | Consumer-supplied accessible button. The menu preserves its accessible name and manages menu-button state. |
+
+**CSS parts**
+
+| Name | Description |
+| --- | --- |
+| `trigger` | Wrapper for the consumer-supplied trigger. |
+| `surface` | The single anchored menu surface. |
+| `item` | An action or link row. |
+| `icon` | Decorative item icon. |
+| `separator` | Visual and semantic separator between item groups. |
+
+**CSS custom properties**
+
+| Name | Description |
+| --- | --- |
+| `--cosm-menu-background` | Menu surface background. |
+| `--cosm-menu-color` | Menu item foreground. |
+| `--cosm-menu-border-color` | Menu surface border color. |
+| `--cosm-menu-radius` | Menu surface corner radius. |
+| `--cosm-menu-shadow` | Menu surface shadow. |
+| `--cosm-menu-item-padding-inline` | Inline padding for menu item rows. |
+| `--cosm-menu-item-gap` | Space between an item icon and its label. |
+
+**Keyboard**
+
+| Keys | Action |
+| --- | --- |
+| `Enter`, `Space` | Opens the focused trigger; activates the focused enabled item. |
+| `ArrowDown` | Opens at the first item or moves to the next item, wrapping. |
+| `ArrowUp` | Opens at the last item or moves to the previous item, wrapping. |
+| `Home` | Moves focus to the first item. |
+| `End` | Moves focus to the last item. |
+| `Escape` | Proposes closing the menu and restores trigger focus after committed closure. |
+| `Tab`, `Shift+Tab` | Closes the menu and allows focus to move normally. |
+| `Printable characters` | Moves focus to a matching item label using typeahead. |
+| `Android Back` | Proposes closing an open menu on Android. |
+
 
 ## Rules for AI assistants
 

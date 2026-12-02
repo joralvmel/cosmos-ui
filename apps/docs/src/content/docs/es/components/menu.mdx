@@ -1,0 +1,115 @@
+---
+title: Menu
+description: Presenta un conjunto compacto de acciones y enlaces desde un botón accesible.
+---
+
+import ApiTable from '../../../../components/ApiTable.astro';
+import EventsTable from '../../../../components/EventsTable.astro';
+import Playground from '../../../../components/Playground.astro';
+import Preview from '../../../../components/Preview.astro';
+import StatusBadge from '../../../../components/StatusBadge.astro';
+
+<StatusBadge name="menu" />
+
+Menu muestra un conjunto breve de acciones y enlaces relacionados desde un botón proporcionado
+por quien lo usa. Úsalo para opciones contextuales, como acciones de cuenta o de un elemento.
+Para navegar entre secciones, prefiere enlaces normales o un componente de navegación: Menu no
+es una barra de menús.
+
+## Playground
+
+<Playground name="menu" />
+
+El playground usa datos de ejemplo con acciones, enlaces, separadores y elementos deshabilitados.
+En la web, proporciona un botón en el slot `trigger` y una colección estructurada `items`. Los
+enlaces siguen siendo anclas reales. Menu controla la visibilidad por separado del contenido del
+botón.
+
+```tsx
+const items = [
+  { type: 'action', id: 'profile', label: 'Perfil' },
+  { type: 'link', id: 'help', label: 'Ayuda', href: 'https://example.com/help' },
+  { type: 'separator', id: 'account-separator' },
+  { type: 'action', id: 'sign-out', label: 'Cerrar sesión', disabled: true },
+];
+
+<cosm-menu items={items}>
+  <button slot="trigger" type="button">Acciones de cuenta</button>
+</cosm-menu>
+```
+
+En React y Angular, proporciona el mismo botón mediante los hijos/slot del wrapper. En React
+Native, `trigger` es una función de renderizado; reenvía sus propiedades al botón para conservar
+el manejador de pulsación, la referencia, el estado expandido y el ID del activador:
+
+```tsx
+<Menu
+  items={items}
+  trigger={triggerProps => (
+    <Pressable {...triggerProps} accessibilityRole="button" accessibilityLabel="Acciones de cuenta">
+      <Text>Acciones de cuenta</Text>
+    </Pressable>
+  )}
+  onItemActivate={({ id, destination }) => {
+    if (destination) navigate(destination);
+    else runAction(id);
+  }}
+/>
+```
+
+Al activar un enlace nativo, el componente entrega el destino a la aplicación; no realiza la
+navegación. Consulta el [demo de React Native](https://github.com/joralvmel/cosmos-ui/blob/develop/apps/native-demo/app/menu.tsx)
+para ver un ejemplo funcional.
+
+## Variantes
+
+Menu tiene una única superficie basada en tokens. `size` acepta `sm`, `md` (predeterminado) o
+`lg` y modifica el relleno de las filas y la escala tipográfica, sin cambiar la posición anclada.
+La superficie se coloca abajo al inicio y hereda de Popover la gestión de colisiones; la posición
+no se puede configurar.
+
+<Preview>
+  <cosm-menu size="sm">
+    <button slot="trigger" type="button">Menú pequeño</button>
+  </cosm-menu>
+</Preview>
+
+Usa los hooks documentados `::part()` y las propiedades personalizadas `--cosm-menu-*` para
+estilizar el botón, la superficie, las filas, los iconos decorativos y los separadores. React
+Native ofrece estilos tipados para esas mismas partes. Al personalizar la apariencia, conserva
+visibles el foco, el estado deshabilitado y los objetivos táctiles.
+
+## Estados
+
+Si se proporciona `open`, controla la visibilidad; `defaultOpen` solo establece el estado
+autónomo inicial. El evento `open-change` propone un cambio, por lo que un menú controlado mantiene
+su estado hasta que quien lo usa actualiza `open`. `item-activate` identifica el elemento
+seleccionado e incluye `destination` si es un enlace. En la web, los elementos deshabilitados
+siguen recibiendo foco, pero no se pueden activar. Los separadores no reciben foco ni activación.
+Se permiten colecciones vacías y también se pueden cerrar.
+
+## Accesibilidad
+
+- Proporciona un nombre accesible y semántica de botón al activador. Menu comunica el estado
+  expandido y su relación con el popup sin reemplazar el nombre del botón.
+- El popup usa la semántica `menu`, `menuitem` y `separator`. Los elementos requieren IDs únicos
+  y no vacíos; las etiquetas de acciones y enlaces no pueden estar vacías. Los iconos decorativos
+  no forman parte del nombre accesible.
+- Enter o Espacio activa el elemento habilitado que tiene el foco. Las flechas mueven el foco entre
+  filas accionables e incluyen las deshabilitadas; omiten los separadores. Home/End llevan al
+  primer/último elemento y la escritura busca coincidencias en las etiquetas. Escape cierra; Tab
+  cierra y permite el movimiento normal del foco.
+- La activación web de un enlace conserva la navegación nativa del ancla. En plataformas nativas,
+  la aplicación recibe el destino. Android Back solicita el cierre.
+- El foco vuelve al activador después de cerrar el menú al activar un elemento, pero una
+  interacción externa conserva su propio foco. Los menús vacíos también se pueden cerrar.
+- Los elementos del menú son acciones o enlaces concisos, no controles interactivos anidados.
+  Consulta el [patrón WAI-ARIA Menu Button](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/).
+
+## API
+
+<ApiTable name="menu" />
+
+## Eventos por plataforma
+
+<EventsTable name="menu" />

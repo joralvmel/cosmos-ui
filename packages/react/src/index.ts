@@ -4,6 +4,8 @@ export type {
   ComboboxInputValueChangeDetail,
   ComboboxValueChangeDetail,
   ListboxSelectionChangeDetail,
+  MenuItemActivateDetail,
+  MenuOpenChangeDetail,
   PressSource,
   SwitchCheckedChangeDetail,
   TextareaChangeDetail,
@@ -19,6 +21,7 @@ export { Dialog, type DialogProps, dialogEvents } from './components/dialog.js';
 export { Icon, type IconProps, iconEvents } from './components/icon.js';
 export { IconButton, type IconButtonProps, iconButtonEvents } from './components/icon-button.js';
 export { Listbox, type ListboxProps, listboxEvents } from './components/listbox.js';
+export { Menu, type MenuProps, menuEvents } from './components/menu.js';
 export { Pagination, type PaginationProps, paginationEvents } from './components/pagination.js';
 export { Popover, type PopoverProps, popoverEvents } from './components/popover.js';
 export { RadioGroup, type RadioGroupProps, radioGroupEvents } from './components/radio-group.js';

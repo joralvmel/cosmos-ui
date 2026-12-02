@@ -6,6 +6,7 @@ import { dialogContract } from './specs/dialog.js';
 import { iconContract } from './specs/icon.js';
 import { iconButtonContract } from './specs/icon-button.js';
 import { listboxContract } from './specs/listbox.js';
+import { menuContract } from './specs/menu.js';
 import { paginationContract } from './specs/pagination.js';
 import { popoverContract } from './specs/popover.js';
 import { radioGroupContract } from './specs/radio-group.js';
@@ -33,6 +34,7 @@ export {
   generateSnippets,
   listboxItemExamples,
   listboxValueExamples,
+  menuItemExamples,
   pascalCase,
   radioGroupOptionsExamples,
   radioGroupValueExamples,
@@ -94,6 +96,13 @@ export {
   validateListboxSize,
   validateListboxValues,
 } from './headless/listbox.js';
+export {
+  findMenuMatch,
+  getMenuInitialActive,
+  getMenuItemIndices,
+  moveMenuActive,
+  validateMenuItems,
+} from './headless/menu.js';
 export {
   effectivePaginationPage,
   getPaginationView,
@@ -167,6 +176,7 @@ export const contracts = {
   pagination: paginationContract,
   dialog: dialogContract,
   combobox: comboboxContract,
+  menu: menuContract,
 } as const;
 export { badgeContract } from './specs/badge.js';
 export {
@@ -256,6 +266,26 @@ export {
   listboxScenarios,
   listboxScenariosFor,
 } from './specs/listbox.scenarios.js';
+export {
+  type MenuActionItem,
+  type MenuItem,
+  type MenuItemActivateDetail,
+  type MenuItems,
+  type MenuLinkItem,
+  type MenuOpenChangeDetail,
+  type MenuReferences,
+  type MenuSeparatorItem,
+  menuContract,
+} from './specs/menu.js';
+export {
+  type MenuAction,
+  type MenuActivationExpectation,
+  type MenuChangeExpectation,
+  type MenuScenario,
+  menuScenarioItems,
+  menuScenarios,
+  menuScenariosFor,
+} from './specs/menu.scenarios.js';
 export { type PaginationChangeDetail, paginationContract } from './specs/pagination.js';
 export {
   type PaginationScenario,

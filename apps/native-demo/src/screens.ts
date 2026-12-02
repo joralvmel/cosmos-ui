@@ -44,4 +44,9 @@ export const screens = [
   { route: '/pagination', title: 'Pagination', description: 'Navigate between pages.' },
   { route: '/dialog', title: 'Dialog', description: 'Modal, responsive, sized and accessible.' },
   { route: '/combobox', title: 'Combobox', description: 'Filter and select a fruit.' },
+  {
+    route: '/menu',
+    title: 'Menu',
+    description: 'Actions, links, disabled entries and empty state.',
+  },
 ] as const;

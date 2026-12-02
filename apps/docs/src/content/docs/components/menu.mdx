@@ -1,0 +1,115 @@
+---
+title: Menu
+description: Present a compact collection of actions and links from an accessible button.
+---
+
+import ApiTable from '../../../components/ApiTable.astro';
+import EventsTable from '../../../components/EventsTable.astro';
+import Playground from '../../../components/Playground.astro';
+import Preview from '../../../components/Preview.astro';
+import StatusBadge from '../../../components/StatusBadge.astro';
+
+<StatusBadge name="menu" />
+
+Menu displays a short collection of related actions and links from a consumer-supplied button.
+Use it for contextual choices such as account or item actions. For navigation between sections,
+prefer regular links or a navigation component; Menu is not a menubar.
+
+## Playground
+
+<Playground name="menu" />
+
+The playground uses representative action, link, separator and disabled-item data. On the web,
+provide a button in the `trigger` slot and a structured `items` collection. Links remain real
+anchors. The Menu controls visibility independently of the trigger content.
+
+```tsx
+const items = [
+  { type: 'action', id: 'profile', label: 'Profile' },
+  { type: 'link', id: 'help', label: 'Help', href: 'https://example.com/help' },
+  { type: 'separator', id: 'account-separator' },
+  { type: 'action', id: 'sign-out', label: 'Sign out', disabled: true },
+];
+
+<cosm-menu items={items}>
+  <button slot="trigger" type="button">Account actions</button>
+</cosm-menu>
+```
+
+In React and Angular, supply the same consumer-owned button through the wrapper's children/slot.
+In React Native, `trigger` is a render callback; forward its props to the consumer-owned button so
+the press handler, ref, expanded state and trigger ID remain connected:
+
+```tsx
+<Menu
+  items={items}
+  trigger={triggerProps => (
+    <Pressable {...triggerProps} accessibilityRole="button" accessibilityLabel="Account actions">
+      <Text>Account actions</Text>
+    </Pressable>
+  )}
+  onItemActivate={({ id, destination }) => {
+    if (destination) navigate(destination);
+    else runAction(id);
+  }}
+/>
+```
+
+Native link activation returns the destination to the app; the component does not perform
+navigation. See the [React Native demo](https://github.com/joralvmel/cosmos-ui/blob/develop/apps/native-demo/app/menu.tsx)
+for a working example.
+
+## Variants
+
+Menu has one token-themed surface. `size` accepts `sm`, `md` (default), or `lg` and changes row
+padding and text scale without changing the anchored placement. The surface is positioned
+bottom-start and inherits collision handling from Popover; placement is intentionally not
+configurable.
+
+<Preview>
+  <cosm-menu size="sm">
+    <button slot="trigger" type="button">Small menu</button>
+  </cosm-menu>
+</Preview>
+
+Use the documented `::part()` hooks and `--cosm-menu-*` custom properties to style the trigger,
+surface, rows, decorative icons and separators. React Native exposes typed styles for those same
+pieces. Keep focus, disabled state and touch targets distinguishable when overriding visuals.
+
+## States
+
+`open` controls visibility when supplied; `defaultOpen` sets only the initial autonomous state.
+The `open-change` event is a proposal, so a controlled menu stays in its current state until its
+owner updates `open`. `item-activate` identifies the selected item and includes `destination` for a
+link. Disabled entries remain focusable on the web but cannot activate. Separators never receive
+focus or activation. Empty collections are valid and can still be dismissed.
+
+<Preview>
+  <cosm-menu>
+    <button slot="trigger" type="button">Account actions</button>
+  </cosm-menu>
+</Preview>
+
+## Accessibility
+
+- Supply an accessible name and button semantics on the consumer-owned trigger. Menu communicates
+  expanded state and its relationship to the popup without replacing the trigger's name.
+- The popup uses menu, menuitem and separator semantics. Items require unique, nonempty IDs; action
+  and link labels must be nonempty. Decorative icons do not contribute to accessible names.
+- Enter or Space activates the focused enabled item. Arrow keys move among actionable rows and
+  include disabled rows; separators are skipped. Home/End move to the first/last item, and typing
+  matches item labels. Escape closes; Tab closes while allowing normal focus movement.
+- Web activation of a link preserves native anchor navigation. Native emits its destination for
+  the application to handle. Android Back requests closure.
+- Focus returns to the trigger after an activated item closes the menu, but outside interaction
+  keeps its own focus. Empty menus remain dismissible.
+- Menu items are concise actions or links, not nested interactive controls. See the
+  [WAI-ARIA Menu Button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/).
+
+## API
+
+<ApiTable name="menu" />
+
+## Events by platform
+
+<EventsTable name="menu" />

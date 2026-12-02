@@ -10,6 +10,7 @@ import {
   generateSnippets,
   iconButtonContract,
   listboxContract,
+  menuContract,
   paginationContract,
   popoverContract,
   radioGroupContract,
@@ -306,6 +307,23 @@ describe('codegen', () => {
     expect(snippets.native).toContain('trigger={props => <IconButton {...props}');
     expect(snippets.native).toContain('<Text>More information</Text>');
     expect(snippets.native).toContain('<PopoverProvider>');
+  });
+
+  it('generates Menu collection and trigger examples across all four platforms', () => {
+    const snippets = generateSnippets(menuContract, { items: 'actions' }, '');
+    expect(snippets.html).toContain('<button slot="trigger" type="button">Details</button>');
+    expect(snippets.html).toContain('element.items = actions;');
+    expect(snippets.html).toContain('https://example.com/help');
+    expect(snippets.react).toContain('items={actions}');
+    expect(snippets.react).toContain('<button slot="trigger" type="button">Details</button>');
+    expect(snippets.angular).toContain('[items]="actions"');
+    expect(snippets.angular).toContain('(itemActivate)="onItemActivate($event.detail)"');
+    expect(snippets.native).toContain('<PopoverProvider>');
+    expect(snippets.native).toContain(
+      'trigger={props => <Pressable {...props} accessibilityRole="button">'
+    );
+    expect(snippets.native).toContain('items={actions}');
+    expect(snippets.native).toContain('onItemActivate={detail => console.log(detail)}');
   });
 
   it('generates the optional popover interactions across adapters', () => {

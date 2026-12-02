@@ -3,6 +3,8 @@ export type {
   ComboboxInputValueChangeDetail,
   ComboboxValueChangeDetail,
   ListboxSelectionChangeDetail,
+  MenuItemActivateDetail,
+  MenuOpenChangeDetail,
   PressSource,
   SwitchCheckedChangeDetail,
   TextareaChangeDetail,
@@ -28,6 +30,7 @@ export {
   type ListboxSize,
   type ListboxVariant,
 } from './components/listbox/cosm-listbox.js';
+export { CosmMenu } from './components/menu/cosm-menu.js';
 export { CosmPagination } from './components/pagination/cosm-pagination.js';
 export { CosmPopover } from './components/popover/cosm-popover.js';
 export { CosmRadioGroup } from './components/radio-group/cosm-radio-group.js';
