@@ -257,6 +257,9 @@ describe('cosm-combobox', () => {
     element.formDisabledCallback(true);
     await element.updateComplete;
     expect(inputOf(element)?.disabled).toBe(true);
+    element.formDisabledCallback(false);
+    await element.updateComplete;
+    expect(inputOf(element)?.disabled).toBe(false);
     form.remove();
   });
 

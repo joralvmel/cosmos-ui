@@ -342,8 +342,12 @@ export class CosmCombobox extends CosmElement {
   }
 
   formDisabledCallback(disabled: boolean): void {
+    if (this.#formDisabled === disabled) return;
     this.#formDisabled = disabled;
+    const pending = this.isUpdatePending;
     this.requestUpdate();
+    // Attribute reflection can invoke this callback during an ongoing Lit update.
+    if (pending) queueMicrotask(() => this.requestUpdate());
   }
 
   formResetCallback(): void {

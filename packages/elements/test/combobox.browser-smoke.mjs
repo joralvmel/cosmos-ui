@@ -327,6 +327,41 @@ try {
     await hoverInput('disabled');
     const disabled = await inputStyles('disabled');
     check('disabled hover preserves border', disabled, disabled.border === 'rgb(100, 100, 100)');
+    const disabledTransitions = await evaluate(`(async () => {
+      const el = comboboxProbe.disabled;
+      const input = el.shadowRoot.querySelector('[part=input]');
+      const settle = async () => {
+        await el.updateComplete;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        await el.updateComplete;
+      };
+      el.disabled = false;
+      await settle();
+      input.focus();
+      const reenabled = !input.disabled && el.shadowRoot.activeElement === input;
+      const fieldset = document.createElement('fieldset');
+      fieldset.disabled = true;
+      document.body.append(fieldset);
+      fieldset.append(el);
+      await settle();
+      const fieldsetDisabled = input.disabled;
+      el.disabled = true;
+      await settle();
+      el.disabled = false;
+      await settle();
+      const staysDisabled = input.disabled;
+      fieldset.disabled = false;
+      await settle();
+      input.focus();
+      const fieldsetReenabled = !input.disabled && el.shadowRoot.activeElement === input;
+      fieldset.remove();
+      return { reenabled, fieldsetDisabled, staysDisabled, fieldsetReenabled };
+    })()`);
+    check(
+      'disabled and fieldset state transitions',
+      disabledTransitions,
+      Object.values(disabledTransitions).every(Boolean)
+    );
     await evaluate(`(async () => {
       comboboxProbe.disabled.remove();
       comboboxProbe.web.required = true;
