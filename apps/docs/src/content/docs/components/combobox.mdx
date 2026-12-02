@@ -1,0 +1,162 @@
+---
+title: Combobox
+description: Search a static option list and explicitly select one value.
+---
+
+import ApiTable from '../../../components/ApiTable.astro';
+import ComboboxExamples from '../../../components/ComboboxExamples.astro';
+import EventsTable from '../../../components/EventsTable.astro';
+import Playground from '../../../components/Playground.astro';
+import StatusBadge from '../../../components/StatusBadge.astro';
+
+<StatusBadge name="combobox" />
+
+Combobox filters a flat collection of text options as a person types, then commits one option only
+after explicit activation. Use it when a select-only control would be cumbersome to navigate. It
+does not accept free-form text; use a text field when arbitrary input is valid.
+
+## Playground
+
+<Playground name="combobox" />
+
+The playground lets you try controlled and autonomous selections and queries, prefix filtering,
+no-results text, disabled options, variants, sizes, validation and descriptions. The `value` and
+`inputValue` controls are independent: choosing a result commits a value, while typing changes only
+the query.
+
+## Variants
+
+Combobox supports outlined (default) and filled variants, plus `sm`, `md` (default), and `lg` sizes.
+Use Cosmos theme tokens and the documented `--cosm-combobox-*` properties or CSS parts for
+customization; there are no arbitrary style or appearance props.
+
+<ComboboxExamples kind="variants" />
+
+## States
+
+`defaultValue` initializes the selected option and displays its label. Supplying `value`, including
+`null`, makes selection controlled. `defaultInputValue` initializes the query; supplying
+`inputValue`, including an empty string, controls query state separately. The `valueChange` and
+`inputValueChange` events propose changes to their respective owners.
+
+Typing filters options by locale-aware prefix without committing a selection. Enter or activating
+an enabled option commits it. Escape and blur restore the committed option label; Tab exits normally.
+Disabled options remain visible when they match but cannot become active or be selected. A nonempty
+`errorText` marks the field invalid; whitespace-only errors are ignored, and `invalid` remains
+available when the visible error is supplied elsewhere.
+
+<ComboboxExamples kind="states" />
+
+### Web
+
+```html
+<cosm-combobox
+  id="fruit"
+  label="Fruit"
+  placeholder="Search fruit"
+  no-results-text="No fruits found."
+  name="fruit"
+  required
+></cosm-combobox>
+<script type="module">
+  import '@joralvmel/cosmos-elements/combobox';
+
+  document.querySelector('#fruit').items = [
+    { value: 'apple', label: 'Apple' },
+    { value: 'cherry', label: 'Cherry' },
+    { value: 'lime', label: 'Lime', disabled: true },
+  ];
+</script>
+```
+
+The form submits the selected option value, not the current query. A required field must have a
+selection; disabled fields are excluded from submission. Form reset restores the default selection
+and query.
+
+### React
+
+```tsx
+import { Combobox } from '@joralvmel/cosmos-react';
+
+<Combobox
+  label="Fruit"
+  items={fruitItems}
+  placeholder="Search fruit"
+  noResultsText="No fruits found."
+  value={fruit}
+  inputValue={query}
+  onValueChange={event => setFruit(event.detail.value)}
+  onInputValueChange={event => setQuery(event.detail.inputValue)}
+/>;
+```
+
+For autonomous state, use `defaultValue` and `defaultInputValue` and omit the corresponding
+controlled props.
+
+### Angular
+
+```html
+<cosm-combobox
+  label="Fruit"
+  [items]="fruitItems"
+  placeholder="Search fruit"
+  noResultsText="No fruits found."
+  [(ngModel)]="fruit"
+  name="fruit"
+  (inputValueChange)="query = $event.detail.inputValue"
+></cosm-combobox>
+```
+
+Angular Forms integrates through `ControlValueAccessor`. Without Forms, listen to `valueChange`; it
+forwards the original DOM `CustomEvent`, so read the proposed selection from `$event.detail.value`.
+
+### React Native
+
+```tsx
+import { Combobox } from '@joralvmel/cosmos-native';
+
+<Combobox
+  label="Fruit"
+  items={fruitItems}
+  placeholder="Search fruit"
+  noResultsText="No fruits found."
+  value={fruit}
+  onValueChange={({ value }) => setFruit(value)}
+  onInputValueChange={({ inputValue }) => setQuery(inputValue)}
+/>;
+```
+
+Native uses TextInput with Cosmos Popover and Listbox, not an operating-system select picker. It has
+no HTML form association; `required`, helper text and error text are conveyed using native
+accessibility semantics. Touch targets are at least 44pt.
+
+## Accessibility
+
+- Provide a visible, nonempty localized label. The placeholder is a prompt, not the accessible name;
+  also localize option labels, `noResultsText`, helper and error messages.
+- On Web, focus stays in the editable input and `aria-activedescendant` identifies the active
+  option. Arrow keys move among matching enabled options without changing selection. Enter commits
+  the active option; Escape restores the committed label. Tab and native text-editing keys keep their
+  ordinary input behavior.
+- On React Native Web, ArrowDown/ArrowUp move focus to the first/last enabled matching option and
+  Enter activates it. Escape restores the committed label and returns focus to TextInput; Tab exits
+  the popup and advances to the next focusable control. Android/iOS keeps native touch and
+  accessibility navigation rather than adding custom hardware-keyboard navigation.
+- The popup exposes listbox and option semantics, selected/disabled state, expanded state, required
+  and invalid state. No-results feedback is announced politely.
+- React and Angular forward the Web component's behavior and events. React Native uses platform
+  combobox/listbox semantics, descriptive required/error/help text, and touch-sized options.
+- Keep focus, active, selected, invalid and disabled states distinguishable when customizing colors.
+- The pattern follows the
+  [WAI-ARIA APG Combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/).
+- Free-form values, multiple selection, groups, descriptions, icons, option slots/renderers,
+  asynchronous results, virtualization, inline completion, automatic selection, blur commit and
+  native select pickers are intentionally excluded.
+
+## API
+
+<ApiTable name="combobox" />
+
+## Events by platform
+
+<EventsTable name="combobox" />

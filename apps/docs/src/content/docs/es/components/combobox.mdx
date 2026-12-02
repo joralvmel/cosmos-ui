@@ -1,0 +1,167 @@
+---
+title: Combobox
+description: Busca en una lista estática y selecciona explícitamente una opción.
+---
+
+import ApiTable from '../../../../components/ApiTable.astro';
+import ComboboxExamples from '../../../../components/ComboboxExamples.astro';
+import EventsTable from '../../../../components/EventsTable.astro';
+import Playground from '../../../../components/Playground.astro';
+import StatusBadge from '../../../../components/StatusBadge.astro';
+
+<StatusBadge name="combobox" />
+
+Combobox filtra una colección plana de opciones de texto mientras la persona escribe y solo confirma
+una opción tras una activación explícita. Úsalo cuando navegar un control de selección sin búsqueda
+resulte poco práctico. No acepta texto libre; usa un campo de texto cuando sea válida cualquier
+entrada.
+
+## Playground
+
+<Playground name="combobox" />
+
+El playground permite probar selecciones y consultas controladas o autónomas, el filtrado por
+prefijo, el mensaje sin resultados, opciones deshabilitadas, variantes, tamaños, validación y
+descripciones. Los controles `value` e `inputValue` son independientes: elegir un resultado confirma
+un valor y escribir solo modifica la consulta.
+
+## Variantes
+
+Combobox admite las variantes outlined (predeterminada) y filled, además de los tamaños `sm`, `md`
+(predeterminado) y `lg`. Usa tokens del tema Cosmos y las propiedades `--cosm-combobox-*` o partes CSS
+documentadas para personalizarlo; no hay propiedades arbitrarias de estilo o apariencia.
+
+<ComboboxExamples kind="variants" />
+
+## Estados
+
+`defaultValue` inicializa la opción seleccionada y muestra su etiqueta. Proporcionar `value`, incluso
+`null`, hace que la selección sea controlada. `defaultInputValue` inicializa la consulta; proporcionar
+`inputValue`, incluso una cadena vacía, controla la consulta por separado. Los eventos `valueChange`
+y `inputValueChange` proponen cambios a sus respectivos propietarios.
+
+La escritura filtra opciones por prefijo localizado sin confirmar ninguna. Enter o activar una
+opción habilitada la confirma. Escape y el desenfoque restauran la etiqueta de la opción confirmada;
+Tab sale con normalidad. Las opciones deshabilitadas siguen visibles si coinciden, pero no pueden
+activarse ni seleccionarse. Un `errorText` no vacío marca el campo como inválido; se ignoran los
+errores que solo contienen espacios, e `invalid` permite reflejar errores mostrados en otro lugar.
+
+<ComboboxExamples kind="states" />
+
+### Web
+
+```html
+<cosm-combobox
+  id="fruit"
+  label="Fruta"
+  placeholder="Busca una fruta"
+  no-results-text="No se encontraron frutas."
+  name="fruit"
+  required
+></cosm-combobox>
+<script type="module">
+  import '@joralvmel/cosmos-elements/combobox';
+
+  document.querySelector('#fruit').items = [
+    { value: 'apple', label: 'Manzana' },
+    { value: 'cherry', label: 'Cereza' },
+    { value: 'lime', label: 'Lima', disabled: true },
+  ];
+</script>
+```
+
+El formulario envía el valor de la opción seleccionada, no la consulta actual. Un campo obligatorio
+necesita una selección; los campos deshabilitados no se envían. Al restablecer el formulario se
+recuperan la selección y la consulta iniciales.
+
+### React
+
+```tsx
+import { Combobox } from '@joralvmel/cosmos-react';
+
+<Combobox
+  label="Fruta"
+  items={fruitItems}
+  placeholder="Busca una fruta"
+  noResultsText="No se encontraron frutas."
+  value={fruit}
+  inputValue={query}
+  onValueChange={event => setFruit(event.detail.value)}
+  onInputValueChange={event => setQuery(event.detail.inputValue)}
+/>;
+```
+
+Para usar estado autónomo, define `defaultValue` y `defaultInputValue` y omite las propiedades
+controladas correspondientes.
+
+### Angular
+
+```html
+<cosm-combobox
+  label="Fruta"
+  [items]="fruitItems"
+  placeholder="Busca una fruta"
+  noResultsText="No se encontraron frutas."
+  [(ngModel)]="fruit"
+  name="fruit"
+  (inputValueChange)="query = $event.detail.inputValue"
+></cosm-combobox>
+```
+
+Angular Forms se integra mediante `ControlValueAccessor`. Sin Forms, escucha `valueChange`; el evento
+original de DOM `CustomEvent` se conserva y el valor propuesto está en `$event.detail.value`.
+
+### React Native
+
+```tsx
+import { Combobox } from '@joralvmel/cosmos-native';
+
+<Combobox
+  label="Fruta"
+  items={fruitItems}
+  placeholder="Busca una fruta"
+  noResultsText="No se encontraron frutas."
+  value={fruit}
+  onValueChange={({ value }) => setFruit(value)}
+  onInputValueChange={({ inputValue }) => setQuery(inputValue)}
+/>;
+```
+
+Native usa TextInput con Cosmos Popover y Listbox, no un selector del sistema operativo. No tiene
+asociación con formularios HTML; `required`, el texto de ayuda y los errores se comunican mediante
+semántica de accesibilidad nativa. Los objetivos táctiles miden al menos 44pt.
+
+## Accesibilidad
+
+- Proporciona una etiqueta visible y localizada, no vacía. El placeholder es una indicación, no el
+  nombre accesible; localiza también las opciones, `noResultsText` y los mensajes de ayuda y error.
+- En Web, el foco permanece en el campo editable y `aria-activedescendant` identifica la opción
+  activa. Las flechas recorren opciones coincidentes habilitadas sin cambiar la selección. Enter
+  confirma la opción activa; Escape restaura la etiqueta confirmada. Tab y las teclas nativas de
+  edición de texto conservan su comportamiento habitual.
+- En React Native Web, ArrowDown/ArrowUp mueven el foco a la primera/última opción coincidente
+  habilitada y Enter la activa. Escape restaura la etiqueta confirmada y devuelve el foco a TextInput;
+  Tab sale del popup y avanza al siguiente control enfocable. Android/iOS conserva la navegación
+  nativa táctil y de accesibilidad, sin añadir navegación personalizada con teclado físico.
+- El popup expone la semántica de listbox y option, los estados de selección y deshabilitado, el
+  estado expandido, y los estados obligatorio e inválido. El aviso sin resultados se anuncia con
+  cortesía.
+- React y Angular reenvían el comportamiento y los eventos del componente Web. React Native usa
+  semántica de combobox/listbox compatible con la plataforma, texto descriptivo para required/error/
+  ayuda y opciones con objetivos táctiles accesibles.
+- Mantén distinguibles el foco, el estado activo, la selección, el error y el estado deshabilitado al
+  personalizar colores.
+- El patrón sigue el
+  [patrón Combobox de WAI-ARIA APG](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/).
+- Se excluyen intencionadamente los valores libres, la selección múltiple, los grupos, las
+  descripciones, los iconos, las opciones con slots/renderizadores, los resultados asíncronos, la
+  virtualización, la finalización en línea, la selección automática, la confirmación al perder foco y
+  los selectores nativos.
+
+## API
+
+<ApiTable name="combobox" />
+
+## Eventos por plataforma
+
+<EventsTable name="combobox" />

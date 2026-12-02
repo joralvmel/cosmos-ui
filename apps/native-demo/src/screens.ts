@@ -41,6 +41,7 @@ export const screens = [
     description: 'Single selection, orientation, validation and controlled state.',
   },
   { route: '/select', title: 'Select', description: 'Choose one option from a grouped list.' },
-  { route: '/pagination', title: 'Pagination', description: 'TODO(generator): short description.' },
+  { route: '/pagination', title: 'Pagination', description: 'Navigate between pages.' },
   { route: '/dialog', title: 'Dialog', description: 'Modal, responsive, sized and accessible.' },
+  { route: '/combobox', title: 'Combobox', description: 'Filter and select a fruit.' },
 ] as const;

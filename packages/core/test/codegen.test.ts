@@ -4,6 +4,7 @@ import {
   badgeContract,
   buttonContract,
   type ComponentContract,
+  comboboxContract,
   defineContract,
   dialogContract,
   generateSnippets,
@@ -162,6 +163,44 @@ describe('codegen', () => {
     expect(snippets.native).toContain('items={flat}');
     expect(snippets.native).toContain('value={none}');
     for (const source of Object.values(snippets)) {
+      expect(source).not.toContain('cosmos-icons/flat');
+      expect(source).not.toContain('cosmos-icons/none');
+    }
+  });
+  it('generates Combobox option collections, nullable values, and separate query events', () => {
+    const snippets = generateSnippets(
+      comboboxContract,
+      {
+        label: 'Fruit',
+        items: 'flat',
+        value: 'none',
+        inputValue: 'ap',
+        placeholder: 'Search fruit',
+        noResultsText: 'No fruits found.',
+      },
+      'ignored child content'
+    );
+    expect(snippets.html).toContain('const flat =');
+    expect(snippets.html).toContain('const none = null;');
+    expect(snippets.html).toContain('element.items = flat;');
+    expect(snippets.html).toContain('element.value = none;');
+    expect(snippets.html).toContain("addEventListener('cosm-value-change'");
+    expect(snippets.html).toContain("addEventListener('cosm-input-value-change'");
+    expect(snippets.react).toContain('items={flat}');
+    expect(snippets.react).toContain('value={none}');
+    expect(snippets.react).toContain('inputValue="ap"');
+    expect(snippets.react).toContain('onValueChange={event => console.log(event.detail)}');
+    expect(snippets.react).toContain('onInputValueChange={event => console.log(event.detail)}');
+    expect(snippets.angular).toContain('[items]="flat"');
+    expect(snippets.angular).toContain('[value]="none"');
+    expect(snippets.angular).toContain('(valueChange)="onValueChange($event.detail)"');
+    expect(snippets.angular).toContain('(inputValueChange)="onInputValueChange($event.detail)"');
+    expect(snippets.native).toContain('items={flat}');
+    expect(snippets.native).toContain('value={none}');
+    expect(snippets.native).toContain('onValueChange={detail => console.log(detail)}');
+    expect(snippets.native).toContain('onInputValueChange={detail => console.log(detail)}');
+    for (const source of Object.values(snippets)) {
+      expect(source).not.toContain('ignored child content');
       expect(source).not.toContain('cosmos-icons/flat');
       expect(source).not.toContain('cosmos-icons/none');
     }

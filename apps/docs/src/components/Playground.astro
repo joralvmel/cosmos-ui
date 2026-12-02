@@ -40,9 +40,15 @@ const fieldActionLabels =
                       label: s.playground.selectLabel,
                       placeholder: s.playground.selectPlaceholder,
                     }
-                  : name === 'pagination'
-                    ? { label: s.playground.paginationDefaults.label, 'total-pages': '20' }
-                    : {};
+                  : name === 'combobox'
+                    ? {
+                        label: s.playground.comboboxLabel,
+                        placeholder: s.playground.comboboxPlaceholder,
+                        'no-results-text': s.playground.comboboxNoResults,
+                      }
+                    : name === 'pagination'
+                      ? { label: s.playground.paginationDefaults.label, 'total-pages': '20' }
+                      : {};
 const web = supports(contract, 'web');
 const hasDemo = getStatusReport().components.find(item => item.name === name)?.pieces.nativeDemo;
 const nativeDemoUrl = hasDemo
@@ -93,6 +99,8 @@ const themes = builtInThemes.map(theme => ({ name: theme.name, label: theme.labe
   import '@joralvmel/cosmos-elements';
   import {
     contracts,
+    comboboxItemExamples,
+    comboboxValueExamples,
     listboxItemExamples,
     listboxValueExamples,
     radioGroupOptionsExamples,
@@ -163,6 +171,14 @@ const themes = builtInThemes.map(theme => ({ name: theme.name, label: theme.labe
         referenceValues: {
           SelectItems: selectItemExamples,
           SelectValue: selectValueExamples,
+        },
+      });
+    } else if (contract.name === 'combobox') {
+      initPlayground(root, {
+        ...options,
+        referenceValues: {
+          ComboboxItems: comboboxItemExamples,
+          ComboboxValue: comboboxValueExamples,
         },
       });
     } else if (contract.name === 'icon-button') {

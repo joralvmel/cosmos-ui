@@ -109,6 +109,15 @@ const strings = {
         cherry: 'Cherry',
       },
       selectInvalid: 'Use a non-empty label and placeholder.',
+      comboboxLabel: 'Fruit',
+      comboboxPlaceholder: 'Search fruit',
+      comboboxNoResults: 'No fruits found.',
+      comboboxValues: {
+        none: 'No selection',
+        apple: 'Apple',
+        cherry: 'Cherry',
+      },
+      comboboxInvalid: 'Use non-empty label, placeholder, and no-results text.',
       radioGroupExamples: {
         'contact-methods': 'Contact methods',
         plans: 'Plans',
@@ -299,6 +308,15 @@ const strings = {
         cherry: 'Cereza',
       },
       selectInvalid: 'Usa una etiqueta y un marcador no vacíos.',
+      comboboxLabel: 'Fruta',
+      comboboxPlaceholder: 'Busca una fruta',
+      comboboxNoResults: 'No se encontraron frutas.',
+      comboboxValues: {
+        none: 'Sin selección',
+        apple: 'Manzana',
+        cherry: 'Cereza',
+      },
+      comboboxInvalid: 'Usa etiquetas, marcador y texto sin resultados no vacíos.',
       radioGroupExamples: {
         'contact-methods': 'Métodos de contacto',
         plans: 'Planes',

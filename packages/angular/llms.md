@@ -623,6 +623,55 @@ export class ExampleComponent {
   }
 }
 ```
+### `CosmComboboxComponent` (`<cosm-combobox>`)
+
+Filters a static option collection as the user types and commits only explicitly activated options.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | string | Required | Required visible accessible name for the editable control. |
+| `items` | ComboboxItems | Required | Readonly flat options with unique nonempty values, nonempty text labels, and optional disabled state. |
+| `value` | ComboboxValue | — | Controlled selected option value; null means no selection, and a supplied null remains controlled. |
+| `defaultValue` | ComboboxValue | — | Initial autonomous selected option value; null by default. |
+| `inputValue` | string | — | Controlled editable query, independent of the selected option; a supplied empty string remains controlled. |
+| `defaultInputValue` | string | — | Initial autonomous query text; defaults to the selected option label, or an empty string. |
+| `placeholder` | string | Required | Consumer-localized prompt shown when the editable query is empty. |
+| `noResultsText` | string | Required | Consumer-localized status text shown when no options match the query. |
+| `variant` | 'outlined' \| 'filled' | `outlined` | Outlined or filled field appearance. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Small, medium, or large field size. |
+| `disabled` | boolean | `false` | Prevents editing and option selection; excludes the value from Web form submission. |
+| `required` | boolean | `false` | Requires a selected option for Web form validation; Native exposes descriptive semantics. |
+| `invalid` | boolean | `false` | Externally supplied invalid presentation state when visible error text is supplied elsewhere. |
+| `helperText` | string | — | Optional supporting text associated with the editable control. |
+| `errorText` | string | — | Optional consumer-localized error; a nonempty trimmed value also exposes invalid state. |
+| `name` | string | — | Web form field name; React Native has no HTML form association. |
+
+Events: `(valueChange)` → `ComboboxValueChangeDetail`, `(inputValueChange)` → `ComboboxInputValueChangeDetail`.
+
+```ts
+import { Component } from '@angular/core';
+import { CosmComboboxComponent } from '@joralvmel/cosmos-angular';
+const flat = [{"value":"apple","label":"Apple"},{"value":"cherry","label":"Cherry"},{"value":"lime","label":"Lime","disabled":true}] as const;
+const none = null as const;
+import type { ComboboxValueChangeDetail, ComboboxInputValueChangeDetail } from '@joralvmel/cosmos-core';
+
+@Component({
+  selector: 'app-example',
+  imports: [CosmComboboxComponent],
+  template: `<cosm-combobox label="Combobox" [items]="flat" [defaultValue]="none" placeholder="Combobox" noResultsText="Combobox" (valueChange)="onValueChange($event.detail)" (inputValueChange)="onInputValueChange($event.detail)"></cosm-combobox>`,
+})
+export class ExampleComponent {
+  readonly flat = flat;
+  readonly none = none;
+  onValueChange(detail: ComboboxValueChangeDetail) {
+    console.log(detail);
+  }
+
+  onInputValueChange(detail: ComboboxInputValueChangeDetail) {
+    console.log(detail);
+  }
+}
+```
 
 ## Themes
 

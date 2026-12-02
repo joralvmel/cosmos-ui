@@ -396,6 +396,7 @@ export const TextInput = forwardRef<HTMLInputElement, AnyProps>((props, ref) => 
     'aria-invalid': props['aria-invalid'],
     'aria-readonly': props['aria-readonly'],
     'aria-describedby': props['aria-describedby'],
+    role: props.accessibilityRole,
     placeholder: props.placeholder,
     maxLength: props.maxLength,
     type: props.secureTextEntry ? 'password' : 'text',
@@ -407,10 +408,19 @@ export const TextInput = forwardRef<HTMLInputElement, AnyProps>((props, ref) => 
     'data-testid': props.testID,
     onFocus: props.onFocus,
     onBlur: props.onBlur,
+    onMouseDown: props.onPressIn,
     onInput: (event: { currentTarget: HTMLInputElement }) =>
       (props.onChangeText as ((value: string) => void) | undefined)?.(event.currentTarget.value),
-    onKeyDown: (event: { key: string }) => {
+    onKeyDown: (event: KeyboardEvent) => {
       if (event.key === 'Enter') (props.onSubmitEditing as (() => void) | undefined)?.();
+      (
+        props.onKeyPress as
+          | ((inputEvent: { nativeEvent: { key: string }; preventDefault(): void }) => void)
+          | undefined
+      )?.({
+        nativeEvent: { key: event.key },
+        preventDefault: () => event.preventDefault(),
+      });
     },
   };
   if (props.multiline) {

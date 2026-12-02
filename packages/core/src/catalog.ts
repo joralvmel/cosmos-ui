@@ -231,6 +231,9 @@ export const catalog: readonly CatalogEntry[] = [
     priority: 1,
     dependsOn: ['popover', 'listbox', 'text-field'],
     pattern: apg('combobox'),
+    notes: [
+      'Uses cosm-popover for the anchored web popup and stable cosm-listbox on native. Web uses a native input because cosm-text-field does not expose the combobox-specific ARIA wiring; local listbox options keep DOM focus on that input with the active-descendant pattern instead of the stable listbox option-focus model.',
+    ],
   }),
   entry({
     name: 'multi-select',

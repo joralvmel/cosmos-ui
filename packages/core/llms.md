@@ -886,6 +886,70 @@ Modal content with a title, actions and cancelable close requests.
 | `Tab`, `Shift+Tab` | Keep keyboard focus inside the modal. |
 | `Android Back` | On Android request close unless disabled. |
 
+### `combobox` (`<cosm-combobox>`)
+
+Filters a static option collection as the user types and commits only explicitly activated options.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | string | Required | Required visible accessible name for the editable control. |
+| `items` | ComboboxItems | Required | Readonly flat options with unique nonempty values, nonempty text labels, and optional disabled state. |
+| `value` | ComboboxValue | — | Controlled selected option value; null means no selection, and a supplied null remains controlled. |
+| `defaultValue` | ComboboxValue | — | Initial autonomous selected option value; null by default. |
+| `inputValue` | string | — | Controlled editable query, independent of the selected option; a supplied empty string remains controlled. |
+| `defaultInputValue` | string | — | Initial autonomous query text; defaults to the selected option label, or an empty string. |
+| `placeholder` | string | Required | Consumer-localized prompt shown when the editable query is empty. |
+| `noResultsText` | string | Required | Consumer-localized status text shown when no options match the query. |
+| `variant` | 'outlined' \| 'filled' | `outlined` | Outlined or filled field appearance. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Small, medium, or large field size. |
+| `disabled` | boolean | `false` | Prevents editing and option selection; excludes the value from Web form submission. |
+| `required` | boolean | `false` | Requires a selected option for Web form validation; Native exposes descriptive semantics. |
+| `invalid` | boolean | `false` | Externally supplied invalid presentation state when visible error text is supplied elsewhere. |
+| `helperText` | string | — | Optional supporting text associated with the editable control. |
+| `errorText` | string | — | Optional consumer-localized error; a nonempty trimmed value also exposes invalid state. |
+| `name` | string | — | Web form field name; React Native has no HTML form association. |
+
+**Events**
+
+| DOM | React | Angular | React Native | Detail | Description |
+| --- | --- | --- | --- | --- | --- |
+| `cosm-value-change` | `onValueChange` | `(valueChange)` | `onValueChange` | `ComboboxValueChangeDetail` | Proposes a selected option value after explicit activation; autonomous state commits and controlled state waits for the owner. |
+| `cosm-input-value-change` | `onInputValueChange` | `(inputValueChange)` | `onInputValueChange` | `ComboboxInputValueChangeDetail` | Proposes editable query text after user editing, selection, or restoration; autonomous state commits and controlled state waits for the owner. |
+
+**CSS parts**
+
+| Name | Description |
+| --- | --- |
+| `base` | Field wrapper. |
+| `label` | Visible accessible label. |
+| `input` | Editable combobox input. |
+| `popup` | Anchored filtered-options surface. |
+| `listbox` | Single-selection filtered option collection. |
+| `option` | Option row with active, selected, and disabled states. |
+| `helper-text` | Supporting text associated with the input. |
+| `error-text` | Error description associated with the input. |
+
+**CSS custom properties**
+
+| Name | Description |
+| --- | --- |
+| `--cosm-combobox-background` | Input background. |
+| `--cosm-combobox-color` | Input text color. |
+| `--cosm-combobox-border` | Input boundary color. |
+| `--cosm-combobox-focus` | Visible keyboard focus indicator color. |
+| `--cosm-combobox-radius` | Input and popup corner radius. |
+| `--cosm-combobox-option-active-background` | Active option background. |
+
+**Keyboard**
+
+| Keys | Action |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Moves focus to or from the editable input normally. |
+| `ArrowDown`, `ArrowUp` | Opens the popup and moves the active option without committing a selection. |
+| `Enter` | Commits the active enabled option; it does not submit free-form text. |
+| `Escape` | Closes the popup and restores the committed option label or empty query. |
+| `Printable characters`, `Backspace`, `Delete`, `Home`, `End`, `Left`, `Right` | Edits the query using native input behavior; matching uses locale-aware prefix filtering. |
+
 
 ## Rules for AI assistants
 

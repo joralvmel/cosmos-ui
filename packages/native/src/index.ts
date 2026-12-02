@@ -1,6 +1,8 @@
 export type {
   ButtonPressDetail,
   CheckboxCheckedChangeDetail,
+  ComboboxInputValueChangeDetail,
+  ComboboxValueChangeDetail,
   DialogCloseReason,
   DialogHandle,
   DialogOpenChangeDetail,
@@ -23,6 +25,7 @@ export { Badge, type BadgeProps, badgePropNames } from './components/badge.js';
 export { Button, type ButtonProps, buttonPropNames } from './components/button.js';
 export { Calendar, type CalendarProps, calendarPropNames } from './components/calendar.js';
 export { Checkbox, type CheckboxProps, checkboxPropNames } from './components/checkbox.js';
+export { Combobox, type ComboboxProps, comboboxPropNames } from './components/combobox.js';
 export {
   Dialog,
   type DialogFocusTarget,
