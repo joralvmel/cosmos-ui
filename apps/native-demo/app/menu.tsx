@@ -1,4 +1,5 @@
-import { Menu, useTheme } from '@joralvmel/cosmos-native';
+import { ellipsis } from '@joralvmel/cosmos-icons/ellipsis';
+import { Icon, IconButton, Menu, useTheme } from '@joralvmel/cosmos-native';
 import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
@@ -41,19 +42,12 @@ export default function MenuScreen() {
         onItemActivate={({ id, destination }) =>
           setLastAction(destination ? `${id}: ${destination}` : `Selected ${id}.`)
         }
-        trigger={({ onPress, ref, style, accessibilityState, nativeID, id }) => (
-          <Pressable
-            ref={ref}
-            nativeID={nativeID}
-            id={id}
-            onPress={onPress}
-            accessibilityRole="button"
-            accessibilityLabel="Account actions"
-            accessibilityState={accessibilityState}
-            style={[style, controlStyle]}
-          >
-            <Text style={label}>Account actions</Text>
-          </Pressable>
+        trigger={({ nativeID, id, ...triggerProps }) => (
+          <View nativeID={nativeID} id={id} accessibilityLabel="Account actions">
+            <IconButton {...triggerProps} label="Account actions">
+              <Icon icon={ellipsis} />
+            </IconButton>
+          </View>
         )}
       />
       <Text accessibilityLiveRegion="polite" style={label}>
