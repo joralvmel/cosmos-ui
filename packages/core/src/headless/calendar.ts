@@ -9,6 +9,8 @@ export interface CalendarWeekdayName {
   long: string;
 }
 
+export type DatePickerDateFormat = 'locale' | 'dd-MM-yyyy' | 'MM-dd-yyyy' | 'yyyy-MM-dd';
+
 interface WeekInfo {
   firstDay: number;
 }
@@ -278,6 +280,147 @@ export function formatCalendarDate(value: string, locale: string): string {
     weekday: 'long',
     year: 'numeric',
   }).format(date);
+}
+
+/**
+ * Formats a Date Picker value without converting the date-only value through the local timezone.
+ * The locale variant uses a numeric Gregorian order with a four-digit year so the displayed value
+ * can be parsed unambiguously using the same locale.
+ */
+export function formatDatePickerValue(
+  value: string,
+  dateFormat: DatePickerDateFormat = 'locale',
+  locale?: string
+): string {
+  const { year, month, day } = parseCalendarDate(value);
+  if (dateFormat === 'dd-MM-yyyy') {
+    return `${String(day).padStart(2, '0')}-${String(month).padStart(2, '0')}-${String(year).padStart(4, '0')}`;
+  }
+  if (dateFormat === 'MM-dd-yyyy') {
+    return `${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}-${String(year).padStart(4, '0')}`;
+  }
+  if (dateFormat === 'yyyy-MM-dd') {
+    return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  }
+  if (dateFormat !== 'locale') {
+    throw new TypeError(
+      'Date Picker dateFormat must be locale, dd-MM-yyyy, MM-dd-yyyy or yyyy-MM-dd.'
+    );
+  }
+  const date = new Date(0);
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCFullYear(year, month - 1, day);
+  return new Intl.DateTimeFormat(locale, {
+    calendar: 'gregory',
+    day: 'numeric',
+    month: 'numeric',
+    timeZone: 'UTC',
+    year: 'numeric',
+  }).format(date);
+}
+
+export type DatePickerInputParseResult =
+  | { status: 'valid'; value: string }
+  | { status: 'empty' }
+  | { status: 'invalid' };
+
+/**
+ * Parses a Date Picker display value into canonical YYYY-MM-DD form. Invalid or incomplete
+ * strings are never normalized into a different date.
+ */
+export function parseDatePickerInput(
+  input: string,
+  dateFormat: DatePickerDateFormat = 'locale',
+  locale?: string
+): DatePickerInputParseResult {
+  let text = input.trim();
+  if (!text) return { status: 'empty' };
+  if (
+    dateFormat !== 'locale' &&
+    dateFormat !== 'dd-MM-yyyy' &&
+    dateFormat !== 'MM-dd-yyyy' &&
+    dateFormat !== 'yyyy-MM-dd'
+  ) {
+    throw new TypeError(
+      'Date Picker dateFormat must be locale, dd-MM-yyyy, MM-dd-yyyy or yyyy-MM-dd.'
+    );
+  }
+
+  let year: number;
+  let month: number;
+  let day: number;
+  if (dateFormat === 'dd-MM-yyyy' || dateFormat === 'MM-dd-yyyy' || dateFormat === 'yyyy-MM-dd') {
+    const match =
+      dateFormat === 'dd-MM-yyyy'
+        ? /^(\d{2})-(\d{2})-(\d{4})$/.exec(text)
+        : dateFormat === 'MM-dd-yyyy'
+          ? /^(\d{2})-(\d{2})-(\d{4})$/.exec(text)
+          : /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+    if (!match) return { status: 'invalid' };
+    if (dateFormat === 'dd-MM-yyyy') {
+      day = Number(match[1]);
+      month = Number(match[2]);
+      year = Number(match[3]);
+    } else if (dateFormat === 'MM-dd-yyyy') {
+      month = Number(match[1]);
+      day = Number(match[2]);
+      year = Number(match[3]);
+    } else {
+      year = Number(match[1]);
+      month = Number(match[2]);
+      day = Number(match[3]);
+    }
+  } else {
+    const directionalMarks = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+    text = text.replace(directionalMarks, '');
+    const formatter = new Intl.DateTimeFormat(locale, {
+      calendar: 'gregory',
+      day: 'numeric',
+      month: 'numeric',
+      timeZone: 'UTC',
+      year: 'numeric',
+    });
+    const template = formatter.formatToParts(new Date(Date.UTC(2222, 10, 23)));
+    const fields: string[] = [];
+    const source = template
+      .map(part => {
+        if (part.type === 'year' || part.type === 'month' || part.type === 'day') {
+          fields.push(part.type);
+          return part.type === 'year' ? '(\\p{Decimal_Number}{1,4})' : '(\\p{Decimal_Number}{1,2})';
+        }
+        return part.value.replace(directionalMarks, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      })
+      .join('');
+    const match = new RegExp(`^${source}$`, 'u').exec(text);
+    if (!match) return { status: 'invalid' };
+    const digits = new Map<string, string>();
+    for (let digit = 0; digit <= 9; digit++) {
+      const localized = new Intl.NumberFormat(formatter.resolvedOptions().locale, {
+        useGrouping: false,
+      }).format(digit);
+      digits.set(localized, String(digit));
+      digits.set(String(digit), String(digit));
+    }
+    const normalized = (part: string) =>
+      [...part].map(character => digits.get(character) ?? character).join('');
+    const parsed: Partial<Record<'year' | 'month' | 'day', number>> = {};
+    for (let index = 0; index < fields.length; index++) {
+      const field = fields[index];
+      const value = match[index + 1];
+      if (field && value) parsed[field as 'year' | 'month' | 'day'] = Number(normalized(value));
+    }
+    year = parsed.year ?? 0;
+    month = parsed.month ?? 0;
+    day = parsed.day ?? 0;
+  }
+
+  const canonical = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  try {
+    parseCalendarDate(canonical);
+    return { status: 'valid', value: canonical };
+  } catch {
+    return { status: 'invalid' };
+  }
 }
 
 export function getCalendarToday(now = new Date()): string {

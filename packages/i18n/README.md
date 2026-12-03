@@ -29,6 +29,7 @@ const datePickerTranslator = createTranslator(
   datePickerMessages.en,
 );
 datePickerTranslator.t('datePicker.action'); // 'Elegir fecha'
+datePickerTranslator.t('datePicker.invalidDate'); // 'Introduce una fecha válida.'
 ```
 
 ICU plural/select and lazy locales are planned.

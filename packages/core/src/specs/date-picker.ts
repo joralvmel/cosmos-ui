@@ -1,15 +1,15 @@
 import { defineContract } from '../contract.js';
 
 /**
- * Date proposed when the user selects an enabled date, or `undefined` when a controlled form
- * reset has no defaultValue and proposes clearing the selection.
+ * Date proposed when the user selects or enters a valid date, or `undefined` when the user clears
+ * the field or a controlled form reset has no defaultValue.
  */
 export interface DatePickerChangeDetail {
   value: string | undefined;
 }
 
 /**
- * A labeled, read-only date field with an anchored, non-modal Cosmos calendar.
+ * A labeled, editable date field with an anchored, non-modal Cosmos calendar.
  *
  * Values and bounds are valid Gregorian dates in YYYY-MM-DD form, not timestamps. Invalid dates
  * are rejected, as are bounds where min is later than max.
@@ -18,7 +18,7 @@ export interface DatePickerChangeDetail {
  * | --- | --- | --- | --- |
  * | value | Starts at defaultValue and commits enabled date selection | A supplied value waits for the owner | change |
  *
- * The field label names the read-only date value; the built-in trigger opens the calendar.
+ * The field label names the date value; the built-in trigger opens the calendar.
  * The anchored popup is non-modal: opening does not move focus, trap focus or claim dialog
  * semantics. Escape and outside press request closure; focus restoration follows the anchored
  * Popover rules. The calendar retains its grid semantics and managed focus. Trigger and calendar
@@ -32,7 +32,7 @@ export const datePickerContract = defineContract({
   name: 'date-picker',
   tag: 'cosm-date-picker',
   description:
-    'Selects one Gregorian date from a localized calendar anchored to a labeled read-only date field.',
+    'Selects or accepts typed entry of one Gregorian date in a field with an anchored localized calendar.',
   role: 'group',
   pattern: 'https://www.w3.org/WAI/ARIA/apg/patterns/grid/',
   props: {
@@ -40,7 +40,7 @@ export const datePickerContract = defineContract({
       type: 'string',
       required: true,
       description:
-        'Accessible name for the read-only date field; the built-in calendar trigger has its own localized name.',
+        'Accessible name for the editable date field; the built-in calendar trigger has its own localized name.',
     },
     labelHidden: {
       type: 'boolean',
@@ -73,6 +73,13 @@ export const datePickerContract = defineContract({
       type: 'string',
       description:
         'BCP 47 display locale for the field date, calendar labels, week start and text direction; defaults to the environment locale.',
+    },
+    dateFormat: {
+      type: 'enum',
+      values: ['locale', 'dd-MM-yyyy', 'MM-dd-yyyy', 'yyyy-MM-dd'],
+      default: 'locale',
+      description:
+        'Finite display and manual-input format. `locale` uses the locale numeric Gregorian order; the canonical value remains YYYY-MM-DD.',
     },
     variant: {
       type: 'enum',
@@ -124,7 +131,7 @@ export const datePickerContract = defineContract({
       default: false,
       reflect: true,
       description:
-        'Prevents date selection while the field remains focusable and form-submittable on web; unlike disabled, it does not remove the value from submission.',
+        'Prevents text editing and date selection while the field remains focusable and form-submittable on web; unlike disabled, it does not remove the value from submission.',
     },
     name: {
       type: 'string',
@@ -137,7 +144,7 @@ export const datePickerContract = defineContract({
   events: {
     change: {
       description:
-        'Proposes an enabled selected date as a canonical YYYY-MM-DD value; a controlled form reset without defaultValue may propose undefined to clear. Autonomous selection commits immediately and controlled selection waits for the owner.',
+        'Proposes a valid typed or calendar-selected date as a canonical YYYY-MM-DD value, or undefined when the user commits clearing; a controlled form reset without defaultValue may also propose undefined. Autonomous calendar selection commits immediately; typed changes commit on blur or Enter, and controlled changes wait for the owner.',
       detail: 'DatePickerChangeDetail',
       names: {
         dom: 'cosm-change',
@@ -152,7 +159,7 @@ export const datePickerContract = defineContract({
   parts: {
     base: 'Field, trigger and popup relationship.',
     label: 'Visible or visually hidden accessible field label.',
-    input: 'Read-only localized display of the selected date.',
+    input: 'Editable date display and manual-entry field.',
     trigger: 'Built-in localized action that opens the calendar.',
     popup: 'Non-modal surface anchored to the field.',
     calendar: 'Existing Cosmos Calendar with its date grid and navigation.',

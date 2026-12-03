@@ -3,7 +3,7 @@ import {
   datePickerContract,
   datePickerScenariosFor,
   eventNames,
-  formatCalendarDate,
+  formatDatePickerValue,
   propNames,
 } from '@joralvmel/cosmos-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -173,6 +173,7 @@ describe('cosm-date-picker: shared scenarios', () => {
       }
 
       expect(element.value).toBe(scenario.expected.value);
+      expect(element.dateFormat).toBe(scenario.expected.dateFormat ?? 'locale');
       expect(selected).toEqual(scenario.expected.changes);
       expect(
         element.shadowRoot?.querySelector('[part="base"]')?.getAttribute('aria-disabled')
@@ -183,7 +184,11 @@ describe('cosm-date-picker: shared scenarios', () => {
       );
       if (scenario.expected.value) {
         expect(textInput(element).value).toBe(
-          formatCalendarDate(scenario.expected.value, scenario.props.locale ?? 'en-US')
+          formatDatePickerValue(
+            scenario.expected.value,
+            scenario.props.dateFormat,
+            scenario.props.locale
+          )
         );
       }
       if (scenario.expected.invalid) {
@@ -335,6 +340,7 @@ describe('cosm-date-picker', () => {
     for (const [props, ErrorType] of [
       [{ value: '2024-02-30' }, TypeError],
       [{ locale: 'not_a_locale' }, RangeError],
+      [{ dateFormat: 'custom-pattern' as never }, TypeError],
       [{ min: '2024-05-21', max: '2024-05-20' }, RangeError],
     ] as const) {
       const element = document.createElement('cosm-date-picker') as CosmDatePicker;
@@ -344,5 +350,78 @@ describe('cosm-date-picker', () => {
       await expect(element.updateComplete).rejects.toThrow(ErrorType);
       element.remove();
     }
+  });
+
+  it('commits typed dates on blur using the selected format and keeps the value canonical', async () => {
+    const element = await createPicker({
+      dateFormat: 'dd-MM-yyyy',
+      defaultValue: '2024-05-15',
+      min: '2024-05-01',
+      max: '2024-05-31',
+    });
+    const selected = vi.fn<(value: string | undefined) => void>();
+    changes(element, selected);
+    const input = textInput(element);
+    input.value = '16-05-2024';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await settle(element);
+
+    expect(element.value).toBe('2024-05-15');
+    expect(input.value).toBe('16-05-2024');
+    expect(selected).not.toHaveBeenCalled();
+
+    input.dispatchEvent(new FocusEvent('focusout', { bubbles: true, composed: true }));
+    await settle(element);
+
+    expect(element.value).toBe('2024-05-16');
+    expect(input.value).toBe('16-05-2024');
+    expect(selected).toHaveBeenCalledWith('2024-05-16');
+  });
+
+  it('keeps invalid or out-of-range drafts visible and emits no change event', async () => {
+    const element = await createPicker({
+      dateFormat: 'dd-MM-yyyy',
+      defaultValue: '2024-05-15',
+      min: '2024-05-10',
+      max: '2024-05-20',
+    });
+    const selected = vi.fn<(value: string | undefined) => void>();
+    changes(element, selected);
+    const input = textInput(element);
+    for (const draft of ['31-02-2024', '09-05-2024', '1-5-2024']) {
+      input.value = draft;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await settle(element);
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      input.dispatchEvent(new FocusEvent('focusout', { bubbles: true, composed: true }));
+      await settle(element);
+      expect(input.value).toBe(draft);
+      expect(element.value).toBe('2024-05-15');
+    }
+    expect(selected).not.toHaveBeenCalled();
+  });
+
+  it('commits typed input on Enter and allows a controlled consumer to clear', async () => {
+    const element = await createPicker({
+      dateFormat: 'yyyy-MM-dd',
+      value: '2024-05-15',
+    });
+    const selected = vi.fn<(value: string | undefined) => void>();
+    changes(element, selected);
+    const input = textInput(element);
+    input.value = '2024-05-16';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await settle(element);
+    expect(selected).toHaveBeenLastCalledWith('2024-05-16');
+    expect(element.value).toBe('2024-05-15');
+
+    input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new FocusEvent('focusout', { bubbles: true, composed: true }));
+    await settle(element);
+    expect(selected).toHaveBeenLastCalledWith(undefined);
+    expect(element.value).toBe('2024-05-15');
+    expect(input.value).toBe('');
   });
 });

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 
 type PickerLocale = 'en-US' | 'es-ES';
+type PickerDateFormat = 'locale' | 'dd-MM-yyyy' | 'MM-dd-yyyy' | 'yyyy-MM-dd';
 type PickerSize = 'sm' | 'md' | 'lg';
 type PickerVariant = 'outlined' | 'filled';
 
@@ -11,6 +12,7 @@ export default function DatePickerScreen() {
   const theme = useTheme();
   const [selectedDate, setSelectedDate] = useState<string | undefined>('2024-05-15');
   const [locale, setLocale] = useState<PickerLocale>('en-US');
+  const [dateFormat, setDateFormat] = useState<PickerDateFormat>('locale');
   const [bounded, setBounded] = useState(false);
   const [variant, setVariant] = useState<PickerVariant>('outlined');
   const [size, setSize] = useState<PickerSize>('md');
@@ -39,6 +41,7 @@ export default function DatePickerScreen() {
           min={min}
           max={max}
           locale={locale}
+          dateFormat={dateFormat}
           variant={variant}
           size={size}
           disabled={disabled}
@@ -57,6 +60,7 @@ export default function DatePickerScreen() {
           min={min}
           max={max}
           locale={locale}
+          dateFormat={dateFormat}
           variant={variant}
           size={size}
           disabled={disabled}
@@ -82,6 +86,22 @@ export default function DatePickerScreen() {
             {controlLabel('Español')}
           </Button>
         </View>
+      </View>
+
+      <View style={{ gap: theme.space.sm }}>
+        <Text style={section}>Typed date format</Text>
+        <View style={row}>
+          {(['locale', 'dd-MM-yyyy', 'MM-dd-yyyy', 'yyyy-MM-dd'] as const).map(option => (
+            <Button
+              key={option}
+              variant={dateFormat === option ? 'solid' : 'outline'}
+              onPress={() => setDateFormat(option)}
+            >
+              {controlLabel(option)}
+            </Button>
+          ))}
+        </View>
+        <Text style={body}>Type a date and press Done or leave the field to commit it.</Text>
       </View>
 
       <View style={{ gap: theme.space.sm }}>

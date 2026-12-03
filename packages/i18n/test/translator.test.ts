@@ -37,6 +37,7 @@ describe('createTranslator', () => {
 
     const esPicker = createTranslator('es', datePickerMessages.es, datePickerMessages.en);
     expect(esPicker.t('datePicker.action')).toBe('Elegir fecha');
+    expect(esPicker.t('datePicker.invalidDate')).toBe('Introduce una fecha válida.');
     expect(esPicker.t('datePicker.readOnly')).toBe('La selección de fecha es de solo lectura');
     expect(esPicker.t('datePicker.selectedDate', { date: '15 de mayo de 2024' })).toBe(
       'Fecha seleccionada: 15 de mayo de 2024'
@@ -47,6 +48,7 @@ describe('createTranslator', () => {
     const frPicker = createTranslator('fr', {}, datePickerMessages.en);
 
     expect(frPicker.t('datePicker.action')).toBe('Choose date');
+    expect(frPicker.t('datePicker.invalidDate')).toBe('Enter a valid date.');
     expect(frPicker.t('datePicker.required')).toBe('Required');
   });
 });

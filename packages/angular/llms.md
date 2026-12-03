@@ -709,17 +709,18 @@ export class ExampleComponent {
 ```
 ### `CosmDatePickerComponent` (`<cosm-date-picker>`)
 
-Selects one Gregorian date from a localized calendar anchored to a labeled read-only date field.
+Selects or accepts typed entry of one Gregorian date in a field with an anchored localized calendar.
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | string | Required | Accessible name for the read-only date field; the built-in calendar trigger has its own localized name. |
+| `label` | string | Required | Accessible name for the editable date field; the built-in calendar trigger has its own localized name. |
 | `labelHidden` | boolean | `false` | Visually hides the field label while retaining its accessible name; useful when surrounding context already supplies the visible label. |
 | `value` | string | — | Controlled selected Gregorian date in YYYY-MM-DD form; a bound value is controlled even when undefined, and a selection proposal waits for the owner to supply the accepted value. |
 | `defaultValue` | string | — | Initial autonomous selected Gregorian date in YYYY-MM-DD form; later updates do not reset selection. Web form reset restores it. |
 | `min` | string | — | Inclusive earliest selectable Gregorian date in YYYY-MM-DD form; malformed dates are rejected. |
 | `max` | string | — | Inclusive latest selectable Gregorian date in YYYY-MM-DD form; malformed dates and a value earlier than min are rejected. |
 | `locale` | string | — | BCP 47 display locale for the field date, calendar labels, week start and text direction; defaults to the environment locale. |
+| `dateFormat` | 'locale' \| 'dd-MM-yyyy' \| 'MM-dd-yyyy' \| 'yyyy-MM-dd' | `locale` | Finite display and manual-input format. `locale` uses the locale numeric Gregorian order; the canonical value remains YYYY-MM-DD. |
 | `variant` | 'outlined' \| 'filled' | `outlined` | Outlined or filled field treatment, matching Text Field. |
 | `size` | 'sm' \| 'md' \| 'lg' | `md` | Semantic field size matching Text Field; native controls retain at least 44-point touch targets. |
 | `helperText` | string | — | Optional supporting text associated with the date field. |
@@ -727,7 +728,7 @@ Selects one Gregorian date from a localized calendar anchored to a labeled read-
 | `invalid` | boolean | `false` | External invalid state when visible error text is supplied elsewhere, independent of browser constraints or consumer business validation. |
 | `required` | boolean | `false` | Exposes required semantics; on web, a selected date is required for native custom-element form validity. |
 | `disabled` | boolean | `false` | Disables the field, trigger and calendar interaction; on web, follows disabled fieldsets and excludes the value from form submission. |
-| `readOnly` | boolean | `false` | Prevents date selection while the field remains focusable and form-submittable on web; unlike disabled, it does not remove the value from submission. |
+| `readOnly` | boolean | `false` | Prevents text editing and date selection while the field remains focusable and form-submittable on web; unlike disabled, it does not remove the value from submission. |
 | `name` | string | — | Web form field name; React Native has no HTML form association or name-based submission. |
 
 Events: `(valueChange)` → `DatePickerChangeDetail`.

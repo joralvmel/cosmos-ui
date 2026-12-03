@@ -394,9 +394,9 @@ export const catalog: readonly CatalogEntry[] = [
     priority: 1,
     dependsOn: ['popover', 'calendar', 'text-field', 'icon'],
     pattern: apg('dialog-modal/examples/datepicker-dialog'),
-    status: 'in-progress',
+    status: 'stable',
     notes: [
-      'React and Angular browser integration is not yet verified; wrapper tests pass in happy-dom and Angular TestBed.',
+      'React and Angular wrapper browser mounts plus Expo Web interaction passed; Android/iOS device and manual screen-reader checks remain unverified (optional) in docs/design/date-picker.md.',
     ],
   }),
   entry({

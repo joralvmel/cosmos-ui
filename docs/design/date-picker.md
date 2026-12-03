@@ -2,7 +2,7 @@
 
 ## Purpose and approved scope
 
-Date Picker lets a user choose one Gregorian calendar date through a read-only date field and an
+Date Picker lets a user choose or type one Gregorian calendar date through an editable field and an
 anchored Cosmos calendar. The public value is a date-only `YYYY-MM-DD` string; it is not a timestamp
 and is never converted through UTC.
 
@@ -12,9 +12,10 @@ anchored. Add the internal `@joralvmel/cosmos-i18n` dependency to Elements and N
 Date Picker messages. Provide English and Spanish messages with English fallback; do not add an
 external dependency.
 
-The picker commits an enabled date immediately. It displays one month at a time and inherits
-Calendar's previous/next navigation and direct month/year selection. When no date is selected,
-Calendar may show today's month and mark today without selecting it.
+Calendar selection commits an enabled date immediately. Typed input commits on blur or Enter. It
+displays one month at a time and inherits Calendar's previous/next navigation and direct month/year
+selection. When no date is selected, Calendar may show today's month and mark today without
+selecting it.
 
 ## Public API and ownership
 
@@ -26,6 +27,7 @@ Calendar may show today's month and mark today without selecting it.
 | `defaultValue` | `YYYY-MM-DD \| undefined` | Initial autonomous selected date; later changes do not reset it. |
 | `min`, `max` | `YYYY-MM-DD \| undefined` | Inclusive earliest/latest selectable dates. |
 | `locale` | `string \| undefined` | BCP 47 display locale; defaults to the environment locale and controls date labels and week start. |
+| `dateFormat` | `locale \| dd-MM-yyyy \| MM-dd-yyyy \| yyyy-MM-dd`, `locale` | Finite field display and manual-entry format. `locale` uses numeric Gregorian order/digits from `locale`; canonical values remain `YYYY-MM-DD`. Arbitrary patterns are intentionally excluded. |
 | `variant` | `outlined \| filled`, `outlined` | Matches Text Field's visual treatment. |
 | `size` | `sm \| md \| lg`, `md` | Matches Text Field's semantic sizes. Native touch targets remain at least 44 points. |
 | `helperText` | `string \| undefined` | Supporting text associated with the field. |
@@ -33,13 +35,15 @@ Calendar may show today's month and mark today without selecting it.
 | `invalid` | `boolean`, `false` | External invalid state when visible error text is supplied elsewhere. |
 | `required` | `boolean`, `false` | Exposes required semantics and participates in web custom-element form validity. |
 | `disabled` | `boolean`, `false` | Disables the field, trigger and calendar interaction. |
-| `readOnly` | `boolean`, `false` | Prevents date selection while remaining focusable and form-submittable on web. |
+| `readOnly` | `boolean`, `false` | Prevents text editing and date selection while remaining focusable and form-submittable on web. |
 | `name` | `string \| undefined` | Web-only form field name; React Native has no HTML form association. |
 
 `change` proposes `{ value: string | undefined }`, with `cosm-change`, React `onChange`, Angular
-`valueChange`, and native `onValueChange`. Selecting a date always proposes a `YYYY-MM-DD` string;
-controlled web form reset may propose `undefined` to clear an absent `defaultValue`. Autonomous
-selection commits immediately; controlled selection waits for the owner to supply the accepted
+`valueChange`, and native `onValueChange`. Valid typed and calendar dates always propose a
+`YYYY-MM-DD` string; committing a cleared field proposes `undefined`. Invalid/incomplete text stays
+visible, marks the field invalid, and emits no event. A controlled web form reset may propose
+`undefined` to clear an absent `defaultValue`. Autonomous calendar selection commits immediately;
+typed input commits on blur or Enter. Controlled changes wait for the owner to supply the accepted
 value. Web form reset restores `defaultValue` for autonomous use and proposes it for controlled use.
 Angular provides `ControlValueAccessor`. Native has no HTML form submission or browser validation.
 
@@ -54,7 +58,7 @@ previous/next navigation labels continue to use locale-aware `Intl` behavior.
 | --- | --- | --- |
 | Root | `base` | Field, trigger and popup relationship. |
 | Label | `label` | Visible or visually hidden accessible field label. |
-| Read-only value | `input` | Localized display of the selected date. |
+| Editable value | `input` | Formatted display and manual-entry field. |
 | Calendar action | `trigger` | Built-in localized action that opens the calendar. |
 | Popup surface | `popup` | Non-modal surface anchored to the field. |
 | Calendar | `calendar` | Existing Cosmos Calendar with its date grid and navigation. |
@@ -111,14 +115,32 @@ built-in themes.
 - React and Angular wrapper inputs, events and forms work in real framework mounts. React Native
   supports touch selection and Android Back in the demo; demo controls exercise values, bounds,
   locale, variants and sizes.
+- Every explicit `dateFormat` round-trips valid dates; locale parsing accepts its numeric order and
+  digits, rejects impossible and incomplete dates without rollover, and bounds reject typed
+  out-of-range values. Typed commits occur on blur or Enter; clearing emits `{ value: undefined }`.
+
+## Runtime evidence
+
+- **React browser integration — passed:** the built `DatePicker` wrapper was mounted in Chromium
+  150 in the docs app's integrated browser. With `defaultValue="2024-05-15"` and
+  `dateFormat="dd-MM-yyyy"`, entering `16-05-2024` and blurring updated the canonical value to
+  `2024-05-16`; an `onChange`-triggered rerender retained `16-05-2024`.
+- **Angular browser integration — passed:** the built `CosmDatePickerComponent` was mounted in a
+  browser-compiled Angular host with `ReactiveFormsModule` (not TestBed). Entering
+  `16-05-2024` and blurring updated the `FormControl` and element to canonical `2024-05-16`.
+- The React/Angular browser run used built package artifacts and an in-memory browser host; it was
+  not a checked-in Playwright test. It reported no interaction-time component errors.
+- **React Native Web — passed:** the Expo Web Date Picker demo was exercised in a browser for typed
+  Enter commit, invalid input retention, and calendar selection.
+- **Android/iOS device interaction and manual screen-reader testing — not verified (optional).**
+  These checks do not block stable status under the repository readiness policy.
 
 ## Exclusions and deferred scope
 
-Typed date parsing, editable date text, custom trigger/day slots, arbitrary unavailable-date
-callbacks beyond `min`/`max`, ranges, time/time zones, non-Gregorian calendars, multi-month views,
-presets, week numbers, Apply/Cancel confirmation, a public open state, modal/sheet presentation,
-OS-specific date pickers and third-party runtime dependencies are excluded from this initial
-component.
+Custom trigger/day slots, arbitrary unavailable-date callbacks beyond `min`/`max`, ranges,
+time/time zones, non-Gregorian calendars, multi-month views, presets, week numbers, Apply/Cancel
+confirmation, a public open state, modal/sheet presentation, OS-specific date pickers, arbitrary
+date-format patterns and third-party runtime dependencies are excluded from this component.
 
 ## Research references
 

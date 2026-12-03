@@ -1,6 +1,6 @@
 ---
 title: Date Picker
-description: Elige una fecha en un calendario localizado anclado a un campo de solo lectura.
+description: Elige o escribe una fecha en un campo con un calendario localizado anclado.
 ---
 
 import ApiTable from '../../../../components/ApiTable.astro';
@@ -11,10 +11,11 @@ import StatusBadge from '../../../../components/StatusBadge.astro';
 
 <StatusBadge name="date-picker" />
 
-`<cosm-date-picker>` combina un campo de fecha etiquetado y de solo lectura con un calendario Cosmos
+`<cosm-date-picker>` combina un campo de fecha etiquetado y editable con un calendario Cosmos
 anclado y no modal. Úsalo cuando el calendario deba abrirse desde un campo; usa Calendar cuando la
 cuadrícula deba permanecer directamente en la página. El valor es una fecha gregoriana en formato
-`YYYY-MM-DD`, no una marca de tiempo.
+`YYYY-MM-DD`, no una marca de tiempo. `dateFormat` controla la visualización y el formato aceptado
+al escribir; nunca cambia el valor canónico.
 
 ## Playground
 
@@ -23,28 +24,43 @@ cuadrícula deba permanecer directamente en la página. El valor es una fecha gr
 ## Variantes
 
 El campo admite los tratamientos `outlined` y `filled`, y los tamaños semánticos `sm`, `md` y `lg`.
-El calendario muestra un mes cada vez e incluye sus selectores de mes/año y navegación anterior y
-siguiente. Los límites `min` y `max` son inclusivos. `locale` controla el formato, el inicio de
-semana y la dirección; el activador integrado y los mensajes del componente usan los textos
-compartidos en inglés/español, con alternativa en inglés.
+`dateFormat="locale"` es la opción predeterminada y usa el orden y los dígitos numéricos gregorianos
+de la configuración regional. Las demás opciones finitas son `dd-MM-yyyy`, `MM-dd-yyyy` y
+`yyyy-MM-dd`; no se aceptan patrones arbitrarios. Se pueden escribir fechas válidas y se confirman
+al salir del campo o al pulsar Enter. `min` y `max` son inclusivos. `locale` controla el inicio de
+semana, la dirección y la fecha localizada cuando `dateFormat="locale"`.
 
 <Preview>
   <cosm-date-picker
     label="Fecha de la cita"
     default-value="2024-06-15"
-    min="2024-06-01"
-    max="2024-06-30"
     locale="es-ES"
     variant="filled"
     size="md"
+    date-format="locale"
+  ></cosm-date-picker>
+</Preview>
+
+Los dos tratamientos y otro tamaño semántico se pueden comparar por separado:
+
+<Preview>
+  <cosm-date-picker
+    label="Fecha de factura"
+    default-value="2024-06-15"
+    date-format="dd-MM-yyyy"
+    variant="outlined"
+    size="lg"
   ></cosm-date-picker>
 </Preview>
 
 ## Estados
 
-La selección se confirma inmediatamente en el modo autónomo. Usa `defaultValue` para definir una
-fecha inicial autónoma o vincula `value` para que el consumidor conserve el control; la selección
-controlada emite una propuesta y espera a que el consumidor proporcione el valor aceptado.
+La selección del calendario se confirma inmediatamente en el modo autónomo. El texto se confirma
+al salir del campo o al pulsar Enter. El texto no válido o incompleto permanece visible, expone el
+estado no válido y no emite cambios. Al borrar y confirmar el campo, se emite
+`{ value: undefined }`. Usa `defaultValue` para definir una fecha autónoma inicial o vincula
+`value` para que el consumidor conserve el control; los cambios controlados emiten una propuesta y
+esperan a que el consumidor proporcione el valor aceptado.
 
 ```tsx
 import { useState } from 'react';
@@ -62,17 +78,51 @@ function FechaDeLaCita() {
 }
 ```
 
-`required`, `disabled`, `readOnly`, `invalid`, `helperText` y `errorText` siguen la semántica de
-Text Field. En web, el campo de solo lectura conserva el foco y el valor del formulario, pero no
-permite seleccionar fechas. Al restablecer un formulario, el modo autónomo recupera `defaultValue`.
-En modo controlado, se propone ese valor o, si no hay valor predeterminado, `{ value: undefined }`
-para que el consumidor pueda borrar la fecha.
+Estado obligatorio:
+
+<Preview>
+  <cosm-date-picker label="Fecha de entrega" required></cosm-date-picker>
+</Preview>
+
+Estado deshabilitado:
+
+<Preview>
+  <cosm-date-picker label="Fecha archivada" default-value="2024-06-15" disabled></cosm-date-picker>
+</Preview>
+
+Estado de solo lectura (conserva el foco y el valor del formulario web, pero no permite editar ni seleccionar):
+
+<Preview>
+  <cosm-date-picker label="Fecha de publicación" default-value="2024-06-15" read-only></cosm-date-picker>
+</Preview>
+
+Estado no válido externo:
+
+<Preview>
+  <cosm-date-picker
+    label="Fecha solicitada"
+    default-value="2024-06-15"
+    invalid
+    error-text="Elige una fecha del periodo de servicio activo."
+  ></cosm-date-picker>
+</Preview>
+
+Para ver el foco, pulsa Tab hasta el campo; usa el mismo tratamiento de foco que Text Field.
+Activa el botón del calendario para ver el estado abierto o coloca el puntero sobre el campo. Escribe
+un valor incompleto como `15-` y sal del campo para ver el estado no válido. Estos estados son
+interactivos y no ejemplos visuales forzados permanentemente.
+
+Al restablecer un formulario web, el modo autónomo recupera `defaultValue`. En modo controlado, se
+propone ese valor o, si no hay valor predeterminado, `{ value: undefined }` para que el consumidor
+pueda borrar la fecha. `required`, `disabled`, `readOnly`, `invalid`, `helperText` y `errorText`
+siguen la semántica de Text Field; React Native no ofrece asociación con formularios web ni
+validación del navegador.
 
 ## Accesibilidad
 
 - Proporciona un `label` no vacío; `labelHidden` lo oculta visualmente, pero conserva el nombre
   accesible.
-- El campo es de solo lectura y el activador integrado tiene un nombre accesible localizado. Abrir
+- El campo editable y el activador integrado tienen nombres accesibles; el nombre del activador está localizado. Abrir
   el Popover anclado no mueve ni atrapa el foco y no declara semántica modal/de diálogo.
 - En web, Calendar conserva el foco administrado y la navegación por teclado de su cuadrícula.
   Escape y el clic exterior cierran el Popover según su comportamiento establecido.

@@ -31,6 +31,7 @@ type DatePickerElement = CosmDatePicker &
     | 'min'
     | 'max'
     | 'locale'
+    | 'dateFormat'
     | 'variant'
     | 'size'
     | 'helperText'
@@ -99,6 +100,9 @@ export class CosmDatePickerComponent implements ControlValueAccessor, OnChanges 
   }
   @Input() set locale(value: Props['locale']) {
     this.#datePicker.locale = value;
+  }
+  @Input() set dateFormat(value: Props['dateFormat']) {
+    this.#datePicker.dateFormat = value ?? 'locale';
   }
   @Input() set variant(value: Props['variant']) {
     this.#datePicker.variant = value ?? 'outlined';

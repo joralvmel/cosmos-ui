@@ -621,6 +621,56 @@ describe('Playground', () => {
     expect(controller.code('html')).toContain('element.value = "2024-06-15";');
   });
 
+  it('uses Date Picker controls for bounds and validates them without nested playgrounds', async () => {
+    const root = document.createElement('div');
+    const target = document.createElement('cosm-date-picker');
+    target.dataset.playgroundTarget = '';
+    root.append(target);
+    document.body.append(root);
+    const controller = initPlayground(root, {
+      contract: datePickerContract,
+      content: '',
+      labels,
+      themes: [],
+      storage: { getItem: () => null, setItem: () => {} },
+    });
+    const bounds = [
+      ...root.querySelectorAll<HTMLElementTagNameMap['cosm-date-picker']>(
+        'cosm-date-picker[data-prop="min"], cosm-date-picker[data-prop="max"]'
+      ),
+    ];
+    const minControl = bounds.find(control => control.dataset.prop === 'min');
+    const maxControl = bounds.find(control => control.dataset.prop === 'max');
+    const formatControl = root.querySelector<HTMLElementTagNameMap['cosm-select']>(
+      'cosm-select[data-prop="dateFormat"]'
+    );
+
+    expect(bounds).toHaveLength(2);
+    expect(root.querySelector('input[data-prop="min"], input[data-prop="max"]')).toBeNull();
+    expect(root.querySelector('[data-playground]')).toBeNull();
+    expect(formatControl?.items.map(option => option.value)).toEqual([
+      'locale',
+      'dd-MM-yyyy',
+      'MM-dd-yyyy',
+      'yyyy-MM-dd',
+    ]);
+
+    if (!minControl || !maxControl || !formatControl)
+      throw new Error('Missing Date Picker controls.');
+    controller.set('dateFormat', 'dd-MM-yyyy');
+    expect(target.dateFormat).toBe('dd-MM-yyyy');
+    expect(minControl.dateFormat).toBe('dd-MM-yyyy');
+    expect(maxControl.dateFormat).toBe('dd-MM-yyyy');
+
+    minControl.dispatchEvent(
+      new CustomEvent('cosm-change', { detail: { value: '2024-06-01' }, bubbles: true })
+    );
+    expect(target.min).toBe('2024-06-01');
+    controller.set('max', '2024-05-31');
+    expect(target.max).toBeUndefined();
+    expect(root.querySelector('[role="status"]')?.textContent).toContain('earliest date');
+  });
+
   it('switches radio presets without stale selections and keeps the preview size', async () => {
     const root = document.createElement('div');
     const target = document.createElement('cosm-radio-group');

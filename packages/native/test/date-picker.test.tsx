@@ -2,7 +2,7 @@ import {
   type DatePickerChangeDetail,
   datePickerContract,
   datePickerScenariosFor,
-  formatCalendarDate,
+  formatDatePickerValue,
   propNames,
 } from '@joralvmel/cosmos-core';
 import { defaultThemeName, getNativeTheme } from '@joralvmel/cosmos-tokens/native';
@@ -40,6 +40,23 @@ function target(id: string) {
 async function openCalendar() {
   if (container?.querySelector('[data-testid="subject-popup"]')) return;
   await act(async () => target('subject-trigger').click());
+}
+
+async function changeInput(value: string) {
+  const input = target('subject-input') as HTMLInputElement;
+  await act(async () => {
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  return input;
+}
+
+async function submitInput() {
+  await act(async () => {
+    target('subject-input').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
+    );
+  });
 }
 
 afterEach(async () => {
@@ -118,7 +135,13 @@ describe('DatePicker (native): shared scenarios', () => {
         scenario.expected.changes
       );
       if (scenario.expected.value) {
-        expect(trigger.textContent).toContain(formatCalendarDate(scenario.expected.value, locale));
+        expect((target('subject-input') as HTMLInputElement).value).toBe(
+          formatDatePickerValue(
+            scenario.expected.value,
+            scenario.props.dateFormat ?? 'locale',
+            locale
+          )
+        );
       }
       if (scenario.expected.invalid)
         expect(trigger.getAttribute('aria-description')).toContain(
@@ -167,9 +190,13 @@ describe('DatePicker (native)', () => {
     const style = JSON.parse(trigger.getAttribute('data-style') ?? '{}') as Record<string, unknown>;
     const theme = getNativeTheme(defaultThemeName, 'dark');
 
+    const fieldStyle = JSON.parse(
+      target('subject-field').getAttribute('data-style') ?? '{}'
+    ) as Record<string, unknown>;
     expect(style.minHeight).toBe(44);
-    expect(style.backgroundColor).toBe(theme.colors['surface-raised']);
-    expect(style.borderColor).toBe(theme.colors.danger);
+    expect(fieldStyle.minHeight).toBe(44);
+    expect(fieldStyle.backgroundColor).toBe(theme.colors['surface-raised']);
+    expect(fieldStyle.borderColor).toBe(theme.colors.danger);
     expect(trigger.getAttribute('aria-label')).toBe('Appointment, Elegir fecha');
     expect(trigger.getAttribute('aria-description')).toContain('Obligatorio');
     expect(trigger.getAttribute('aria-description')).toContain('Date required.');
@@ -184,11 +211,11 @@ describe('DatePicker (native)', () => {
       </PopoverProvider>
     );
     const subject = await render(renderPicker('2024-05-15'));
-    expect(target('subject-trigger').textContent).toContain('May 15, 2024');
+    expect((target('subject-input') as HTMLInputElement).value).toBe('5/15/2024');
 
     await act(async () => root?.render(renderPicker('2024-05-20')));
-    expect(subject?.querySelector('[data-testid="subject-trigger"]')?.textContent).toContain(
-      'May 15, 2024'
+    expect(subject?.querySelector<HTMLInputElement>('[data-testid="subject-input"]')?.value).toBe(
+      '5/15/2024'
     );
   });
 
@@ -215,7 +242,7 @@ describe('DatePicker (native)', () => {
     await act(async () => enabledDay.click());
 
     expect(onValueChange.mock.calls[0]?.[0].value).toBe(proposedDate);
-    expect(target('subject-trigger').textContent).toContain('Choose date');
+    expect((target('subject-input') as HTMLInputElement).value).toBe('');
     await openCalendar();
     const proposedDay = target(`subject-calendar-day-${proposedDate}`);
     expect(proposedDay.getAttribute('aria-selected')).not.toBe('true');
@@ -231,10 +258,11 @@ describe('DatePicker (native)', () => {
     const trigger = target('subject-trigger') as HTMLButtonElement;
     expect(trigger.disabled).toBe(false);
     expect(trigger.getAttribute('aria-description')).toContain('read only');
+    expect((target('subject-input') as HTMLInputElement).readOnly).toBe(true);
     await openCalendar();
     expect(target('subject-calendar-day-2024-05-16').getAttribute('aria-disabled')).toBe('true');
     await act(async () => target('subject-calendar-day-2024-05-16').click());
-    expect(trigger.textContent).toContain('May 15, 2024');
+    expect((target('subject-input') as HTMLInputElement).value).toBe('5/15/2024');
   });
 
   it('uses the anchored Popover Android Back behavior to dismiss the calendar', async () => {
@@ -260,5 +288,117 @@ describe('DatePicker (native)', () => {
       </PopoverProvider>
     );
     expect(target('subject-trigger').getAttribute('aria-label')).toBe('Appointment, Choose date');
+  });
+
+  it('formats the value and proposes a valid typed date on Enter without taking controlled ownership', async () => {
+    const onValueChange = vi.fn<(detail: DatePickerChangeDetail) => void>();
+    await render(
+      <PopoverProvider>
+        <DatePicker
+          label="Appointment"
+          value="2024-05-15"
+          dateFormat="dd-MM-yyyy"
+          onValueChange={onValueChange}
+          testID="subject"
+        />
+      </PopoverProvider>
+    );
+    expect((target('subject-input') as HTMLInputElement).value).toBe('15-05-2024');
+
+    await changeInput('16-05-2024');
+    await submitInput();
+
+    expect(onValueChange).toHaveBeenCalledWith({ value: '2024-05-16' });
+    expect((target('subject-input') as HTMLInputElement).value).toBe('16-05-2024');
+    await act(async () =>
+      root?.render(
+        <PopoverProvider>
+          <DatePicker
+            label="Appointment"
+            value="2024-05-16"
+            dateFormat="dd-MM-yyyy"
+            onValueChange={onValueChange}
+            testID="subject"
+          />
+        </PopoverProvider>
+      )
+    );
+    expect((target('subject-input') as HTMLInputElement).value).toBe('16-05-2024');
+  });
+
+  it('keeps incomplete, invalid and out-of-bounds typed dates without emitting', async () => {
+    const onValueChange = vi.fn<(detail: DatePickerChangeDetail) => void>();
+    await render(
+      <PopoverProvider>
+        <DatePicker
+          label="Appointment"
+          defaultValue="2024-05-15"
+          min="2024-05-10"
+          max="2024-05-20"
+          dateFormat="yyyy-MM-dd"
+          onValueChange={onValueChange}
+          testID="subject"
+        />
+      </PopoverProvider>
+    );
+
+    await changeInput('2024-05-');
+    await submitInput();
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(target('subject-input').getAttribute('aria-invalid')).toBe('true');
+    expect(target('subject').textContent).toContain('Enter a valid date.');
+
+    await changeInput('2024-05-09');
+    await submitInput();
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(target('subject-input').getAttribute('aria-invalid')).toBe('true');
+  });
+
+  it('commits a valid typed date on blur', async () => {
+    const onValueChange = vi.fn<(detail: DatePickerChangeDetail) => void>();
+    await render(
+      <PopoverProvider>
+        <DatePicker
+          label="Appointment"
+          dateFormat="yyyy-MM-dd"
+          onValueChange={onValueChange}
+          testID="subject"
+        />
+      </PopoverProvider>
+    );
+    const input = await changeInput('2024-05-16');
+    await act(async () => {
+      input.focus();
+      input.blur();
+    });
+
+    expect(onValueChange).toHaveBeenCalledWith({ value: '2024-05-16' });
+    expect((target('subject-input') as HTMLInputElement).value).toBe('2024-05-16');
+  });
+
+  it('commits clearing as undefined on blur and exposes required validation', async () => {
+    const onValueChange = vi.fn<(detail: DatePickerChangeDetail) => void>();
+    await render(
+      <PopoverProvider>
+        <DatePicker
+          label="Appointment"
+          defaultValue="2024-05-15"
+          required
+          dateFormat="yyyy-MM-dd"
+          onValueChange={onValueChange}
+          testID="subject"
+        />
+      </PopoverProvider>
+    );
+    const input = await changeInput('');
+    await act(async () => {
+      input.focus();
+      input.blur();
+    });
+
+    expect(onValueChange).toHaveBeenCalledWith({ value: undefined });
+    expect((target('subject-input') as HTMLInputElement).value).toBe('');
+    expect(target('subject').textContent).toContain('Required');
+    expect(target('subject-input').getAttribute('aria-invalid')).toBe('true');
   });
 });

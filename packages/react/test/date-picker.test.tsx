@@ -3,7 +3,7 @@ import {
   datePickerContract,
   datePickerScenariosFor,
   eventNames,
-  formatCalendarDate,
+  formatDatePickerValue,
   propNames,
 } from '@joralvmel/cosmos-core';
 import type { CosmDatePicker } from '@joralvmel/cosmos-elements/date-picker';
@@ -147,6 +147,7 @@ function elementProps(element: CosmDatePicker): DatePickerProps {
     min: element.min,
     max: element.max,
     locale: element.locale,
+    dateFormat: element.dateFormat,
     variant: element.variant,
     size: element.size,
     helperText: element.helperText,
@@ -183,6 +184,7 @@ describe('DatePicker: shared scenarios', () => {
       }
 
       expect(element.value).toBe(scenario.expected.value);
+      expect(element.dateFormat).toBe(scenario.expected.dateFormat ?? 'locale');
       expect(onChange.mock.calls.map(([event]) => event.detail.value)).toEqual(
         scenario.expected.changes
       );
@@ -195,7 +197,11 @@ describe('DatePicker: shared scenarios', () => {
           ?.querySelector('cosm-text-field')
           ?.shadowRoot?.querySelector<HTMLInputElement>('input');
         expect(input?.value).toBe(
-          formatCalendarDate(scenario.expected.value, scenario.props.locale ?? 'en-US')
+          formatDatePickerValue(
+            scenario.expected.value,
+            scenario.props.dateFormat,
+            scenario.props.locale
+          )
         );
       }
     });
@@ -257,5 +263,48 @@ describe('DatePicker', () => {
     await act(async () => element.formResetCallback());
     expect(onChange.mock.calls.at(-1)?.[0].detail.value).toBeUndefined();
     expect(element.value).toBeUndefined();
+  });
+
+  it('forwards dateFormat and commits an entered canonical date through the React event', async () => {
+    const onChange = vi.fn<(event: CustomEvent<DatePickerChangeDetail>) => void>();
+    const element = await render({
+      dateFormat: 'dd-MM-yyyy',
+      defaultValue: '2024-05-15',
+      onChange,
+    });
+    const input = element.shadowRoot
+      ?.querySelector('cosm-text-field')
+      ?.shadowRoot?.querySelector<HTMLInputElement>('input');
+    if (!input) throw new Error('Date Picker input was not rendered.');
+
+    expect(input.value).toBe('15-05-2024');
+    input.value = '16-05-2024';
+    await act(async () => input.dispatchEvent(new Event('input', { bubbles: true })));
+    await act(async () =>
+      input.dispatchEvent(new FocusEvent('focusout', { bubbles: true, composed: true }))
+    );
+    await settle(element);
+
+    expect(element.value).toBe('2024-05-16');
+    expect(onChange.mock.calls.at(-1)?.[0].detail).toEqual({ value: '2024-05-16' });
+
+    await act(async () =>
+      root?.render(
+        <fieldset disabled={false}>
+          <DatePicker
+            label="Date"
+            dateFormat="dd-MM-yyyy"
+            defaultValue="2024-05-15"
+            onChange={onChange}
+          />
+        </fieldset>
+      )
+    );
+    await settle(element);
+    const updatedInput = element.shadowRoot
+      ?.querySelector('cosm-text-field')
+      ?.shadowRoot?.querySelector<HTMLInputElement>('input');
+    expect(element.value).toBe('2024-05-16');
+    expect(updatedInput?.value).toBe('16-05-2024');
   });
 });

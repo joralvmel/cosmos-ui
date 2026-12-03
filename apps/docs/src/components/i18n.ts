@@ -87,6 +87,10 @@ const strings = {
       textareaInvalid:
         'Use a non-empty label, positive row count and nonnegative whole maximum length.',
       datePickerLabel: 'Appointment date',
+      datePickerFormatLabel: 'Date format',
+      datePickerMinLabel: 'Earliest date',
+      datePickerMaxLabel: 'Latest date',
+      datePickerInvalidRange: 'The earliest date must not be later than the latest date.',
       switchLabel: 'Enable notifications',
       switchInvalid: 'Use a non-empty label and a semantic size.',
       listboxLabel: 'Choose produce',
@@ -287,6 +291,10 @@ const strings = {
       textareaInvalid:
         'Usa una etiqueta no vacía, un número positivo de filas y una longitud máxima entera no negativa.',
       datePickerLabel: 'Fecha de la cita',
+      datePickerFormatLabel: 'Formato de fecha',
+      datePickerMinLabel: 'Fecha mínima',
+      datePickerMaxLabel: 'Fecha máxima',
+      datePickerInvalidRange: 'La fecha mínima no puede ser posterior a la fecha máxima.',
       switchLabel: 'Activar notificaciones',
       switchInvalid: 'Usa una etiqueta no vacía y un tamaño semántico.',
       listboxLabel: 'Elige productos',

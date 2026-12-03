@@ -3,9 +3,11 @@ import {
   type ContractProps,
   type DatePickerChangeDetail,
   datePickerContract,
-  formatCalendarDate,
+  formatDatePickerValue,
   getCalendarLocaleInfo,
+  isCalendarDateSelectable,
   parseCalendarDate,
+  parseDatePickerInput,
   validateCalendarBounds,
 } from '@joralvmel/cosmos-core';
 import { createTranslator, datePickerMessages, type Translator } from '@joralvmel/cosmos-i18n';
@@ -25,7 +27,6 @@ const styles = css`
   :host {
     --_height: var(--cosm-control-md, 2.5rem);
     --_font-size: var(--cosm-text-sm, 0.875rem);
-    --_label-offset: calc(var(--cosm-text-sm, 0.875rem) + var(--cosm-space-xs, 0.25rem));
     display: inline-block;
     inline-size: 20ch;
     min-inline-size: 0;
@@ -76,12 +77,30 @@ const styles = css`
   .popover {
     position: absolute;
     inset-inline-end: var(--cosm-space-2xs, 0.125rem);
-    top: calc(var(--_label-offset) + var(--_height) / 2);
+    top: calc(1.2em + var(--cosm-space-xs, 0.25rem) + var(--_height) / 2);
     z-index: 1;
     transform: translateY(-50%);
+    font-size: var(--cosm-text-sm, 0.875rem);
   }
   :host([label-hidden]) .popover {
     top: calc(var(--_height) / 2);
+  }
+  cosm-text-field::part(label) {
+    line-height: 1.2;
+  }
+  :host(:not([disabled]))
+    .base:not([data-invalid]):not([aria-disabled='true']):hover
+    cosm-text-field::part(control) {
+    border-color: var(--cosm-primary, oklch(0.55 0.2 268));
+  }
+  :host(:not([disabled]))
+    .base:not([data-invalid]):not([aria-disabled='true']):focus-within
+    cosm-text-field::part(control),
+  :host(:not([disabled]))
+    .base:not([data-invalid]):not([aria-disabled='true']):has(cosm-popover[open])
+    cosm-text-field::part(control) {
+    border-color: var(--cosm-date-picker-focus, var(--cosm-focus-ring, oklch(0.55 0.2 268)));
+    background: var(--cosm-primary-subtle, oklch(0.94 0.024 268));
   }
   .trigger {
     display: inline-grid;
@@ -128,19 +147,20 @@ const styles = css`
 `;
 
 /**
- * Labeled, read-only date value with an anchored, non-modal localized Cosmos calendar.
+ * Labeled, editable date field with an anchored, non-modal localized Cosmos calendar.
  *
  * @tag cosm-date-picker
  * @slot - No content slot; use `label`, `helperText` and `errorText`.
  * @csspart base - Date field, trigger and popup relationship.
  * @csspart label - Visible or visually hidden field label.
- * @csspart input - Read-only localized date value.
+ * @csspart input - Editable localized date value.
  * @csspart trigger - Built-in localized calendar action.
  * @csspart popup - Non-modal anchored calendar surface.
  * @csspart calendar - Existing Cosmos Calendar.
  * @csspart helper-text - Supporting text associated with the field.
  * @csspart error-text - Error description associated with the field.
- * @fires {CustomEvent<DatePickerChangeDetail>} cosm-change - Proposes a date selection or reset value.
+ * @fires {CustomEvent<DatePickerChangeDetail>} cosm-change - Proposes a typed or calendar-selected
+ * date, a clearing request, or form-reset value.
  * @cssprop --cosm-date-picker-background - Date field background.
  * @cssprop --cosm-date-picker-color - Date field text color.
  * @cssprop --cosm-date-picker-border - Date field boundary color.
@@ -161,6 +181,7 @@ export class CosmDatePicker extends CosmElement {
     min: {},
     max: {},
     locale: {},
+    dateFormat: { attribute: 'date-format' },
     variant: { reflect: true },
     size: { reflect: true },
     helperText: { attribute: 'helper-text' },
@@ -180,6 +201,7 @@ export class CosmDatePicker extends CosmElement {
   declare min: Props['min'];
   declare max: Props['max'];
   declare locale: Props['locale'];
+  declare dateFormat: Props['dateFormat'];
   declare variant: Props['variant'];
   declare size: Props['size'];
   declare helperText: Props['helperText'];
@@ -199,6 +221,9 @@ export class CosmDatePicker extends CosmElement {
   #initialized = false;
   #edited = false;
   #showNativeError = false;
+  #draft: string | undefined;
+  #draftInvalid = false;
+  #resizeObserver: ResizeObserver | undefined;
 
   constructor() {
     super();
@@ -209,6 +234,7 @@ export class CosmDatePicker extends CosmElement {
     this.min = undefined;
     this.max = undefined;
     this.locale = undefined;
+    this.dateFormat = props.dateFormat.default;
     this.variant = props.variant.default;
     this.size = props.size.default;
     this.helperText = '';
@@ -226,10 +252,15 @@ export class CosmDatePicker extends CosmElement {
   override connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('invalid', this.#onInvalid);
+    if (typeof ResizeObserver === 'function') {
+      this.#resizeObserver = new ResizeObserver(() => this.#positionPopover());
+    }
   }
 
   override disconnectedCallback(): void {
     this.removeEventListener('invalid', this.#onInvalid);
+    this.#resizeObserver?.disconnect();
+    this.#resizeObserver = undefined;
     super.disconnectedCallback();
   }
 
@@ -276,6 +307,8 @@ export class CosmDatePicker extends CosmElement {
   formResetCallback(): void {
     this.#showNativeError = false;
     this.#edited = false;
+    this.#draft = undefined;
+    this.#draftInvalid = false;
     this.#popover()?.requestClose();
     if (this.valueControlled) {
       this.emit<DatePickerChangeDetail>('cosm-change', { value: this.defaultValue });
@@ -290,6 +323,8 @@ export class CosmDatePicker extends CosmElement {
     const value = state || undefined;
     if (value !== undefined) parseCalendarDate(value);
     this.#showNativeError = false;
+    this.#draft = undefined;
+    this.#draftInvalid = false;
     if (this.valueControlled) {
       this.emit<DatePickerChangeDetail>('cosm-change', { value });
       return;
@@ -307,6 +342,16 @@ export class CosmDatePicker extends CosmElement {
     }
     if (this.size !== 'sm' && this.size !== 'md' && this.size !== 'lg') {
       throw new TypeError('Date Picker size must be sm, md or lg.');
+    }
+    if (
+      this.dateFormat !== 'locale' &&
+      this.dateFormat !== 'dd-MM-yyyy' &&
+      this.dateFormat !== 'MM-dd-yyyy' &&
+      this.dateFormat !== 'yyyy-MM-dd'
+    ) {
+      throw new TypeError(
+        'Date Picker dateFormat must be locale, dd-MM-yyyy, MM-dd-yyyy or yyyy-MM-dd.'
+      );
     }
     for (const [name, value] of [
       ['labelHidden', this.labelHidden],
@@ -329,6 +374,19 @@ export class CosmDatePicker extends CosmElement {
     if (this.defaultValue !== undefined) parseCalendarDate(this.defaultValue);
     if (this.value !== undefined) parseCalendarDate(this.value);
 
+    if (changed.has('value')) {
+      this.#draft = undefined;
+      this.#draftInvalid = false;
+    } else if (
+      this.#draft !== undefined &&
+      (changed.has('dateFormat') ||
+        changed.has('locale') ||
+        changed.has('min') ||
+        changed.has('max'))
+    ) {
+      this.#draftInvalid = this.#parseDraft().status === 'invalid';
+    }
+
     if (!this.#initialized) {
       this.#initialized = true;
       if (!this.valueControlled) this.#setValue(this.defaultValue);
@@ -341,6 +399,9 @@ export class CosmDatePicker extends CosmElement {
 
   protected override updated(): void {
     this.#syncFormState();
+    const textField = this.#textField();
+    if (textField && this.#resizeObserver) this.#resizeObserver.observe(textField);
+    this.#positionPopover();
   }
 
   #setValue(value: Props['value']): void {
@@ -352,6 +413,9 @@ export class CosmDatePicker extends CosmElement {
 
   #trigger = (): HTMLButtonElement | null =>
     this.renderRoot.querySelector<HTMLButtonElement>('[part="trigger"]');
+
+  #textField = (): HTMLElementTagNameMap['cosm-text-field'] | null =>
+    this.renderRoot.querySelector<HTMLElementTagNameMap['cosm-text-field']>('cosm-text-field');
 
   #popover = (): HTMLElementTagNameMap['cosm-popover'] | null =>
     this.renderRoot.querySelector<HTMLElementTagNameMap['cosm-popover']>('cosm-popover');
@@ -373,7 +437,19 @@ export class CosmDatePicker extends CosmElement {
     const disabled = this.#formIsDisabled();
     const value = this.value ?? '';
     this.#internals.setFormValue(disabled ? null : value, value);
-    if (disabled || !this.required || value) {
+    if (disabled) {
+      this.#internals.setValidity({});
+      return;
+    }
+    if (this.#draftInvalid) {
+      const message =
+        (this.errorText ?? '').trim() || this.#translator().t('datePicker.invalidDate');
+      const anchor = this.#textField() ?? this.#trigger();
+      if (anchor) this.#internals.setValidity({ badInput: true }, message, anchor);
+      else this.#internals.setValidity({ badInput: true }, message);
+      return;
+    }
+    if (!this.required || value) {
       this.#internals.setValidity({});
       return;
     }
@@ -392,7 +468,13 @@ export class CosmDatePicker extends CosmElement {
     event.stopPropagation();
     if (this.#formIsDisabled() || this.readOnly) return;
     const value = event.detail.value;
-    if (this.value === value) return;
+    const hadDraft = this.#draft !== undefined;
+    this.#draft = undefined;
+    this.#draftInvalid = false;
+    if (this.value === value) {
+      if (hadDraft) this.requestUpdate();
+      return;
+    }
     this.#showNativeError = false;
     if (!this.valueControlled) {
       this.#edited = true;
@@ -402,6 +484,81 @@ export class CosmDatePicker extends CosmElement {
     this.emit<DatePickerChangeDetail>('cosm-change', { value });
     this.#popover()?.requestClose();
   };
+
+  #parseDraft() {
+    const parsed = parseDatePickerInput(this.#draft ?? '', this.dateFormat, this.#locale());
+    if (parsed.status === 'valid' && !isCalendarDateSelectable(parsed.value, this.min, this.max)) {
+      return { status: 'invalid' } as const;
+    }
+    return parsed;
+  }
+
+  #locale(): string {
+    return getCalendarLocaleInfo(this.locale).locale;
+  }
+
+  #onTextChange = (event: CustomEvent<{ value: string }>): void => {
+    event.stopPropagation();
+    if (this.#formIsDisabled() || this.readOnly) return;
+    this.#draft = event.detail.value;
+    this.#showNativeError = false;
+    this.#draftInvalid = this.#parseDraft().status === 'invalid';
+    const textField = this.#textField();
+    if (textField) {
+      textField.valueControlled = true;
+      textField.value = this.#draft;
+    }
+    this.requestUpdate();
+  };
+
+  #commitDraft(): void {
+    if (this.#draft === undefined || this.#formIsDisabled() || this.readOnly) return;
+    const parsed = this.#parseDraft();
+    if (parsed.status === 'invalid') {
+      this.#draftInvalid = true;
+      this.requestUpdate();
+      this.#syncFormState();
+      return;
+    }
+    this.#edited = true;
+    this.#draftInvalid = false;
+    this.#showNativeError = parsed.status === 'empty';
+    const value = parsed.status === 'valid' ? parsed.value : undefined;
+    if (value === this.value && parsed.status !== 'empty') {
+      this.#draft = undefined;
+      this.requestUpdate();
+      this.#syncFormState();
+      return;
+    }
+    if (!this.valueControlled) {
+      this.#setValue(value);
+      this.#draft = undefined;
+    }
+    this.requestUpdate();
+    this.#syncFormState();
+    this.emit<DatePickerChangeDetail>('cosm-change', { value });
+  }
+
+  #onTextSubmit = (event: CustomEvent): void => {
+    event.stopPropagation();
+    this.#commitDraft();
+  };
+
+  #onFocusOut = (): void => {
+    this.#commitDraft();
+  };
+
+  #positionPopover(): void {
+    const textField = this.#textField();
+    const control = textField?.shadowRoot?.querySelector<HTMLElement>('[part="control"]');
+    const base = this.renderRoot.querySelector<HTMLElement>('[part="base"]');
+    const popover = this.#popover();
+    if (!control || !base || !popover) return;
+    const rect = control.getBoundingClientRect();
+    if (!rect.height) return;
+    const top = rect.top - base.getBoundingClientRect().top + rect.height / 2;
+    popover.style.top = `${top}px`;
+  }
 
   #onCalendarClick = (event: MouseEvent): void => {
     const selectedDay = event
@@ -420,11 +577,15 @@ export class CosmDatePicker extends CosmElement {
     const localeInfo = getCalendarLocaleInfo(this.locale);
     const translator = this.#translator();
     const value = this.value;
-    const displayedValue = value ? formatCalendarDate(value, localeInfo.locale) : '';
+    const displayedValue =
+      this.#draft ??
+      (value ? formatDatePickerValue(value, this.dateFormat, localeInfo.locale) : '');
+    const typedError = this.#draftInvalid ? translator.t('datePicker.invalidDate') : '';
     const shownError =
       (this.errorText ?? '').trim() ||
+      typedError ||
       (this.#showNativeError && this.required && !value ? translator.t('datePicker.required') : '');
-    const invalid = this.invalid || Boolean(shownError);
+    const invalid = this.invalid || this.#draftInvalid || Boolean(shownError);
     const disabled = this.#formIsDisabled();
     const triggerDescription = [
       value ? translator.t('datePicker.selectedDate', { date: displayedValue }) : undefined,
@@ -443,6 +604,8 @@ export class CosmDatePicker extends CosmElement {
       dir=${localeInfo.direction}
       aria-disabled=${disabled ? 'true' : 'false'}
       aria-readonly=${this.readOnly ? 'true' : 'false'}
+      data-entry-invalid=${this.#draftInvalid ? 'true' : nothing}
+      data-invalid=${invalid ? 'true' : nothing}
     >
       <cosm-text-field
         exportparts="label,input,helper-text,error-text"
@@ -456,7 +619,11 @@ export class CosmDatePicker extends CosmElement {
         .invalid=${invalid}
         .required=${this.required}
         .disabled=${disabled}
-        .readOnly=${true}
+        .readOnly=${this.readOnly}
+        .valueControlled=${true}
+        @cosm-change=${this.#onTextChange}
+        @cosm-submit=${this.#onTextSubmit}
+        @focusout=${this.#onFocusOut}
       ></cosm-text-field>
       <cosm-popover
         class="popover"

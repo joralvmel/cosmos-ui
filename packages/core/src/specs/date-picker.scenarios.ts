@@ -20,6 +20,7 @@ export interface DatePickerScenario {
     min?: string;
     max?: string;
     locale?: string;
+    dateFormat?: 'locale' | 'dd-MM-yyyy' | 'MM-dd-yyyy' | 'yyyy-MM-dd';
     variant?: 'outlined' | 'filled';
     size?: 'sm' | 'md' | 'lg';
     helperText?: string;
@@ -53,6 +54,7 @@ export interface DatePickerScenario {
     formValue?: string | null;
     /** Locale metadata relevant to localized labels and calendar layout. */
     locale?: string;
+    dateFormat?: 'locale' | 'dd-MM-yyyy' | 'MM-dd-yyyy' | 'yyyy-MM-dd';
     firstDay?: number;
     direction?: 'ltr' | 'rtl';
     variant?: 'outlined' | 'filled';
@@ -104,6 +106,21 @@ export const datePickerScenarios: readonly DatePickerScenario[] = [
       activeDate: '2024-05-15',
       today: '2024-05-15',
       ...commonExpected,
+    },
+  },
+  {
+    name: 'dateFormat is finite and defaults to locale display',
+    props: { label: 'Date', defaultValue: '2024-05-15', dateFormat: 'locale', locale: 'en-GB' },
+    today: '2024-05-01',
+    actions: [],
+    expected: {
+      value: '2024-05-15',
+      changes: [],
+      month: '2024-05-01',
+      activeDate: '2024-05-15',
+      today: '2024-05-01',
+      ...commonExpected,
+      dateFormat: 'locale',
     },
   },
   {

@@ -26,6 +26,7 @@ type TestDatePickerElement = CosmDatePicker &
       [min]="min"
       [max]="max"
       [locale]="locale"
+      [dateFormat]="dateFormat"
       [variant]="variant"
       [size]="size"
       [helperText]="helperText"
@@ -47,6 +48,7 @@ class HostComponent {
   min: string | undefined;
   max: string | undefined;
   locale: string | undefined;
+  dateFormat: 'locale' | 'dd-MM-yyyy' | 'MM-dd-yyyy' | 'yyyy-MM-dd' = 'locale';
   variant: 'outlined' | 'filled' = 'outlined';
   size: 'sm' | 'md' | 'lg' = 'md';
   helperText: string | undefined;
@@ -118,6 +120,7 @@ describe('CosmDatePickerComponent: shared scenarios', () => {
         expect((element as unknown as Record<string, unknown>)[name]).toEqual(value);
       }
       expect(element.valueControlled).toBe(Object.hasOwn(scenario.props, 'value'));
+      expect(element.dateFormat).toBe(scenario.expected.dateFormat ?? 'locale');
 
       for (const value of scenario.expected.changes) {
         element.dispatchEvent(
@@ -147,6 +150,7 @@ describe('CosmDatePickerComponent', () => {
       min: '2024-05-01',
       max: '2024-05-31',
       locale: 'en-GB',
+      dateFormat: 'dd-MM-yyyy',
       variant: 'filled',
       size: 'lg',
       helperText: 'Select a date.',
@@ -166,6 +170,7 @@ describe('CosmDatePickerComponent', () => {
     expect(element.min).toBe('2024-05-01');
     expect(element.max).toBe('2024-05-31');
     expect(element.locale).toBe('en-GB');
+    expect(element.dateFormat).toBe('dd-MM-yyyy');
     expect(element.variant).toBe('filled');
     expect(element.size).toBe('lg');
     expect(element.helperText).toBe('Select a date.');

@@ -2,19 +2,22 @@ import {
   type ContractProps,
   type DatePickerChangeDetail,
   datePickerContract,
-  formatCalendarDate,
+  formatDatePickerValue,
   getCalendarLocaleInfo,
+  isCalendarDateSelectable,
   parseCalendarDate,
+  parseDatePickerInput,
   validateCalendarBounds,
 } from '@joralvmel/cosmos-core';
 import { createTranslator, datePickerMessages } from '@joralvmel/cosmos-i18n';
 import { calendarDays } from '@joralvmel/cosmos-icons/calendar-days';
-import { type ComponentRef, useId, useRef, useState } from 'react';
+import { type ComponentRef, useEffect, useId, useRef, useState } from 'react';
 import {
   Platform,
   Pressable,
   type StyleProp,
   Text,
+  TextInput,
   type TextStyle,
   View,
   type ViewStyle,
@@ -27,7 +30,7 @@ import { Popover, type PopoverHandle } from './popover.js';
 type ContractDatePickerProps = ContractProps<typeof datePickerContract, 'native'>;
 
 export interface DatePickerProps extends ContractDatePickerProps {
-  /** Receives the selected Gregorian date proposal. Controlled values wait for owner acceptance. */
+  /** Receives a valid date proposal or undefined when clearing; controlled values await acceptance. */
   onValueChange?: (detail: DatePickerChangeDetail) => void;
   labelStyle?: StyleProp<TextStyle>;
   helperTextStyle?: StyleProp<TextStyle>;
@@ -45,6 +48,7 @@ export const datePickerPropNames = [
   'min',
   'max',
   'locale',
+  'dateFormat',
   'variant',
   'size',
   'helperText',
@@ -58,8 +62,8 @@ export const datePickerPropNames = [
 const minimumTarget = 44;
 
 /**
- * A read-only native date field with an anchored Cosmos calendar.
- * The native trigger and calendar retain touch accessibility and the Popover's Android Back behavior.
+ * An editable native date field with an anchored Cosmos calendar.
+ * Typed values commit on blur or submit; calendar selection commits immediately.
  */
 export function DatePicker(props: DatePickerProps) {
   const valueIsControlled = Object.hasOwn(props, 'value');
@@ -71,6 +75,7 @@ export function DatePicker(props: DatePickerProps) {
     min,
     max,
     locale,
+    dateFormat = datePickerContract.props.dateFormat.default,
     variant = datePickerContract.props.variant.default,
     size = datePickerContract.props.size.default,
     helperText,
@@ -91,8 +96,12 @@ export function DatePicker(props: DatePickerProps) {
   const popover = useRef<PopoverHandle>(null);
   const [ownedValue, setOwnedValue] = useState<string | undefined>(defaultValue);
   const [calendarRevision, setCalendarRevision] = useState(0);
+  const [draft, setDraft] = useState<string>();
+  const [requiredAttempted, setRequiredAttempted] = useState(false);
   const [focused, setFocused] = useState(false);
   const currentValue = valueIsControlled ? value : ownedValue;
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const previousOwnership = useRef({ value, valueIsControlled });
 
   if (typeof label !== 'string' || !label.trim())
     throw new TypeError('DatePicker requires a non-empty label.');
@@ -100,6 +109,15 @@ export function DatePicker(props: DatePickerProps) {
     throw new TypeError('DatePicker size must be sm, md or lg.');
   if (variant !== 'outlined' && variant !== 'filled')
     throw new TypeError('DatePicker variant must be outlined or filled.');
+  if (
+    dateFormat !== 'locale' &&
+    dateFormat !== 'dd-MM-yyyy' &&
+    dateFormat !== 'MM-dd-yyyy' &&
+    dateFormat !== 'yyyy-MM-dd'
+  )
+    throw new TypeError(
+      'DatePicker dateFormat must be locale, dd-MM-yyyy, MM-dd-yyyy or yyyy-MM-dd.'
+    );
   const localeInfo = getCalendarLocaleInfo(locale);
   const language = new Intl.Locale(localeInfo.locale).language;
   const messages =
@@ -109,13 +127,29 @@ export function DatePicker(props: DatePickerProps) {
   if (value !== undefined) parseCalendarDate(value);
   if (defaultValue !== undefined) parseCalendarDate(defaultValue);
   const shownError = errorText?.trim() ? errorText : undefined;
-  const isInvalid = invalid || shownError !== undefined;
-  const displayedValue = currentValue ? formatCalendarDate(currentValue, localeInfo.locale) : '';
+  const parsedDraft =
+    draft === undefined ? undefined : parseDatePickerInput(draft, dateFormat, localeInfo.locale);
+  const draftInvalid =
+    parsedDraft?.status === 'invalid' ||
+    (parsedDraft?.status === 'valid' && !isCalendarDateSelectable(parsedDraft.value, min, max));
+  const typedError = draftInvalid ? translator.t('datePicker.invalidDate') : undefined;
+  const requiredError =
+    requiredAttempted && required && !currentValue
+      ? translator.t('datePicker.required')
+      : undefined;
+  const fieldError = shownError ?? typedError ?? requiredError;
+  const isInvalid = invalid || fieldError !== undefined;
+  const displayedValue =
+    draft ??
+    (currentValue ? formatDatePickerValue(currentValue, dateFormat, localeInfo.locale) : '');
+  const selectedDisplay = currentValue
+    ? formatDatePickerValue(currentValue, dateFormat, localeInfo.locale)
+    : '';
   const actionLabel = translator.t('datePicker.action');
   const description = [
     helperText,
-    currentValue ? translator.t('datePicker.selectedDate', { date: displayedValue }) : undefined,
-    shownError || (isInvalid ? translator.t('datePicker.invalid') : undefined),
+    currentValue ? translator.t('datePicker.selectedDate', { date: selectedDisplay }) : undefined,
+    fieldError || (isInvalid ? translator.t('datePicker.invalid') : undefined),
     required ? translator.t('datePicker.required') : undefined,
     readOnly ? translator.t('datePicker.readOnly') : undefined,
   ]
@@ -135,7 +169,7 @@ export function DatePicker(props: DatePickerProps) {
           'aria-invalid': isInvalid,
           'aria-readonly': readOnly || undefined,
           'aria-describedby':
-            [helperText && `${descriptionId}-help`, shownError && `${descriptionId}-error`]
+            [helperText && `${descriptionId}-help`, fieldError && `${descriptionId}-error`]
               .filter(Boolean)
               .join(' ') || undefined,
           'aria-disabled': disabled || undefined,
@@ -144,11 +178,55 @@ export function DatePicker(props: DatePickerProps) {
 
   const selectValue = (detail: DatePickerChangeDetail) => {
     if (disabled || readOnly) return;
+    setDraft(undefined);
+    setRequiredAttempted(false);
+    if (detail.value === currentValue) {
+      popover.current?.requestClose();
+      return;
+    }
     if (!valueIsControlled) setOwnedValue(detail.value);
     else if (value === undefined) setCalendarRevision(revision => revision + 1);
     onValueChange?.(detail);
     popover.current?.requestClose();
   };
+  const handleTextChange = (next: string) => {
+    if (disabled || readOnly) return;
+    setDraft(next);
+    setRequiredAttempted(false);
+  };
+  const commitDraft = () => {
+    if (draft === undefined || disabled || readOnly) return;
+    const parsed = parseDatePickerInput(draft, dateFormat, localeInfo.locale);
+    if (
+      parsed.status === 'invalid' ||
+      (parsed.status === 'valid' && !isCalendarDateSelectable(parsed.value, min, max))
+    ) {
+      return;
+    }
+    const nextValue = parsed.status === 'valid' ? parsed.value : undefined;
+    setRequiredAttempted(parsed.status === 'empty');
+    if (nextValue === currentValue) {
+      setDraft(undefined);
+      return;
+    }
+    if (!valueIsControlled) setOwnedValue(nextValue);
+    onValueChange?.({ value: nextValue });
+    if (!valueIsControlled) setDraft(undefined);
+  };
+
+  useEffect(() => {
+    if (
+      previousOwnership.current.value !== value ||
+      previousOwnership.current.valueIsControlled !== valueIsControlled
+    ) {
+      setDraft(undefined);
+      setRequiredAttempted(false);
+    }
+    previousOwnership.current = { value, valueIsControlled };
+  }, [valueIsControlled, value]);
+  useEffect(() => {
+    if (disabled) popover.current?.requestClose();
+  }, [disabled]);
 
   return (
     <View testID={testID} style={{ gap: theme.space.xs }}>
@@ -169,19 +247,8 @@ export function DatePicker(props: DatePickerProps) {
         align="start"
         arrow={false}
         trigger={({ ref, onPress, accessibilityState }) => (
-          <Pressable
-            ref={ref as React.Ref<ComponentRef<typeof Pressable>>}
-            testID={testID ? `${testID}-trigger` : undefined}
-            accessibilityRole="button"
-            accessibilityLabel={`${label}, ${actionLabel}`}
-            accessibilityHint={description || undefined}
-            accessibilityState={{ ...accessibilityState, disabled }}
-            {...webSemantics}
-            disabled={disabled}
-            onPress={onPress}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            hitSlop={Math.max(0, (minimumTarget - height) / 2)}
+          <View
+            testID={testID ? `${testID}-field` : undefined}
             style={[
               {
                 minHeight: height,
@@ -189,7 +256,7 @@ export function DatePicker(props: DatePickerProps) {
                 flexDirection: 'row',
                 direction: localeInfo.direction,
                 alignItems: 'center',
-                gap: theme.space.sm,
+                gap: theme.space.xs,
                 paddingHorizontal: theme.space.sm,
                 borderWidth: 1,
                 borderColor,
@@ -208,24 +275,67 @@ export function DatePicker(props: DatePickerProps) {
               fieldStyle,
             ]}
           >
-            <Text
-              accessible={false}
-              numberOfLines={1}
+            <TextInput
+              ref={inputRef}
+              testID={testID ? `${testID}-input` : undefined}
+              accessibilityLabel={label}
+              accessibilityHint={description || undefined}
+              accessibilityState={{ disabled }}
+              {...webSemantics}
+              value={displayedValue}
+              editable={!disabled && !readOnly}
+              placeholder={actionLabel}
+              placeholderTextColor={theme.colors['fg-muted']}
+              keyboardType="default"
+              returnKeyType="done"
+              onChangeText={handleTextChange}
+              onSubmitEditing={commitDraft}
+              onFocus={() => setFocused(true)}
+              onBlur={() => {
+                setFocused(false);
+                commitDraft();
+              }}
               style={{
-                color: displayedValue ? theme.colors.fg : theme.colors['fg-muted'],
                 flex: 1,
+                minWidth: 0,
+                minHeight: height,
+                color: displayedValue ? theme.colors.fg : theme.colors['fg-muted'],
                 fontSize: theme.text.md,
+                paddingVertical: theme.space.sm,
+                ...(Platform.OS === 'web'
+                  ? { outlineWidth: 0, outlineStyle: 'solid' as const }
+                  : {}),
+              }}
+            />
+            <Pressable
+              ref={ref as React.Ref<ComponentRef<typeof Pressable>>}
+              testID={testID ? `${testID}-trigger` : undefined}
+              accessibilityRole="button"
+              accessibilityLabel={`${label}, ${actionLabel}`}
+              accessibilityHint={description || undefined}
+              accessibilityState={{ ...accessibilityState, disabled }}
+              {...webSemantics}
+              disabled={disabled}
+              onPress={onPress}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              hitSlop={Math.max(0, (minimumTarget - height) / 2)}
+              style={{
+                minHeight: minimumTarget,
+                minWidth: minimumTarget,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: theme.radius.sm,
               }}
             >
-              {displayedValue || actionLabel}
-            </Text>
-            <View accessible={false} aria-hidden>
-              <Icon
-                icon={calendarDays}
-                color={disabled ? theme.colors['fg-muted'] : theme.colors.fg}
-              />
-            </View>
-          </Pressable>
+              <View accessible={false} aria-hidden>
+                <Icon
+                  icon={calendarDays}
+                  color={disabled ? theme.colors['fg-muted'] : theme.colors.fg}
+                />
+              </View>
+            </Pressable>
+          </View>
         )}
       >
         <Calendar
@@ -247,13 +357,13 @@ export function DatePicker(props: DatePickerProps) {
           {helperText}
         </Text>
       )}
-      {shownError && (
+      {fieldError && (
         <Text
           nativeID={`${descriptionId}-error`}
           accessibilityLiveRegion="polite"
           style={[{ color: theme.colors.danger, fontSize: theme.text.sm }, errorTextStyle]}
         >
-          {shownError}
+          {fieldError}
         </Text>
       )}
     </View>

@@ -45,7 +45,7 @@ export const DatePicker = React.forwardRef<CosmDatePicker, DatePickerProps>(
 
     return React.createElement(DatePickerElement, {
       ...elementProps,
-      value,
+      ...(valueIsBound ? { value } : {}),
       onChange: handleChange,
       ref: setRef,
     } as ElementProps);
