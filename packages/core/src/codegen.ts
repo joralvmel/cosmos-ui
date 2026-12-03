@@ -245,19 +245,27 @@ export function activeProps(
 function html(contract: ComponentContract, values: ControlValues, content: string) {
   content = contentFor(contract, content);
   const props = activeProps(contract, values, 'web');
+  const properties = props.filter(
+    ({ name, spec, value }) =>
+      spec.type === 'reference' ||
+      (spec.type === 'boolean' && value === false) ||
+      contract.states.some(
+        state => state.prop === name && spec.type === 'string' && spec.reflect !== true
+      )
+  );
+  const propertyNames = new Set(properties.map(({ name }) => name));
   const attributes = props
     .filter(
-      ({ spec, value }) =>
-        spec.type !== 'reference' && !(spec.type === 'boolean' && value === false)
+      ({ name, spec, value }) =>
+        !propertyNames.has(name) &&
+        spec.type !== 'reference' &&
+        !(spec.type === 'boolean' && value === false)
     )
     .map(({ name, value }) =>
       value === true
         ? toAttribute(name)
         : `${toAttribute(name)}="${escapeAttribute(String(value))}"`
     );
-  const properties = props.filter(
-    ({ spec, value }) => spec.type === 'reference' || (spec.type === 'boolean' && value === false)
-  );
   const trigger = Object.hasOwn(contract.slots, 'trigger')
     ? contract.name === 'popover'
       ? '<cosm-icon-button slot="trigger" label="Details" variant="ghost" tone="neutral"><cosm-icon></cosm-icon></cosm-icon-button>'
@@ -280,9 +288,9 @@ function html(contract: ComponentContract, values: ControlValues, content: strin
   if (events.length > 0 || properties.length > 0) {
     lines.push('', `  const element = document.querySelector('${contract.tag}');`);
     for (const { name, spec, value } of properties) {
-      lines.push(
-        `  element.${name} = ${spec.type === 'reference' ? referenceBinding(String(value)) : 'false'};`
-      );
+      const propertyValue =
+        spec.type === 'reference' ? referenceBinding(String(value)) : javascriptValue(value);
+      lines.push(`  element.${name} = ${propertyValue};`);
     }
     for (const event of events) {
       lines.push(
@@ -292,6 +300,12 @@ function html(contract: ComponentContract, values: ControlValues, content: strin
   }
   lines.push('</script>');
   return lines.join('\n');
+}
+
+function javascriptValue(value: unknown): string {
+  if (typeof value === 'string') return JSON.stringify(value);
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  throw new TypeError('Custom-element properties must have a primitive or reference value.');
 }
 
 function jsxAttributes(props: ActiveProp[]) {
@@ -619,6 +633,7 @@ function native(contract: ComponentContract, values: ControlValues, content: str
   const props = activeProps(contract, values, 'native');
   const isPopover = contract.name === 'popover';
   const isMenu = contract.name === 'menu';
+  const usesPopoverProvider = isPopover || isMenu || contract.name === 'date-picker';
   let themed = false;
   const attributes = [
     ...(isPopover
@@ -645,7 +660,7 @@ function native(contract: ComponentContract, values: ControlValues, content: str
   const imports = [
     component,
     ...(isPopover ? ['PopoverProvider', 'IconButton', 'Icon'] : []),
-    ...(isMenu ? ['PopoverProvider'] : []),
+    ...(usesPopoverProvider && !isPopover ? ['PopoverProvider'] : []),
     ...(themed ? ['useTheme'] : []),
   ].join(', ');
   const element = jsxElement(component, attributes, content, '', isPopover || isMenu);
@@ -657,7 +672,7 @@ function native(contract: ComponentContract, values: ControlValues, content: str
       ...(isMenu ? ["import { Pressable, Text } from 'react-native';"] : []),
       ...referenceImports(props),
     ].join('\n'),
-    isPopover || isMenu
+    usesPopoverProvider
       ? ['    <PopoverProvider>', ...element.map(line => `  ${line}`), '    </PopoverProvider>']
       : element,
     themed ? ['  const theme = useTheme();'] : []

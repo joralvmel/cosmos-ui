@@ -9,6 +9,7 @@ import {
   snippetTargets,
   supportsTarget,
   toAttribute,
+  validateCalendarBounds,
   validateListboxSize,
   validateListboxValues,
   validatePaginationNumber,
@@ -84,6 +85,11 @@ export interface PlaygroundLabels {
   dialogConfirmationAction?: string;
   dialogCancel?: string;
   checkboxLabel?: string;
+  datePickerLabel?: string;
+  datePickerFormatLabel?: string;
+  datePickerMinLabel?: string;
+  datePickerMaxLabel?: string;
+  datePickerInvalidRange?: string;
   textareaLabel?: string;
   textareaInvalid?: string;
   switchLabel?: string;
@@ -262,6 +268,9 @@ export function initPlayground(
   if (contract.name === 'checkbox') {
     values.label = labels.checkboxLabel ?? 'Accept terms';
   }
+  if (contract.name === 'date-picker') {
+    values.label = labels.datePickerLabel ?? 'Appointment date';
+  }
   if (contract.name === 'textarea') {
     values.label = labels.textareaLabel ?? 'Message';
   }
@@ -418,9 +427,39 @@ export function initPlayground(
     if (iconToolbar && name === 'size') continue;
     const paintLabel =
       contract.name === 'icon' && name === 'color' ? (labels.iconColor ?? 'Color') : name;
+    const controlLabel =
+      contract.name === 'date-picker'
+        ? name === 'dateFormat'
+          ? (labels.datePickerFormatLabel ?? 'Date format')
+          : name === 'min'
+            ? (labels.datePickerMinLabel ?? 'Earliest date')
+            : name === 'max'
+              ? (labels.datePickerMaxLabel ?? 'Latest date')
+              : paintLabel
+        : paintLabel;
+    if (contract.name === 'date-picker' && (name === 'min' || name === 'max')) {
+      const control = element('cosm-date-picker') as HTMLElementTagNameMap['cosm-date-picker'];
+      control.label = controlLabel;
+      control.locale = typeof values.locale === 'string' ? values.locale : undefined;
+      control.dateFormat = values.dateFormat as typeof control.dateFormat;
+      control.value = values[name] as string | undefined;
+      control.valueControlled = true;
+      control.dataset.prop = name;
+      control.title = spec.description;
+      control.addEventListener('cosm-change', event => {
+        controller.set(name, (event as CustomEvent<{ value: string | undefined }>).detail.value);
+      });
+      refreshControls.push(() => {
+        control.locale = typeof values.locale === 'string' ? values.locale : undefined;
+        control.dateFormat = values.dateFormat as typeof control.dateFormat;
+        control.value = values[name] as string | undefined;
+      });
+      appendControl(name, control);
+      continue;
+    }
     if (iconToolbar && name === 'color') {
       const color = select(
-        paintLabel,
+        controlLabel,
         [
           ['currentColor', labels.iconInherited ?? 'Inherited (currentColor)'],
           ...semanticColors.map(
@@ -448,7 +487,7 @@ export function initPlayground(
     }
     if (spec.type === 'boolean' && !contract.states.some(state => state.prop === name)) {
       const control = element('cosm-switch', { class: 'cosm-playground-boolean-control' });
-      control.label = paintLabel;
+      control.label = controlLabel;
       control.checked = values[name] === true;
       control.title = spec.description;
       control.dataset.prop = name;
@@ -471,7 +510,7 @@ export function initPlayground(
     if (spec.type === 'string' || (spec.type === 'union' && !enumUnion)) {
       const control = element('cosm-text-field');
       control.classList.add('cosm-playground-text-control');
-      control.label = paintLabel;
+      control.label = controlLabel;
       control.value = values[name] === undefined ? '' : String(values[name]);
       control.valueControlled = true;
       control.title = spec.description;
@@ -492,7 +531,7 @@ export function initPlayground(
       continue;
     }
     const label = element('label');
-    label.append(element('span', {}, paintLabel));
+    label.append(element('span', {}, controlLabel));
     let control: HTMLInputElement | HTMLSelectElement | CosmSelect;
     if (spec.type === 'enum' || spec.type === 'reference' || enumUnion) {
       const catalog =
@@ -546,7 +585,7 @@ export function initPlayground(
         const placeholder =
           choicesWithLabels.find(([value]) => value === '')?.[1] ?? labels.none ?? 'None';
         control = select(
-          paintLabel,
+          controlLabel,
           choicesWithLabels,
           values[name] === undefined ? '' : String(values[name]),
           placeholder
@@ -806,7 +845,7 @@ export function initPlayground(
       }
     } else if (spec.type === 'boolean' && contract.states.some(state => state.prop === name)) {
       control = select(
-        paintLabel,
+        controlLabel,
         [
           ['', labels.autonomous ?? 'Autonomous'],
           ['false', 'false'],
@@ -1348,6 +1387,20 @@ export function initPlayground(
         }
         referenceStatus.textContent = '';
       }
+      if (contract.name === 'date-picker' && (name === 'min' || name === 'max')) {
+        try {
+          validateCalendarBounds(
+            name === 'min' ? (value as string | undefined) : (values.min as string | undefined),
+            name === 'max' ? (value as string | undefined) : (values.max as string | undefined)
+          );
+        } catch (error) {
+          if (!(error instanceof TypeError || error instanceof RangeError)) throw error;
+          referenceStatus.textContent =
+            labels.datePickerInvalidRange ??
+            'The earliest date must not be later than the latest date.';
+          return;
+        }
+      }
       if (contract.name === 'select') {
         const next = { ...values, [name]: value };
         const label = name === 'label' ? value : next.label;
@@ -1493,6 +1546,9 @@ export function initPlayground(
         }
         if (contract.name === 'combobox' && name === 'value') {
           Reflect.set(target, 'valueControlled', value !== undefined);
+        }
+        if (contract.name === 'date-picker' && name === 'value') {
+          Reflect.set(target, 'valueControlled', true);
         }
         const resolved =
           spec?.type === 'reference' && typeof value === 'string'

@@ -2,6 +2,7 @@ import { badgeContract } from './specs/badge.js';
 import { calendarContract } from './specs/calendar.js';
 import { checkboxContract } from './specs/checkbox.js';
 import { comboboxContract } from './specs/combobox.js';
+import { datePickerContract } from './specs/date-picker.js';
 import { dialogContract } from './specs/dialog.js';
 import { iconContract } from './specs/icon.js';
 import { iconButtonContract } from './specs/icon-button.js';
@@ -68,8 +69,11 @@ export {
   type CalendarWeekdayName,
   canNavigateCalendarMonth,
   compareCalendarDates,
+  type DatePickerDateFormat,
+  type DatePickerInputParseResult,
   formatCalendarDate,
   formatCalendarMonth,
+  formatDatePickerValue,
   getCalendarLocaleInfo,
   getCalendarMonth,
   getCalendarMonthDates,
@@ -78,6 +82,7 @@ export {
   getCalendarWeekdayNames,
   isCalendarDateSelectable,
   parseCalendarDate,
+  parseDatePickerInput,
   tryAddCalendarDays,
   tryAddCalendarMonths,
   validateCalendarBounds,
@@ -177,6 +182,7 @@ export const contracts = {
   dialog: dialogContract,
   combobox: comboboxContract,
   menu: menuContract,
+  'date-picker': datePickerContract,
 } as const;
 export { badgeContract } from './specs/badge.js';
 export {
@@ -218,6 +224,16 @@ export {
   comboboxScenarios,
   comboboxScenariosFor,
 } from './specs/combobox.scenarios.js';
+export {
+  type DatePickerChangeDetail,
+  datePickerContract,
+} from './specs/date-picker.js';
+export {
+  type DatePickerAction,
+  type DatePickerScenario,
+  datePickerScenarios,
+  datePickerScenariosFor,
+} from './specs/date-picker.scenarios.js';
 export {
   type DialogCloseReason,
   type DialogHandle,

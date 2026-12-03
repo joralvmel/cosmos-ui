@@ -66,34 +66,36 @@ describe('component target', () => {
     const existingComponents = registeredComponents(
       readFileSync(join(root, 'packages/angular/src/index.ts'), 'utf8')
     );
-    const files = apply(root, plan('component', names('date-picker')));
+    const files = apply(root, plan('component', names('date-range-picker')));
     expect(files).toEqual(
       expect.arrayContaining([
-        'packages/core/src/specs/date-picker.ts',
-        'packages/elements/src/components/date-picker/cosm-date-picker.ts',
-        'packages/react/src/components/date-picker.ts',
-        'packages/angular/src/components/date-picker.component.ts',
-        'packages/native/src/components/date-picker.tsx',
-        'apps/native-demo/app/date-picker.tsx',
-        'apps/docs/src/content/docs/components/date-picker.mdx',
-        'apps/docs/src/content/docs/es/components/date-picker.mdx',
-        '.changeset/add-date-picker.md',
+        'packages/core/src/specs/date-range-picker.ts',
+        'packages/elements/src/components/date-range-picker/cosm-date-range-picker.ts',
+        'packages/react/src/components/date-range-picker.ts',
+        'packages/angular/src/components/date-range-picker.component.ts',
+        'packages/native/src/components/date-range-picker.tsx',
+        'apps/native-demo/app/date-range-picker.tsx',
+        'apps/docs/src/content/docs/components/date-range-picker.mdx',
+        'apps/docs/src/content/docs/es/components/date-range-picker.mdx',
+        '.changeset/add-date-range-picker.md',
       ])
     );
     const core = readFileSync(join(root, 'packages/core/src/index.ts'), 'utf8');
-    expect(core).toContain("'date-picker': datePickerContract,");
-    expect(core).toContain("import { datePickerContract } from './specs/date-picker.js';");
+    expect(core).toContain("'date-range-picker': dateRangePickerContract,");
+    expect(core).toContain(
+      "import { dateRangePickerContract } from './specs/date-range-picker.js';"
+    );
     const angular = readFileSync(join(root, 'packages/angular/src/index.ts'), 'utf8');
     expect(registeredComponents(angular)).toEqual([
       ...existingComponents,
-      'CosmDatePickerComponent',
+      'CosmDateRangePickerComponent',
     ]);
     const pkg = JSON.parse(readFileSync(join(root, 'packages/elements/package.json'), 'utf8'));
-    expect(Object.keys(pkg.exports)).toContain('./date-picker');
+    expect(Object.keys(pkg.exports)).toContain('./date-range-picker');
     const screens = readFileSync(join(root, 'apps/native-demo/src/screens.ts'), 'utf8');
-    expect(screens).toContain("route: '/date-picker'");
+    expect(screens).toContain("route: '/date-range-picker'");
     const catalog = readFileSync(join(root, 'packages/core/src/catalog.ts'), 'utf8');
-    expect(catalog.match(/name: 'date-picker'/g)).toHaveLength(1);
+    expect(catalog.match(/name: 'date-range-picker'/g)).toHaveLength(1);
     expect(files).not.toContain('packages/core/src/catalog.ts');
   });
 

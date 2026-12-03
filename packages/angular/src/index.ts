@@ -2,6 +2,7 @@ import { CosmBadgeComponent } from './components/badge.component.js';
 import { CosmCalendarComponent } from './components/calendar.component.js';
 import { CosmCheckboxComponent } from './components/checkbox.component.js';
 import { CosmComboboxComponent } from './components/combobox.component.js';
+import { CosmDatePickerComponent } from './components/date-picker.component.js';
 import { CosmDialogComponent } from './components/dialog.component.js';
 import { CosmIconButtonComponent } from './components/icon-button.component.js';
 import { CosmListboxComponent } from './components/listbox.component.js';
@@ -53,11 +54,13 @@ export const COSMOS_COMPONENTS = [
   CosmDialogComponent,
   CosmComboboxComponent,
   CosmMenuComponent,
+  CosmDatePickerComponent,
 ] as const;
 export { CosmBadgeComponent } from './components/badge.component.js';
 export { CosmCalendarComponent } from './components/calendar.component.js';
 export { CosmCheckboxComponent } from './components/checkbox.component.js';
 export { CosmComboboxComponent } from './components/combobox.component.js';
+export { CosmDatePickerComponent } from './components/date-picker.component.js';
 export { CosmDialogComponent } from './components/dialog.component.js';
 export { CosmIconButtonComponent } from './components/icon-button.component.js';
 export { CosmListboxComponent } from './components/listbox.component.js';

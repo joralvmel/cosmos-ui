@@ -33,6 +33,7 @@ export { Button, type ButtonProps, buttonPropNames } from './components/button.j
 export { Calendar, type CalendarProps, calendarPropNames } from './components/calendar.js';
 export { Checkbox, type CheckboxProps, checkboxPropNames } from './components/checkbox.js';
 export { Combobox, type ComboboxProps, comboboxPropNames } from './components/combobox.js';
+export { DatePicker, type DatePickerProps, datePickerPropNames } from './components/date-picker.js';
 export {
   Dialog,
   type DialogFocusTarget,

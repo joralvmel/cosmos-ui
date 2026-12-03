@@ -6,6 +6,7 @@ import {
   comboboxContract,
   comboboxItemExamples,
   comboboxValueExamples,
+  datePickerContract,
   dialogContract,
   generateSnippets,
   iconButtonContract,
@@ -29,6 +30,7 @@ import type { CosmBadge } from '@joralvmel/cosmos-elements/badge';
 import type { CosmButton } from '@joralvmel/cosmos-elements/button';
 import type { CosmCheckbox } from '@joralvmel/cosmos-elements/checkbox';
 import type { CosmCombobox } from '@joralvmel/cosmos-elements/combobox';
+import type { CosmDatePicker } from '@joralvmel/cosmos-elements/date-picker';
 import type { CosmPagination } from '@joralvmel/cosmos-elements/pagination';
 import type { CosmSelect } from '@joralvmel/cosmos-elements/select';
 import type { CosmSwitch } from '@joralvmel/cosmos-elements/switch';
@@ -42,6 +44,7 @@ import { star } from '@joralvmel/cosmos-icons/star';
 import '@joralvmel/cosmos-elements/button';
 import '@joralvmel/cosmos-elements/badge';
 import '@joralvmel/cosmos-elements/checkbox';
+import '@joralvmel/cosmos-elements/date-picker';
 import '@joralvmel/cosmos-elements/combobox';
 import '@joralvmel/cosmos-elements/dialog';
 import '@joralvmel/cosmos-elements/text-field';
@@ -78,6 +81,7 @@ const labels: PlaygroundLabels = {
   dark: 'Dark',
   nativeDemo: 'Native demo',
   switchLabel: 'Enable notifications',
+  datePickerLabel: 'Appointment date',
   textareaLabel: 'Message',
   textareaInvalid:
     'Use a non-empty label, positive row count and nonnegative whole maximum length.',
@@ -586,6 +590,85 @@ describe('Playground', () => {
     await target.updateComplete;
     expect(target.checked).toBe(true);
     expect(controller.code('html')).toContain('label="Acepto los términos"');
+  });
+
+  it('initializes Date Picker with a localized required label and no child content', async () => {
+    const root = document.createElement('div');
+    const target = document.createElement('cosm-date-picker');
+    target.dataset.playgroundTarget = '';
+    root.append(target);
+    document.body.append(root);
+    const controller = initPlayground(root, {
+      contract: datePickerContract,
+      content: 'must not become child content',
+      labels: { ...labels, datePickerLabel: 'Fecha de la cita' },
+      themes: [],
+      storage: { getItem: () => null, setItem: () => {} },
+    });
+
+    await target.updateComplete;
+    expect(target.label).toBe('Fecha de la cita');
+    expect(target.childNodes).toHaveLength(0);
+    expect(root.querySelector<HTMLInputElement>('[data-prop="label"]')?.value).toBe(
+      'Fecha de la cita'
+    );
+    for (const platform of ['html', 'react', 'angular', 'native'] as const) {
+      expect(controller.code(platform)).toContain('Fecha de la cita');
+    }
+
+    controller.set('value', '2024-06-15');
+    expect((target as CosmDatePicker & { valueControlled: boolean }).valueControlled).toBe(true);
+    expect(controller.code('html')).toContain('element.value = "2024-06-15";');
+  });
+
+  it('uses Date Picker controls for bounds and validates them without nested playgrounds', async () => {
+    const root = document.createElement('div');
+    const target = document.createElement('cosm-date-picker');
+    target.dataset.playgroundTarget = '';
+    root.append(target);
+    document.body.append(root);
+    const controller = initPlayground(root, {
+      contract: datePickerContract,
+      content: '',
+      labels,
+      themes: [],
+      storage: { getItem: () => null, setItem: () => {} },
+    });
+    const bounds = [
+      ...root.querySelectorAll<HTMLElementTagNameMap['cosm-date-picker']>(
+        'cosm-date-picker[data-prop="min"], cosm-date-picker[data-prop="max"]'
+      ),
+    ];
+    const minControl = bounds.find(control => control.dataset.prop === 'min');
+    const maxControl = bounds.find(control => control.dataset.prop === 'max');
+    const formatControl = root.querySelector<HTMLElementTagNameMap['cosm-select']>(
+      'cosm-select[data-prop="dateFormat"]'
+    );
+
+    expect(bounds).toHaveLength(2);
+    expect(root.querySelector('input[data-prop="min"], input[data-prop="max"]')).toBeNull();
+    expect(root.querySelector('[data-playground]')).toBeNull();
+    expect(formatControl?.items.map(option => option.value)).toEqual([
+      'locale',
+      'dd-MM-yyyy',
+      'MM-dd-yyyy',
+      'yyyy-MM-dd',
+    ]);
+
+    if (!minControl || !maxControl || !formatControl)
+      throw new Error('Missing Date Picker controls.');
+    controller.set('dateFormat', 'dd-MM-yyyy');
+    expect(target.dateFormat).toBe('dd-MM-yyyy');
+    expect(minControl.dateFormat).toBe('dd-MM-yyyy');
+    expect(maxControl.dateFormat).toBe('dd-MM-yyyy');
+
+    minControl.dispatchEvent(
+      new CustomEvent('cosm-change', { detail: { value: '2024-06-01' }, bubbles: true })
+    );
+    expect(target.min).toBe('2024-06-01');
+    controller.set('max', '2024-05-31');
+    expect(target.max).toBeUndefined();
+    expect(root.querySelector('[role="status"]')?.textContent).toContain('earliest date');
   });
 
   it('switches radio presets without stale selections and keeps the preview size', async () => {

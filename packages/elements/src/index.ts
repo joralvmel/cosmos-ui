@@ -22,6 +22,7 @@ export {
 export { CosmCalendar } from './components/calendar/cosm-calendar.js';
 export { CosmCheckbox } from './components/checkbox/cosm-checkbox.js';
 export { CosmCombobox } from './components/combobox/cosm-combobox.js';
+export { CosmDatePicker } from './components/date-picker/cosm-date-picker.js';
 export { CosmDialog } from './components/dialog/cosm-dialog.js';
 export { CosmIcon, type CosmIconSize } from './components/icon/cosm-icon.js';
 export { CosmIconButton } from './components/icon-button/cosm-icon-button.js';

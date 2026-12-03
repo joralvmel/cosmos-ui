@@ -6,6 +6,7 @@ import {
   compareCalendarDates,
   formatCalendarDate,
   formatCalendarMonth,
+  formatDatePickerValue,
   getCalendarLocaleInfo,
   getCalendarMonthDates,
   getCalendarToday,
@@ -13,6 +14,7 @@ import {
   getCalendarWeekdayNames,
   isCalendarDateSelectable,
   parseCalendarDate,
+  parseDatePickerInput,
   tryAddCalendarDays,
   tryAddCalendarMonths,
   validateCalendarBounds,
@@ -62,6 +64,57 @@ describe('calendar locale and bounds', () => {
     expect(getCalendarWeekdayNames('en-US', 0)[0]?.long).toBe('Sunday');
     expect(getCalendarWeekdayNames('de-DE', 1)[0]?.long).toBe('Montag');
     expect(() => getCalendarLocaleInfo('not_a_locale')).toThrow();
+  });
+
+  describe('date picker display formats', () => {
+    it('formats and parses the finite explicit date formats as date-only Gregorian values', () => {
+      const formats = [
+        ['dd-MM-yyyy', '15-05-2024'],
+        ['MM-dd-yyyy', '05-15-2024'],
+        ['yyyy-MM-dd', '2024-05-15'],
+      ] as const;
+      for (const [dateFormat, display] of formats) {
+        expect(formatDatePickerValue('2024-05-15', dateFormat)).toBe(display);
+        expect(parseDatePickerInput(display, dateFormat)).toEqual({
+          status: 'valid',
+          value: '2024-05-15',
+        });
+      }
+      expect(() => formatDatePickerValue('2024-02-30', 'yyyy-MM-dd')).toThrow(TypeError);
+      expect(formatDatePickerValue('2024-05-15', 'locale', 'en-GB')).toBe('15/05/2024');
+    });
+
+    it('parses locale ordering and localized decimal digits without shifting the calendar day', () => {
+      expect(parseDatePickerInput('15/5/2024', 'locale', 'en-GB')).toEqual({
+        status: 'valid',
+        value: '2024-05-15',
+      });
+      const arabicDisplay = formatDatePickerValue('2024-05-15', 'locale', 'ar-EG');
+      expect(parseDatePickerInput(arabicDisplay, 'locale', 'ar-EG')).toEqual({
+        status: 'valid',
+        value: '2024-05-15',
+      });
+      expect(
+        parseDatePickerInput(
+          arabicDisplay.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ''),
+          'locale',
+          'ar-EG'
+        )
+      ).toEqual({
+        status: 'valid',
+        value: '2024-05-15',
+      });
+    });
+
+    it('distinguishes empty from invalid, incomplete and impossible user input', () => {
+      expect(parseDatePickerInput('   ', 'dd-MM-yyyy')).toEqual({ status: 'empty' });
+      for (const input of ['15-5-2024', '31-02-2024', '29-02-2023', 'not a date']) {
+        expect(parseDatePickerInput(input, 'dd-MM-yyyy')).toEqual({ status: 'invalid' });
+      }
+      expect(parseDatePickerInput('31-12-2024', 'MM-dd-yyyy')).toEqual({ status: 'invalid' });
+      expect(() => formatDatePickerValue('2024-05-15', 'other' as never)).toThrow(TypeError);
+      expect(() => parseDatePickerInput('2024-05-15', 'other' as never)).toThrow(TypeError);
+    });
   });
 
   it('formats Gregorian dates and the current local date', () => {
