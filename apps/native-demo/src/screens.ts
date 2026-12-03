@@ -49,4 +49,9 @@ export const screens = [
     title: 'Menu',
     description: 'Actions, links, disabled entries and empty state.',
   },
+  {
+    route: '/date-picker',
+    title: 'Date Picker',
+    description: 'Localized, bounded date selection with an anchored calendar.',
+  },
 ] as const;

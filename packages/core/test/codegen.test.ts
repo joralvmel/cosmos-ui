@@ -5,6 +5,7 @@ import {
   buttonContract,
   type ComponentContract,
   comboboxContract,
+  datePickerContract,
   defineContract,
   dialogContract,
   generateSnippets,
@@ -140,6 +141,18 @@ describe('codegen', () => {
       expect(source).not.toContain('cosmos-icons/contact-methods');
       expect(source).not.toContain('cosmos-icons/none');
     }
+  });
+
+  it('generates controlled string state as an HTML property', () => {
+    const snippets = generateSnippets(
+      datePickerContract,
+      { label: 'Appointment', value: '2024-05-15' },
+      ''
+    );
+
+    expect(snippets.html).toContain('<cosm-date-picker label="Appointment"></cosm-date-picker>');
+    expect(snippets.html).toContain('element.value = "2024-05-15";');
+    expect(snippets.html).not.toContain('value="2024-05-15"');
   });
 
   it('generates Select item collections and nullable values on every platform', () => {
@@ -325,6 +338,17 @@ describe('codegen', () => {
     );
     expect(snippets.native).toContain('items={actions}');
     expect(snippets.native).toContain('onItemActivate={detail => console.log(detail)}');
+  });
+
+  it('wraps Date Picker in the anchored native Popover provider', () => {
+    const snippets = generateSnippets(datePickerContract, { label: 'Appointment date' }, '');
+
+    expect(snippets.native).toContain(
+      "import { DatePicker, PopoverProvider } from '@joralvmel/cosmos-native';"
+    );
+    expect(snippets.native).toContain('<PopoverProvider>');
+    expect(snippets.native).toContain('<DatePicker\n');
+    expect(snippets.native).toContain('label="Appointment date"');
   });
 
   it('generates the optional popover interactions across adapters', () => {

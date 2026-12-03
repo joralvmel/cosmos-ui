@@ -1,0 +1,90 @@
+---
+title: Date Picker
+description: Choose one date from a localized calendar anchored to a read-only date field.
+---
+
+import ApiTable from '../../../components/ApiTable.astro';
+import EventsTable from '../../../components/EventsTable.astro';
+import Playground from '../../../components/Playground.astro';
+import Preview from '../../../components/Preview.astro';
+import StatusBadge from '../../../components/StatusBadge.astro';
+
+<StatusBadge name="date-picker" />
+
+`<cosm-date-picker>` combines a labeled, read-only date field with an anchored, non-modal Cosmos
+Calendar. Use it when the calendar should open from a field; use Calendar when the grid belongs
+directly in the page. The value is one Gregorian date-only string in `YYYY-MM-DD` form, not a
+timestamp.
+
+## Playground
+
+<Playground name="date-picker" />
+
+## Variants
+
+The field supports the `outlined` and `filled` treatments and semantic `sm`, `md` and `lg` sizes.
+The calendar shows one month at a time, with its existing month/year selectors and previous/next
+navigation. `min` and `max` are inclusive. `locale` controls displayed dates, week start and
+direction; the built-in trigger and Date Picker status text use Cosmos English/Spanish messages
+with English fallback.
+
+<Preview>
+  <cosm-date-picker
+    label="Appointment date"
+    default-value="2024-06-15"
+    min="2024-06-01"
+    max="2024-06-30"
+    locale="en-GB"
+    variant="outlined"
+    size="md"
+  ></cosm-date-picker>
+</Preview>
+
+## States
+
+Selection commits immediately for autonomous use. Use `defaultValue` for an initial autonomous
+date, or bind `value` to keep ownership in the consumer; controlled selection emits a proposal and
+waits for the owner to supply the accepted value.
+
+```tsx
+import { useState } from 'react';
+import { DatePicker } from '@joralvmel/cosmos-react';
+
+function AppointmentDate() {
+  const [value, setValue] = useState<string | undefined>('2024-06-15');
+  return (
+    <DatePicker
+      label="Appointment date"
+      value={value}
+      onChange={event => setValue(event.detail.value)}
+    />
+  );
+}
+```
+
+`required`, `disabled`, `readOnly`, `invalid`, `helperText` and `errorText` follow the Text Field
+semantics. A read-only field stays focusable and submittable on web, but does not permit selection.
+Web form reset restores `defaultValue` when autonomous. A controlled reset proposes its default
+value; when there is no default, the proposal is `{ value: undefined }` so the owner can clear its
+value.
+
+## Accessibility
+
+- Provide a non-empty `label`; `labelHidden` hides it visually but keeps the accessible name.
+- The field is read-only and the built-in trigger has a localized accessible name. Opening the
+  anchored Popover does not move focus, trap focus or claim modal/dialog semantics.
+- On web, the Calendar retains its managed grid focus and keyboard navigation. Escape and outside
+  press close the Popover according to the established Popover behavior.
+- `required`, `invalid`, `disabled`, `readOnly`, helper and error descriptions are exposed
+  semantically. Do not rely on color alone for selected, today, disabled or error states.
+- React Native uses the same Cosmos calendar and anchored Popover, keeps a minimum 44-point target,
+  and follows Android Back behavior. Web-only form association and browser validation do not apply
+  on native.
+
+## API
+
+<ApiTable name="date-picker" />
+
+## Events by platform
+
+<EventsTable name="date-picker" />

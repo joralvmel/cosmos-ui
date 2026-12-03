@@ -707,6 +707,47 @@ export class ExampleComponent {
   }
 }
 ```
+### `CosmDatePickerComponent` (`<cosm-date-picker>`)
+
+Selects one Gregorian date from a localized calendar anchored to a labeled read-only date field.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | string | Required | Accessible name for the read-only date field; the built-in calendar trigger has its own localized name. |
+| `labelHidden` | boolean | `false` | Visually hides the field label while retaining its accessible name; useful when surrounding context already supplies the visible label. |
+| `value` | string | — | Controlled selected Gregorian date in YYYY-MM-DD form; a bound value is controlled even when undefined, and a selection proposal waits for the owner to supply the accepted value. |
+| `defaultValue` | string | — | Initial autonomous selected Gregorian date in YYYY-MM-DD form; later updates do not reset selection. Web form reset restores it. |
+| `min` | string | — | Inclusive earliest selectable Gregorian date in YYYY-MM-DD form; malformed dates are rejected. |
+| `max` | string | — | Inclusive latest selectable Gregorian date in YYYY-MM-DD form; malformed dates and a value earlier than min are rejected. |
+| `locale` | string | — | BCP 47 display locale for the field date, calendar labels, week start and text direction; defaults to the environment locale. |
+| `variant` | 'outlined' \| 'filled' | `outlined` | Outlined or filled field treatment, matching Text Field. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Semantic field size matching Text Field; native controls retain at least 44-point touch targets. |
+| `helperText` | string | — | Optional supporting text associated with the date field. |
+| `errorText` | string | — | Optional consumer-localized error associated with the field; a nonempty trimmed value also exposes invalid state. |
+| `invalid` | boolean | `false` | External invalid state when visible error text is supplied elsewhere, independent of browser constraints or consumer business validation. |
+| `required` | boolean | `false` | Exposes required semantics; on web, a selected date is required for native custom-element form validity. |
+| `disabled` | boolean | `false` | Disables the field, trigger and calendar interaction; on web, follows disabled fieldsets and excludes the value from form submission. |
+| `readOnly` | boolean | `false` | Prevents date selection while the field remains focusable and form-submittable on web; unlike disabled, it does not remove the value from submission. |
+| `name` | string | — | Web form field name; React Native has no HTML form association or name-based submission. |
+
+Events: `(valueChange)` → `DatePickerChangeDetail`.
+
+```ts
+import { Component } from '@angular/core';
+import { CosmDatePickerComponent } from '@joralvmel/cosmos-angular';
+import type { DatePickerChangeDetail } from '@joralvmel/cosmos-core';
+
+@Component({
+  selector: 'app-example',
+  imports: [CosmDatePickerComponent],
+  template: `<cosm-date-picker label="DatePicker" (valueChange)="onValueChange($event.detail)"></cosm-date-picker>`,
+})
+export class ExampleComponent {
+  onValueChange(detail: DatePickerChangeDetail) {
+    console.log(detail);
+  }
+}
+```
 
 ## Themes
 

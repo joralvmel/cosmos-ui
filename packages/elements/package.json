@@ -104,6 +104,10 @@
       "types": "./dist/components/menu/cosm-menu.d.ts",
       "default": "./dist/components/menu/cosm-menu.js"
     },
+    "./date-picker": {
+      "types": "./dist/components/date-picker/cosm-date-picker.d.ts",
+      "default": "./dist/components/date-picker/cosm-date-picker.js"
+    },
     "./custom-elements.json": "./dist/custom-elements.json",
     "./llms.md": "./llms.md",
     "./package.json": "./package.json"
@@ -118,6 +122,7 @@
   "dependencies": {
     "@joralvmel/cosmos-core": "^0.4.0",
     "@joralvmel/cosmos-icons": "^0.4.0",
+    "@joralvmel/cosmos-i18n": "^0.4.0",
     "lit": "^3.3.3"
   },
   "devDependencies": {

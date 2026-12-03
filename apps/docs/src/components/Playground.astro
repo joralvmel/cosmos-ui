@@ -33,22 +33,24 @@ const fieldActionLabels =
             ? { label: s.playground.radioGroupLabel }
             : name === 'checkbox'
               ? { label: s.playground.checkboxLabel }
-              : name === 'switch'
-                ? { label: s.playground.switchLabel }
-                : name === 'select'
-                  ? {
-                      label: s.playground.selectLabel,
-                      placeholder: s.playground.selectPlaceholder,
-                    }
-                  : name === 'combobox'
+              : name === 'date-picker'
+                ? { label: s.playground.datePickerLabel }
+                : name === 'switch'
+                  ? { label: s.playground.switchLabel }
+                  : name === 'select'
                     ? {
-                        label: s.playground.comboboxLabel,
-                        placeholder: s.playground.comboboxPlaceholder,
-                        'no-results-text': s.playground.comboboxNoResults,
+                        label: s.playground.selectLabel,
+                        placeholder: s.playground.selectPlaceholder,
                       }
-                    : name === 'pagination'
-                      ? { label: s.playground.paginationDefaults.label, 'total-pages': '20' }
-                      : {};
+                    : name === 'combobox'
+                      ? {
+                          label: s.playground.comboboxLabel,
+                          placeholder: s.playground.comboboxPlaceholder,
+                          'no-results-text': s.playground.comboboxNoResults,
+                        }
+                      : name === 'pagination'
+                        ? { label: s.playground.paginationDefaults.label, 'total-pages': '20' }
+                        : {};
 const web = supports(contract, 'web');
 const hasDemo = getStatusReport().components.find(item => item.name === name)?.pieces.nativeDemo;
 const nativeDemoUrl = hasDemo

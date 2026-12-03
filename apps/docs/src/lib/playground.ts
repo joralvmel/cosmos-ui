@@ -84,6 +84,7 @@ export interface PlaygroundLabels {
   dialogConfirmationAction?: string;
   dialogCancel?: string;
   checkboxLabel?: string;
+  datePickerLabel?: string;
   textareaLabel?: string;
   textareaInvalid?: string;
   switchLabel?: string;
@@ -261,6 +262,9 @@ export function initPlayground(
   }
   if (contract.name === 'checkbox') {
     values.label = labels.checkboxLabel ?? 'Accept terms';
+  }
+  if (contract.name === 'date-picker') {
+    values.label = labels.datePickerLabel ?? 'Appointment date';
   }
   if (contract.name === 'textarea') {
     values.label = labels.textareaLabel ?? 'Message';
@@ -1493,6 +1497,9 @@ export function initPlayground(
         }
         if (contract.name === 'combobox' && name === 'value') {
           Reflect.set(target, 'valueControlled', value !== undefined);
+        }
+        if (contract.name === 'date-picker' && name === 'value') {
+          Reflect.set(target, 'valueControlled', true);
         }
         const resolved =
           spec?.type === 'reference' && typeof value === 'string'

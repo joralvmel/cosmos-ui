@@ -86,6 +86,7 @@ const strings = {
       textareaLabel: 'Message',
       textareaInvalid:
         'Use a non-empty label, positive row count and nonnegative whole maximum length.',
+      datePickerLabel: 'Appointment date',
       switchLabel: 'Enable notifications',
       switchInvalid: 'Use a non-empty label and a semantic size.',
       listboxLabel: 'Choose produce',
@@ -285,6 +286,7 @@ const strings = {
       textareaLabel: 'Mensaje',
       textareaInvalid:
         'Usa una etiqueta no vacía, un número positivo de filas y una longitud máxima entera no negativa.',
+      datePickerLabel: 'Fecha de la cita',
       switchLabel: 'Activar notificaciones',
       switchInvalid: 'Usa una etiqueta no vacía y un tamaño semántico.',
       listboxLabel: 'Elige productos',

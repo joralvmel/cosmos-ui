@@ -1,6 +1,12 @@
 export type Messages = Readonly<Record<string, string>>;
 export type Values = Readonly<Record<string, string | number | Date>>;
 
+export {
+  datePickerMessages,
+  datePickerMessagesEn,
+  datePickerMessagesEs,
+} from './date-picker.js';
+
 export interface Translator {
   readonly locale: string;
   /** Formats a message: `{name}` arguments, numbers and dates formatted with `Intl`. */

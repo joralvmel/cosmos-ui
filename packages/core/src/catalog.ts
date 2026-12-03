@@ -392,8 +392,12 @@ export const catalog: readonly CatalogEntry[] = [
     category: 'form',
     batch: 'E',
     priority: 1,
-    dependsOn: ['popover', 'calendar', 'text-field'],
+    dependsOn: ['popover', 'calendar', 'text-field', 'icon'],
     pattern: apg('dialog-modal/examples/datepicker-dialog'),
+    status: 'in-progress',
+    notes: [
+      'React and Angular browser integration is not yet verified; wrapper tests pass in happy-dom and Angular TestBed.',
+    ],
   }),
   entry({
     name: 'date-range-picker',

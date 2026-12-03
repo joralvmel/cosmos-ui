@@ -1010,6 +1010,73 @@ Presents a structured set of actions and links from a consumer-owned button trig
 | `Printable characters` | Moves focus to a matching item label using typeahead. |
 | `Android Back` | Proposes closing an open menu on Android. |
 
+### `date-picker` (`<cosm-date-picker>`)
+
+Selects one Gregorian date from a localized calendar anchored to a labeled read-only date field.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | string | Required | Accessible name for the read-only date field; the built-in calendar trigger has its own localized name. |
+| `labelHidden` | boolean | `false` | Visually hides the field label while retaining its accessible name; useful when surrounding context already supplies the visible label. |
+| `value` | string | — | Controlled selected Gregorian date in YYYY-MM-DD form; a bound value is controlled even when undefined, and a selection proposal waits for the owner to supply the accepted value. |
+| `defaultValue` | string | — | Initial autonomous selected Gregorian date in YYYY-MM-DD form; later updates do not reset selection. Web form reset restores it. |
+| `min` | string | — | Inclusive earliest selectable Gregorian date in YYYY-MM-DD form; malformed dates are rejected. |
+| `max` | string | — | Inclusive latest selectable Gregorian date in YYYY-MM-DD form; malformed dates and a value earlier than min are rejected. |
+| `locale` | string | — | BCP 47 display locale for the field date, calendar labels, week start and text direction; defaults to the environment locale. |
+| `variant` | 'outlined' \| 'filled' | `outlined` | Outlined or filled field treatment, matching Text Field. |
+| `size` | 'sm' \| 'md' \| 'lg' | `md` | Semantic field size matching Text Field; native controls retain at least 44-point touch targets. |
+| `helperText` | string | — | Optional supporting text associated with the date field. |
+| `errorText` | string | — | Optional consumer-localized error associated with the field; a nonempty trimmed value also exposes invalid state. |
+| `invalid` | boolean | `false` | External invalid state when visible error text is supplied elsewhere, independent of browser constraints or consumer business validation. |
+| `required` | boolean | `false` | Exposes required semantics; on web, a selected date is required for native custom-element form validity. |
+| `disabled` | boolean | `false` | Disables the field, trigger and calendar interaction; on web, follows disabled fieldsets and excludes the value from form submission. |
+| `readOnly` | boolean | `false` | Prevents date selection while the field remains focusable and form-submittable on web; unlike disabled, it does not remove the value from submission. |
+| `name` | string | — | Web form field name; React Native has no HTML form association or name-based submission. |
+
+**Events**
+
+| DOM | React | Angular | React Native | Detail | Description |
+| --- | --- | --- | --- | --- | --- |
+| `cosm-change` | `onChange` | `(valueChange)` | `onValueChange` | `DatePickerChangeDetail` | Proposes an enabled selected date as a canonical YYYY-MM-DD value; a controlled form reset without defaultValue may propose undefined to clear. Autonomous selection commits immediately and controlled selection waits for the owner. |
+
+**CSS parts**
+
+| Name | Description |
+| --- | --- |
+| `base` | Field, trigger and popup relationship. |
+| `label` | Visible or visually hidden accessible field label. |
+| `input` | Read-only localized display of the selected date. |
+| `trigger` | Built-in localized action that opens the calendar. |
+| `popup` | Non-modal surface anchored to the field. |
+| `calendar` | Existing Cosmos Calendar with its date grid and navigation. |
+| `helper-text` | Supporting text associated with the field. |
+| `error-text` | Error description associated with the field. |
+
+**CSS custom properties**
+
+| Name | Description |
+| --- | --- |
+| `--cosm-date-picker-background` | Date field background. |
+| `--cosm-date-picker-color` | Date field text color. |
+| `--cosm-date-picker-border` | Date field boundary color. |
+| `--cosm-date-picker-focus` | Visible keyboard focus indicator color. |
+| `--cosm-date-picker-radius` | Date field corner radius. |
+
+**Keyboard**
+
+| Keys | Action |
+| --- | --- |
+| `Tab`, `Shift+Tab` | Moves focus normally between the field trigger and calendar; opening does not move focus or trap it. |
+| `Enter`, `Space` | Activates the focused trigger once to request the calendar to open. |
+| `ArrowLeft`, `ArrowRight` | In the calendar grid, moves the active date by one day following visual RTL/LTR order. |
+| `ArrowUp`, `ArrowDown` | In the calendar grid, moves the active date by one week. |
+| `Home`, `End` | In the calendar grid, moves to the localized week start or end. |
+| `PageUp`, `PageDown` | In the calendar grid, moves the active date by one month. |
+| `Shift+PageUp`, `Shift+PageDown` | In the calendar grid, moves the active date by one year. |
+| `Enter`, `Space` | In the calendar grid, proposes selection of the active enabled date. |
+| `Escape` | Requests the anchored Popover to close. |
+| `Android Back` | Requests the anchored Popover to close while open. |
+
 
 ## Rules for AI assistants
 
