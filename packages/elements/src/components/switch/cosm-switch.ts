@@ -65,8 +65,8 @@ const styles = css`
       var(--cosm-border-strong, oklch(0.64 0.01 268))
     );
     transition:
-      background-color var(--cosm-motion-fast, 120ms) ease,
-      border-color var(--cosm-motion-fast, 120ms) ease;
+      background-color var(--cosm-duration-fast, 120ms) var(--cosm-easing-standard, ease),
+      border-color var(--cosm-duration-fast, 120ms) var(--cosm-easing-standard, ease);
   }
   .thumb {
     position: absolute;
@@ -79,8 +79,8 @@ const styles = css`
     box-shadow: var(--cosm-shadow-sm, 0 1px 2px oklch(0 0 0 / 0.2));
     transform: translateY(-50%);
     transition:
-      inset-inline-start var(--cosm-motion-fast, 120ms) ease,
-      background-color var(--cosm-motion-fast, 120ms) ease;
+      inset-inline-start var(--cosm-duration-fast, 120ms) var(--cosm-easing-standard, ease),
+      background-color var(--cosm-duration-fast, 120ms) var(--cosm-easing-standard, ease);
   }
   .input:checked + .track {
     border-color: var(
@@ -101,7 +101,7 @@ const styles = css`
   }
   .input:focus-visible + .track {
     outline: 2px solid var(--cosm-switch-focus, var(--cosm-focus-ring, oklch(0.55 0.2 268)));
-    outline-offset: 3px;
+    outline-offset: 2px;
   }
   .label {
     overflow-wrap: anywhere;
@@ -133,6 +133,17 @@ const styles = css`
   :host([invalid]) .track {
     border-color: var(--cosm-danger, oklch(0.55 0.16 19));
     background: var(--cosm-danger, oklch(0.55 0.16 19));
+  }
+  @media (hover: hover) {
+    :host(:not([invalid])) .base:where([data-disabled='false']):hover .track {
+      border-color: var(--cosm-switch-border, var(--cosm-primary, oklch(0.55 0.2 268)));
+    }
+    :host(:not([invalid])) .base:where([data-disabled='false']):hover .input:checked + .track {
+      border-color: var(
+        --cosm-switch-checked-track-background,
+        var(--cosm-primary-hover, oklch(0.49 0.2 268))
+      );
+    }
   }
   @media (forced-colors: active) {
     .track {

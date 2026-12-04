@@ -180,7 +180,7 @@ export function Checkbox({
             flexDirection: 'row',
             alignItems: 'center',
             gap: theme.space.sm,
-            opacity: disabled ? 0.5 : 1,
+            opacity: disabled ? 0.56 : 1,
           },
         ]}
       >

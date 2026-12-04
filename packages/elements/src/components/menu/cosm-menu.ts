@@ -76,16 +76,26 @@ const styles = css`
     text-decoration: none;
     cursor: pointer;
   }
-  .item:hover,
-  .item:focus-visible {
-    background: var(--cosm-surface-raised, oklch(0.96 0.008 268));
+  @media (hover: hover) {
+    .item:hover:not([aria-disabled='true']) {
+      background: var(--cosm-neutral-2, oklch(0.96 0.008 268));
+    }
   }
-  .item:active {
+  .item:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: 2px solid var(--cosm-focus-ring, oklch(0.55 0.2 268));
+    outline-offset: -2px;
+  }
+  .item:focus-visible:not([aria-disabled='true']) {
+    background: var(--cosm-neutral-2, oklch(0.96 0.008 268));
+  }
+  .item:active:not([aria-disabled='true']) {
     background: var(--cosm-primary-subtle, oklch(0.94 0.03 268));
   }
   .item[aria-disabled='true'] {
     color: var(--cosm-fg-muted, oklch(0.48 0.01 268));
-    cursor: default;
+    cursor: not-allowed;
   }
   .icon {
     display: inline-flex;

@@ -64,12 +64,12 @@ const styles = css`
     background: var(--cosm-textarea-background, var(--cosm-neutral-2, oklch(0.96 0.008 268)));
   }
   @media (hover: hover) {
-    .control:has(.textarea:not(:disabled)):hover:not([data-invalid='true']) {
+    .control:hover:where(:has(.textarea:not(:disabled))):where(:not([data-invalid='true'])) {
       border-color: var(--cosm-textarea-border, var(--cosm-primary, oklch(0.55 0.2 268)));
     }
   }
   .control[data-invalid='true'] {
-    border-color: var(--cosm-textarea-border, var(--cosm-danger, oklch(0.55 0.16 19)));
+    border-color: var(--cosm-danger, oklch(0.55 0.16 19));
   }
   .control:focus-within {
     border-color: var(--cosm-textarea-focus, var(--cosm-focus-ring, oklch(0.55 0.2 268)));
@@ -111,6 +111,9 @@ const styles = css`
     color: var(--cosm-danger-text, var(--cosm-danger, oklch(0.48 0.14 19)));
   }
   :host([disabled]) {
+    opacity: 0.58;
+  }
+  :host(:disabled) {
     opacity: 0.58;
   }
   @media (forced-colors: active) {

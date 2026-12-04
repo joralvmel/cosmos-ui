@@ -62,6 +62,11 @@ foreground treatment and no activation. Separators use the subtle border token. 
 inherit the row foreground and never contribute to the accessible name. Respect reduced motion;
 no animation is required.
 
+Items follow the Listbox option states: enabled items use `neutral-2` on pointer hover
+(hover-capable devices only) and keyboard focus, with the inset `focus-ring` outline of Listbox
+options; pressed items use `primary-subtle`. Disabled items get no hover or pressed surface. Native
+uses `primary-subtle` for the pressed surface.
+
 On native, obtain all colors, spacing and type values from `useTheme()`. Apply the approved
 style hooks without allowing an override to reduce the minimum touch target.
 

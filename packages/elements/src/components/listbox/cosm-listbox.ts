@@ -114,6 +114,11 @@ const styles = css`
   .option[data-active='true']:not([aria-disabled='true']):not([data-selected='true']) {
     background: var(--cosm-neutral-2, oklch(0.96 0.008 268));
   }
+  @media (hover: hover) {
+    :host(:not([disabled])) .option:hover:not([aria-disabled='true']):not([data-selected='true']) {
+      background: var(--cosm-neutral-2, oklch(0.96 0.008 268));
+    }
+  }
   .option[data-selected='true'] {
     color: var(--cosm-listbox-selected-color, var(--cosm-primary-text, oklch(0.45 0.17 268)));
     background: var(--cosm-listbox-selected-background, var(--cosm-primary-subtle, oklch(0.93 0.03 268)));

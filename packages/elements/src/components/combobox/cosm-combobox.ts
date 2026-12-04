@@ -92,7 +92,7 @@ const styles = css`
     opacity: 1;
   }
   .input[aria-invalid='true'] {
-    border-color: var(--cosm-danger, oklch(0.55 0.2 25));
+    border-color: var(--cosm-danger, oklch(0.55 0.16 19));
   }
   @media (hover: hover) {
     .input:hover:where(:not(:disabled)):where(:not([aria-invalid='true'])) {
@@ -111,7 +111,12 @@ const styles = css`
   }
   .input:disabled {
     cursor: not-allowed;
-    opacity: 0.55;
+  }
+  :host([disabled]) {
+    opacity: 0.58;
+  }
+  :host(:disabled) {
+    opacity: 0.58;
   }
   :host([size='sm']) {
     --_control-height: var(--cosm-control-sm, 2rem);
@@ -141,13 +146,22 @@ const styles = css`
     cursor: pointer;
     font-size: var(--_font-size, var(--cosm-text-md, 1rem));
   }
-  .option[data-active='true']:not([aria-disabled='true']) {
+  .option[data-active='true']:not([aria-disabled='true']):not([aria-selected='true']) {
     background: var(
       --cosm-combobox-option-active-background,
       var(--cosm-neutral-2, oklch(0.96 0.008 268))
     );
   }
+  @media (hover: hover) {
+    .option:hover:not([aria-disabled='true']):not([aria-selected='true']) {
+      background: var(
+        --cosm-combobox-option-active-background,
+        var(--cosm-neutral-2, oklch(0.96 0.008 268))
+      );
+    }
+  }
   .option[aria-selected='true'] {
+    background: var(--cosm-primary-subtle, oklch(0.94 0.024 268));
     color: var(--cosm-primary-text, oklch(0.45 0.17 268));
     font-weight: var(--cosm-weight-semibold, 600);
   }

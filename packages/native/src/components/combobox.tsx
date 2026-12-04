@@ -371,15 +371,18 @@ export function Combobox({
                   color: theme.colors.fg,
                   fontSize: theme.text[size],
                   borderWidth: 1,
-                  borderColor: currentInvalid
-                    ? theme.colors.danger
-                    : expanded
-                      ? theme.colors['focus-ring']
+                  borderColor: expanded
+                    ? theme.colors['focus-ring']
+                    : currentInvalid
+                      ? theme.colors.danger
                       : theme.colors['border-strong'],
                   borderRadius: theme.radius.md,
-                  backgroundColor:
-                    variant === 'filled' ? theme.colors['surface-raised'] : theme.colors.bg,
-                  opacity: disabled ? 0.55 : 1,
+                  backgroundColor: expanded
+                    ? theme.colors['primary-subtle']
+                    : variant === 'filled'
+                      ? theme.colors['surface-raised']
+                      : theme.colors.bg,
+                  opacity: disabled ? 0.58 : 1,
                 }}
               />
             </View>

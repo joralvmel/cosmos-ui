@@ -43,6 +43,7 @@ const styles = css`
   .label {
     display: block;
     margin-block-end: var(--cosm-space-xs, 0.25rem);
+    padding: 0;
     color: var(--cosm-fg, oklch(0.24 0.01 268));
     font-size: var(--cosm-text-sm, 0.875rem);
     font-weight: var(--cosm-weight-medium, 500);
@@ -90,6 +91,7 @@ const styles = css`
       var(--cosm-radio-group-border, var(--cosm-border-strong, oklch(0.64 0.01 268)));
     border-radius: 50%;
     background: var(--cosm-bg, oklch(0.985 0.007 268));
+    transition: border-color var(--cosm-duration-fast, 120ms) var(--cosm-easing-standard, ease);
   }
   .indicator {
     width: 48%;
@@ -97,6 +99,7 @@ const styles = css`
     border-radius: 50%;
     background: var(--cosm-radio-group-indicator, var(--cosm-primary, oklch(0.55 0.2 268)));
     opacity: 0;
+    transition: opacity var(--cosm-duration-fast, 120ms) var(--cosm-easing-standard, ease);
   }
   .input:checked + .control {
     border-color: var(
@@ -131,11 +134,12 @@ const styles = css`
     font-size: var(--cosm-text-xs, 0.75rem);
   }
   .option[data-disabled='true'] {
-    color: var(--cosm-fg-muted, oklch(0.48 0.01 268));
     cursor: not-allowed;
   }
-  .base[data-disabled='true'] .option {
-    cursor: not-allowed;
+  .base:not([data-disabled='true']) .option[data-disabled='true'],
+  .base[data-disabled='true'] .label,
+  .base[data-disabled='true'] .options {
+    opacity: 0.56;
   }
   .base[data-invalid='true'] .control,
   .base[data-invalid='true'] .input:checked + .control {
@@ -185,6 +189,12 @@ const styles = css`
     }
     .input:focus-visible + .control {
       outline-color: Highlight;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .control,
+    .indicator {
+      transition: none;
     }
   }
 `;

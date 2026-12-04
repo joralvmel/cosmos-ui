@@ -173,10 +173,10 @@ export function Select({
                   onHoverIn={() => setHovered(true)}
                   onHoverOut={() => setHovered(false)}
                   style={({ pressed }) => {
-                    const borderColor = currentInvalid
-                      ? theme.colors.danger
-                      : expanded
-                        ? theme.colors['focus-ring']
+                    const borderColor = expanded
+                      ? theme.colors['focus-ring']
+                      : currentInvalid
+                        ? theme.colors.danger
                         : !disabled && hovered
                           ? theme.colors.primary
                           : theme.colors['border-strong'];
@@ -197,7 +197,7 @@ export function Select({
                           : variant === 'filled'
                             ? theme.colors['surface-raised']
                             : theme.colors.bg,
-                        opacity: disabled ? 0.55 : pressed ? 0.86 : 1,
+                        opacity: disabled ? 0.58 : pressed ? 0.86 : 1,
                       },
                       triggerStyle,
                       { minHeight: triggerMinHeight },
