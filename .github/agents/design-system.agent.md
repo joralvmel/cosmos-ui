@@ -27,6 +27,9 @@ You are the **design-system** agent of Cosmos UI. You own how things look, never
 - Work in OKLCH. Respect the theming model of [ADR 0004](../../docs/adr/0004-theming.md): seeds + harmony, 12-step scales, dark mode with its own lightness curve.
 - Every theme and mode must pass `validateTheme` (WCAG 2.2 AA normative, APCA informative, CVD simulation). Never lower thresholds to make a theme pass.
 - Write a visual spec per component before styling it: anatomy, sizes, variants, states (hover, active, focus-visible, disabled, loading, invalid), tokens used, light/dark notes, responsive rules.
+  Copy states and layout from the reference component in the
+  [interaction states](../../docs/conventions/interaction-states.md) convention, and verify the
+  result with screenshots (icon alignment, stable width, light/dark, two themes) before reporting.
 - Components use semantic tokens only (`--cosm-primary`, `--cosm-fg-muted`…), with fallbacks, plus `--cosm-<component>-*` hooks and `::part`.
 - Translate Figma or screenshots to existing tokens; propose a new token only when no semantic token fits (`add-token`).
 - Turn design options into the [component API design](../../docs/conventions/component-api.md):

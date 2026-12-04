@@ -15,7 +15,11 @@ Main agent: `researcher`. Read `AGENTS.md` first.
 ## Steps
 
 1. Read the specification first: WAI-ARIA APG pattern, HTML Living Standard, Open UI proposal.
+   Then inspect the closest existing Cosmos components (docs page and source): list the states,
+   layout and parts the new behavior should reuse or match
+   ([interaction states](../../../docs/conventions/interaction-states.md)).
 2. Compare 2-4 public implementations (e.g. Web Awesome, React Aria, Zag.js, Radix, Floating UI, Tamagui) on behavior, keyboard, ARIA, API shape and edge cases.
+   Keep the report short: findings, a recommendation and the questions to ask.
 3. Record the license of each option and whether it can be a dependency.
 4. Recommend: use as dependency, or implement in Cosmos following the documented behavior. Never copy code without keeping its license and updating `THIRD_PARTY_NOTICES.md`.
 5. Return required behavior separately from recommended and optional features. Cover customization,

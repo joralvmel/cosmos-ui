@@ -38,7 +38,11 @@ You are the **component builder** of Cosmos UI.
   sizes, controlled `value`/`defaultValue` pairs and minimal typed events. Never add
   implementation or styling knobs while implementing; remove unused scaffold props.
 - Implement behavior in Lit using core headless helpers; wrappers only forward. Use `cosm-button` as the reference for actions.
-- Hand the native implementation to `native-expert` and the visual spec to `design-system` when they are not part of your task.
+- Implement the native component, docs and tests yourself in the same task, following
+  [efficient execution](../../docs/conventions/component-workflow.md#efficient-execution).
+  Delegate only the initial research and one final review; do not hand each platform to another
+  specialist. Match the [interaction states](../../docs/conventions/interaction-states.md) of the
+  reference component and reuse stable components instead of redrawing them.
 - Remove every `TODO(generator)` marker.
 - Hand validated work to `finish-work` for an automatic local commit and review pause, not an
   immediate push/PR. Requested revisions use new commits and another pause.

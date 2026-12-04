@@ -20,6 +20,10 @@ Main agent: `component-builder`. Read `AGENTS.md` first.
 
 1. Run `component-status` for the component: it must be in the catalog and its `dependsOn` must be stable (otherwise build the dependencies first or use native primitives and record a catalog note).
 2. Start a branch with `start-work` (`feat/<package>-<name>`). Ask `researcher` for references when the behavior is new (`research-reference`).
+   Work under [efficient execution](../../../docs/conventions/component-workflow.md#efficient-execution):
+   you implement every platform; delegate only research and a final review. Identify the closest
+   existing components and their [interaction states](../../../docs/conventions/interaction-states.md)
+   before proposing anything, and reuse stable components as parts.
 3. Follow the [component workflow](../../../docs/conventions/component-workflow.md): get research
    before selecting features, present required/recommended/optional capabilities, then ask informed
    design/API questions in the main conversation. Apply the
@@ -39,10 +43,13 @@ Main agent: `component-builder`. Read `AGENTS.md` first.
    visual spec. Reopen scope approval instead of silently adding features, dependencies or API.
 6. Complete the React events map and the Angular inputs/outputs from the contract.
 7. Implement the native component and its demo screen (`create-native-component` steps 3-6).
-8. Write tests on every platform: shared scenarios, drift tests and platform specifics (`add-contract-tests`).
+8. Write tests on every platform: shared scenarios once, drift tests and only platform-specific cases (`add-contract-tests`).
+   Run focused package tests while working; use the shared `tools/browser/smoke.mjs` harness for
+   the browser check of the web component and its wrappers.
 9. Write the docs pages (EN + ES) in the anatomy order and update `llms.md` (`add-docs-page`, `add-playground`).
 10. Edit the generated changeset and remove every `TODO(generator)` marker (`npm run status` keeps the component "in progress" while markers remain).
-11. Run the structure test and full checks, then collect the workflow's runtime evidence matrix.
+11. Run the structure test and the full checks once, then collect the workflow's runtime evidence matrix
+    and the visual verification (screenshots of states, icon alignment, stable width).
     Test real web/wrapper integration and the native demo, not just mocks or exports. Inventory
     completeness alone is not readiness. Apply the
     [readiness policy](../../../docs/conventions/component-workflow.md#default-readiness-policy):

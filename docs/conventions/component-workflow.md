@@ -17,6 +17,10 @@ this one component; they do not replace either approval gate or the Cosmos contr
 
 - Check the inventory, existing contracts, architecture decisions and dependencies. Start a local
   work branch from up-to-date `develop`; preserve unrelated work.
+- Inspect the closest existing Cosmos components first and follow their states, sizes, layout and
+  composition ([interaction states](interaction-states.md)). Reuse stable components (Listbox,
+  Popover, Checkbox, Icon Button…) instead of redrawing them; list in the research which existing
+  component each part reuses or matches.
 - For a new component, get the `researcher` report before deciding its feature set. For an extension,
   research the new behavior; reuse linked findings when they still cover the requested change.
   An exact bug fix within an already approved contract does not need another feature interview.
@@ -58,6 +62,40 @@ conversation transcripts. When approved decisions already exist, reuse them inst
 again. Reopen this gate if new research or implementation requires a meaningful scope, API,
 dependency or design change; explain the difference before proceeding.
 
+### Iteration size
+
+Keep each implementation iteration to one coherent feature group that can be reviewed in one
+sitting. When a request mixes several features (for example fixed width, checkbox options, chips,
+clear action and tree selection), propose an order, implement the first group, commit and pause;
+the next groups follow as separate iterations. A behavior with its own pattern and keyboard model
+(such as a tree) becomes its own component and is composed afterwards. Changes to shared
+components (Listbox, Popover, Text Field…) are called out explicitly in the scope because they
+widen the validation and risk.
+
+## Efficient execution
+
+Time goes into rebuilding, rereading and rewriting, not into decisions. Keep the loop short:
+
+- **One implementer.** The main agent implements every platform itself. Delegate at most the
+  initial research (`researcher`) and one final review (`reviewer`); do not hand each platform,
+  the docs or the tests to a different specialist, because each one rereads the instructions and
+  the code from scratch.
+- **Read once.** Read the instructions and the reference component once per task; do not reload
+  them for each step or sub-agent.
+- **Validation tiers.** While working, run only the affected package tests, e.g.
+  `npx turbo run test --filter=@joralvmel/cosmos-elements` or `npx vitest run test/<name>.test.ts`
+  inside the package. Build the docs site, the native demo and run the full
+  `npx biome ci . && npx turbo run typecheck test build` **once**, before the local commit (and
+  again only if code changed afterwards). A full run costs about 4 minutes when `core` changes.
+- **Test budget.** Behavior lives in the shared scenarios and runs on every platform through the
+  drivers; write it once. Platform test files only add what is platform specific (forms, wrapper
+  bindings, native accessibility props, drift). Do not duplicate scenario assertions per platform.
+- **Browser checks.** Use the shared harness in `tools/browser/smoke.mjs` (one smoke file per
+  component, covering the web component and its React and Angular wrappers) instead of writing
+  servers or CDP clients. Run it once the implementation is stable, not after every edit.
+- **Stop on blockers.** If an environment is unavailable or a check fails twice for the same
+  reason, report it instead of retrying variations.
+
 ## 3. Implement the accepted scope
 
 - Generate the scaffold; finalize the core contract and shared scenarios before platform behavior.
@@ -68,14 +106,18 @@ dependency or design change; explain the difference before proceeding.
   Extend shared generator/control support only for a demonstrated gap, not speculative features.
 - Keep examples representative: normal use, relevant states, customization and documented limits.
   The Playground and native demo must exercise the accepted API, not just render a default.
+- Match the [interaction states](interaction-states.md) of the reference component (hover, active,
+  focus, invalid, disabled), keep field widths stable and align icons with the text line.
 
 ## 4. Validate with evidence
 
 Agents run the checks themselves using available tools; do not make the user the default tester.
-Run focused regressions while working, then the required repository checks before the local review
-commit: `npx biome ci . && npx turbo run typecheck test build`, `npm run check-terms` and
+Follow the validation tiers of [efficient execution](#efficient-execution): focused tests while
+working, then the required repository checks once before the local review commit:
+`npx biome ci . && npx turbo run typecheck test build`, `npm run check-terms` and
 `npm run status`. Check changesets when publishable packages changed. Do not install tools or
-dependencies merely to satisfy this list without the required authorization.
+dependencies merely to satisfy this list without the required authorization. Include the visual
+verification of the [interaction states](interaction-states.md#visual-verification) convention.
 
 ### Default readiness policy
 

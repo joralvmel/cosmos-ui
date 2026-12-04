@@ -89,6 +89,10 @@ with `npx vitest run` (Turborepo filters do it for you).
    decisions in `docs/design/<name>.md`; scaffold, then finalize the contract and shared scenarios
    (`define-contract`) before platform behavior.
 5. Implement the approved scope per platform; complete docs (EN + ES), demos, `llms.md` and changeset.
+   Work under [efficient execution](docs/conventions/component-workflow.md#efficient-execution):
+   one implementer, focused tests while working, the full check once before the commit, small
+   iterations, and the [interaction states](docs/conventions/interaction-states.md) of the closest
+   existing component.
 6. Run validation and report the workflow's evidence matrix. Browser, wrapper, React Native Web and
    native runtime checks are distinct; mocks/builds do not prove device interaction.
 7. `finish-work` automatically creates a verified **local commit**, reports its SHA and pauses for

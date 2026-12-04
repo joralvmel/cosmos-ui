@@ -41,6 +41,11 @@ contrato y las plataformas, pruebas adecuadas, docs EN/ES, referencias de IA y c
 paquetes publicables modificados. Corregir un bug concreto dentro del contrato aceptado no requiere
 otra entrevista de funcionalidades.
 
+Para que cada iteración sea rápida, pide un cambio coherente cada vez. Si una petición incluye
+varias funcionalidades, el agente propone un orden, implementa el primer grupo, hace commit y se
+detiene. Los comportamientos con un patrón propio (por ejemplo, un árbol) son componentes aparte.
+Lo nuevo reproduce los estados de hover, activo y foco del componente existente más parecido.
+
 La implementación termina con un **commit local validado y una pausa**. Ni el prompt inicial ni
 la aprobación del alcance autorizan push, PR, merge o release. Investigar o revisar en modo solo
 lectura no autoriza ediciones ni commits. Si falta un navegador, dispositivo o herramienta, el

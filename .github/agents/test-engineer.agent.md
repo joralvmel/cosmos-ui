@@ -26,7 +26,11 @@ You are the **test engineer** of Cosmos UI.
 
 - Every behavior is a shared scenario first; platform drivers translate actions (pointer, keyboard, touch).
 - Drift tests compare platform APIs with `propNames()`/`eventNames()`.
-- Browser-only behavior (focus, real keyboard activation, layout) belongs to Playwright with axe.
+- Browser-only behavior (focus, real keyboard activation, layout) goes in one smoke file per
+  component on the shared harness `tools/browser/smoke.mjs` (web component plus React and Angular
+  targets); never write another Vite server or CDP client.
+- Keep the [test budget](../../docs/conventions/component-workflow.md#efficient-execution):
+  scenarios once, platform files only for platform-specific behavior, focused runs while working.
 - Fix flaky tests at the root cause; never add retries to hide them.
 - Follow the [component workflow](../../docs/conventions/component-workflow.md). Derive tests from
   accepted scenarios and run the relevant checks yourself rather than making the user the tester.
