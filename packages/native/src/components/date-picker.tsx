@@ -157,11 +157,15 @@ export function DatePicker(props: DatePickerProps) {
     .join('. ');
   const height = Math.max(minimumTarget, theme.control[size]);
   const borderColor = focused
-    ? theme.colors.primary
+    ? theme.colors['focus-ring']
     : isInvalid
       ? theme.colors.danger
       : theme.colors['border-strong'];
-  const fieldBackground = variant === 'filled' ? theme.colors['surface-raised'] : theme.colors.bg;
+  const fieldBackground = focused
+    ? theme.colors['primary-subtle']
+    : variant === 'filled'
+      ? theme.colors['surface-raised']
+      : theme.colors.bg;
   const webSemantics =
     Platform.OS === 'web'
       ? {
@@ -262,13 +266,13 @@ export function DatePicker(props: DatePickerProps) {
                 borderColor,
                 borderRadius: theme.radius.md,
                 backgroundColor: fieldBackground,
-                opacity: disabled ? 0.5 : 1,
+                opacity: disabled ? 0.58 : 1,
                 ...(Platform.OS === 'web'
                   ? {
                       outlineWidth: focused ? 2 : 0,
                       outlineOffset: -2,
                       outlineStyle: 'solid',
-                      outlineColor: theme.colors.primary,
+                      outlineColor: theme.colors['focus-ring'],
                     }
                   : {}),
               },
@@ -329,10 +333,7 @@ export function DatePicker(props: DatePickerProps) {
               }}
             >
               <View accessible={false} aria-hidden>
-                <Icon
-                  icon={calendarDays}
-                  color={disabled ? theme.colors['fg-muted'] : theme.colors.fg}
-                />
+                <Icon icon={calendarDays} color={theme.colors['fg-muted']} />
               </View>
             </Pressable>
           </View>

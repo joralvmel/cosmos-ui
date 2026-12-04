@@ -49,23 +49,13 @@ const styles = css`
   cosm-text-field {
     display: block;
     inline-size: 100%;
-    --cosm-text-field-background: var(
-      --cosm-date-picker-background,
-      var(--cosm-bg, oklch(0.985 0.007 268))
-    );
-    --cosm-text-field-color: var(--cosm-date-picker-color, var(--cosm-fg, currentColor));
-    --cosm-text-field-border: var(
-      --cosm-date-picker-border,
-      var(--cosm-border-strong, oklch(0.64 0.01 268))
-    );
-    --cosm-text-field-focus: var(
-      --cosm-date-picker-focus,
-      var(--cosm-primary, oklch(0.55 0.2 268))
-    );
-    --cosm-text-field-radius: var(
-      --cosm-date-picker-radius,
-      var(--cosm-radius-md, 0.5rem)
-    );
+    opacity: 1;
+    /* Unset date-picker hooks leave these invalid, so Text Field keeps its own state tokens. */
+    --cosm-text-field-background: var(--cosm-date-picker-background);
+    --cosm-text-field-color: var(--cosm-date-picker-color);
+    --cosm-text-field-border: var(--cosm-date-picker-border);
+    --cosm-text-field-focus: var(--cosm-date-picker-focus);
+    --cosm-text-field-radius: var(--cosm-date-picker-radius);
   }
   cosm-text-field::part(control) {
     padding-inline-end: calc(var(--_height) + var(--cosm-space-sm, 0.5rem));
@@ -79,51 +69,61 @@ const styles = css`
     inset-inline-end: var(--cosm-space-2xs, 0.125rem);
     top: calc(1.2em + var(--cosm-space-xs, 0.25rem) + var(--_height) / 2);
     z-index: 1;
+    display: flex;
     transform: translateY(-50%);
     font-size: var(--cosm-text-sm, 0.875rem);
   }
   :host([label-hidden]) .popover {
     top: calc(var(--_height) / 2);
   }
-  cosm-text-field::part(label) {
-    line-height: 1.2;
+  @media (hover: hover) {
+    .base:where(:not([data-invalid]):not([aria-disabled='true'])):hover
+      cosm-text-field::part(control) {
+      border-color: var(--cosm-date-picker-border, var(--cosm-primary, oklch(0.55 0.2 268)));
+    }
   }
-  :host(:not([disabled]))
-    .base:not([data-invalid]):not([aria-disabled='true']):hover
-    cosm-text-field::part(control) {
-    border-color: var(--cosm-primary, oklch(0.55 0.2 268));
-  }
-  :host(:not([disabled]))
-    .base:not([data-invalid]):not([aria-disabled='true']):focus-within
-    cosm-text-field::part(control),
-  :host(:not([disabled]))
-    .base:not([data-invalid]):not([aria-disabled='true']):has(cosm-popover[open])
+  .base:where(:not([aria-disabled='true'])):focus-within cosm-text-field::part(control),
+  .base:where(:not([aria-disabled='true'])):has(cosm-popover[open])
     cosm-text-field::part(control) {
     border-color: var(--cosm-date-picker-focus, var(--cosm-focus-ring, oklch(0.55 0.2 268)));
-    background: var(--cosm-primary-subtle, oklch(0.94 0.024 268));
+    background: var(
+      --cosm-date-picker-background,
+      var(--cosm-primary-subtle, oklch(0.94 0.024 268))
+    );
+    box-shadow: inset 0 0 0 1px
+      var(--cosm-date-picker-focus, var(--cosm-focus-ring, oklch(0.55 0.2 268)));
   }
   .trigger {
     display: inline-grid;
-    min-inline-size: var(--_height);
-    min-block-size: var(--_height);
+    min-inline-size: calc(var(--_height) - 2px);
+    min-block-size: calc(var(--_height) - 2px);
     place-items: center;
     padding: 0;
     border: 0;
-    border-radius: var(--cosm-date-picker-radius, var(--cosm-radius-sm, 0.25rem));
+    border-radius: var(--cosm-radius-sm, 0.25rem);
     background: transparent;
-    color: var(--cosm-date-picker-color, var(--cosm-fg, currentColor));
+    color: var(--cosm-date-picker-color, var(--cosm-fg-muted, oklch(0.48 0.01 268)));
+    font: inherit;
+    line-height: 0;
     cursor: pointer;
   }
-  .trigger:hover:not(:disabled) {
-    background: var(--cosm-neutral-3, color-mix(in oklab, currentColor 10%, transparent));
+  @media (hover: hover) {
+    .trigger:hover:not(:disabled) {
+      color: var(--cosm-primary-text, oklch(0.45 0.17 268));
+    }
   }
   .trigger:disabled {
-    color: var(--cosm-fg-muted, currentColor);
     cursor: not-allowed;
   }
   .trigger:focus-visible {
-    outline: 2px solid var(--cosm-date-picker-focus, var(--cosm-focus-ring, currentColor));
-    outline-offset: 2px;
+    outline: 2px solid var(--cosm-date-picker-focus, var(--cosm-focus-ring, oklch(0.55 0.2 268)));
+    outline-offset: -2px;
+  }
+  :host([disabled]) {
+    opacity: 0.58;
+  }
+  :host(:disabled) {
+    opacity: 0.58;
   }
   .calendar {
     min-inline-size: 20rem;
@@ -137,6 +137,12 @@ const styles = css`
   @media (forced-colors: active) {
     .trigger:focus-visible {
       outline-color: Highlight;
+    }
+    .base:focus-within cosm-text-field::part(control) {
+      border-color: Highlight;
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+      box-shadow: none;
     }
   }
   @media (prefers-reduced-motion: reduce) {

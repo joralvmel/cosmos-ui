@@ -67,6 +67,11 @@ Keyboard: `Tab` / `Shift+Tab` moves focus; `Space` toggles. The control has a pe
 name and help text association; checked and disabled are exposed through platform semantics.
 Motion is tokenized and reduced when `prefers-reduced-motion` is requested.
 
+Interaction states follow the [Checkbox reference](../conventions/interaction-states.md): on
+hover-capable Web pointers an enabled, valid unchecked track changes its border to `primary` and a
+checked track to `primary-hover`; disabled switches use `opacity: 0.56` and no hover; the focus
+outline uses the Checkbox `2px` offset. Native already matches the disabled opacity.
+
 ## Acceptance scenarios
 
 - Starts off; `defaultChecked` initializes autonomous on state.

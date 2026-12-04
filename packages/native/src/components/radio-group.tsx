@@ -283,7 +283,7 @@ export function RadioGroup({
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: theme.space.sm,
-                  opacity: optionDisabled ? 0.5 : 1,
+                  opacity: optionDisabled ? 0.56 : 1,
                   ...(Platform.OS === 'web' &&
                   focusVisible &&
                   focusedValue === option.value &&

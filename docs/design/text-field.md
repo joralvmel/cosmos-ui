@@ -170,6 +170,12 @@ and native observes mouse pointer enter/leave without simulating touch hover. Ex
 border and focus hooks, `appearance` and caller styles keep their precedence. No public API,
 ownership, event or form behavior changes.
 
+As the field reference of the [interaction states](../conventions/interaction-states.md), inline
+actions are muted (`fg-muted`) at rest, use `primary-text` on hover-capable pointers and show an
+inset `2px` focus ring that stays inside the box. The input and actions keep the box at the size
+height (`2px` border included). A disabled fieldset dims the host like `disabled`. Native uses
+the `focus-ring` color for focus and `opacity: 0.58` for disabled, matching the web.
+
 The review revision uses a single contiguous focus boundary: the themed border is reinforced
 inward, without a second offset outline. Action hover changes icon color, not the rectangular
 button background; keyboard focus on actions remains visible. The docs playground groups advanced

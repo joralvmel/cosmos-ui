@@ -25,6 +25,10 @@ follows the active Cosmos theme and permits standard `style`, `inputStyle`, `lab
 placeholder, border, focus, and radius.
 An enabled, valid Web control changes its border on hover; focus also applies a subtle themed
 background and visible focus ring. Disabled and invalid controls do not receive the hover treatment.
+States match the [Text Field reference](../conventions/interaction-states.md): focus wins over hover,
+invalid always uses the `danger` border, and the host is dimmed (`opacity: 0.58`) when disabled,
+including in a disabled fieldset. Native uses the `focus-ring` color and the `primary-subtle`
+focused surface unless `appearance` overrides them.
 No arbitrary content slots are provided.
 
 ## State ownership and events

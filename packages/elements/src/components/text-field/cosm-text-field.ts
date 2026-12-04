@@ -122,7 +122,7 @@ const styles = css`
   input {
     flex: 1;
     min-width: 0;
-    min-height: var(--_height);
+    min-height: calc(var(--_height) - 2px);
     padding: 0;
     border: 0;
     outline: 0;
@@ -145,21 +145,26 @@ const styles = css`
     display: inline-grid;
     flex: none;
     width: max(2rem, var(--_height));
-    min-height: max(2rem, var(--_height));
+    min-height: calc(max(2rem, var(--_height)) - 2px);
     place-items: center;
     padding: 0;
     border: 0;
     border-radius: var(--cosm-radius-sm, 0.25rem);
     background: transparent;
-    color: inherit;
+    color: var(--cosm-text-field-color, var(--cosm-fg-muted, oklch(0.48 0.01 268)));
     font: inherit;
     cursor: pointer;
   }
-  .action:hover {
-    color: var(--cosm-primary-text, oklch(0.45 0.17 268));
+  @media (hover: hover) {
+    .action:hover {
+      color: var(--cosm-primary-text, oklch(0.45 0.17 268));
+    }
   }
   .action:disabled {
     cursor: not-allowed;
+  }
+  .action:focus-visible {
+    outline-offset: -2px;
   }
   .message {
     display: block;
@@ -172,6 +177,9 @@ const styles = css`
     color: var(--cosm-danger-text, var(--cosm-danger, oklch(0.48 0.14 19)));
   }
   :host([disabled]) {
+    opacity: 0.58;
+  }
+  :host(:disabled) {
     opacity: 0.58;
   }
   @media (forced-colors: active) {

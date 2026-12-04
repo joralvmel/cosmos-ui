@@ -76,6 +76,15 @@ supporting/error text remain outside the control height. Native controls preserv
 minimum touch target at every size. Use theme tokens only, including in light/dark modes and all
 built-in themes.
 
+Interaction states follow the [Text Field reference](../conventions/interaction-states.md). The
+`--cosm-date-picker-*` hooks are forwarded to Text Field only when set, so the default rest, hover,
+focus, invalid and filled states are Text Field's own. Hover over the whole box (including the
+calendar action) and focus anywhere inside it, or an open calendar, show the Text Field hover and
+focus treatment; invalid keeps the danger border on hover. The disabled host uses
+`opacity: 0.58` once. The calendar action uses the Text Field inline action style (muted icon,
+`primary-text` on hover, inset focus ring) and is vertically centered on the control. Native
+mirrors the focus ring color, focused surface and disabled opacity.
+
 ## Accessibility and platform behavior
 
 - Require an accessible field label and give the built-in calendar trigger localized messages

@@ -46,6 +46,10 @@ definitions according to ADR 0005; no icon catalog or checkbox dependency.
 - Web CSS variables/parts and typed native style hooks customize colors, border, radius, typography,
   spacing, width and maximum height/scrolling. Defaults adapt to available width.
 - Support inherited RTL and theme light/dark modes. Add no animation.
+- Option states are the [reference for options](../conventions/interaction-states.md): enabled,
+  non-selected rows use `neutral-2` on pointer hover (hover-capable devices only) and when active;
+  selected rows use `primary-subtle` and `primary-text`; keyboard focus uses an inset `focus-ring`
+  outline.
 
 ## Composition boundary
 

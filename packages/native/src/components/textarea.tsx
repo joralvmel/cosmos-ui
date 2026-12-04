@@ -155,23 +155,27 @@ export function Textarea({
             minHeight: Math.max(MIN_TOUCH_TARGET, rows * lineHeight + padding * 2),
             borderWidth: 1,
             borderColor: focused
-              ? (appearance?.focus ?? theme.colors.primary)
+              ? (appearance?.focus ?? theme.colors['focus-ring'])
               : isInvalid
                 ? theme.colors.danger
                 : (appearance?.border ?? theme.colors['border-strong']),
             borderRadius: appearance?.radius ?? theme.radius.md,
             backgroundColor:
               appearance?.background ??
-              (variant === 'filled' ? theme.colors['surface-raised'] : theme.colors.bg),
+              (focused
+                ? theme.colors['primary-subtle']
+                : variant === 'filled'
+                  ? theme.colors['surface-raised']
+                  : theme.colors.bg),
             ...(Platform.OS === 'web'
               ? {
                   outlineWidth: focused ? 2 : 0,
                   outlineOffset: -2,
                   outlineStyle: 'solid' as const,
-                  outlineColor: appearance?.focus ?? theme.colors.primary,
+                  outlineColor: appearance?.focus ?? theme.colors['focus-ring'],
                 }
               : {}),
-            opacity: disabled ? 0.5 : 1,
+            opacity: disabled ? 0.58 : 1,
           },
         ]}
       >

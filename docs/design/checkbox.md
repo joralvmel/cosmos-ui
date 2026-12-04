@@ -65,6 +65,8 @@ checked/mixed border, leaving the surface and value unchanged. Web gates hover w
 [`@media (hover: hover)`](https://developer.mozilla.org/en-US/docs/Web/CSS/@media/hover);
 native uses Pressable hover events where a pointer is available. Invalid/disabled treatment,
 keyboard focus and existing CSS/style overrides retain priority. Touch does not simulate hover.
+Disabled checkboxes use `opacity: 0.56` on web and native; this is the disabled reference for
+Switch and Radio Group.
 Native exposes `accessibilityRole="checkbox"`, checked/mixed/disabled state, and associated
 localized help/error as an accessibility hint. React Native does not expose equivalent required or
 invalid states; consumers include required information in localized label/help text as needed.

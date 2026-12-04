@@ -40,6 +40,13 @@ Trigger hover, expanded, invalid, disabled, and focus-visible feedback use theme
 distinct from selection. The chevron rotates while expanded. Native touch targets remain at least
 44 logical points. Motion respects reduced-motion preferences on Web.
 
+Interaction states follow the [Text Field reference](../conventions/interaction-states.md): hover
+(hover-capable pointers only, not invalid or disabled) uses `primary`; focus and the expanded
+trigger use the `focus-ring` border with an inset ring and the `primary-subtle` surface instead of
+an offset outline; the host uses `opacity: 0.58` when disabled, including in a disabled fieldset.
+Options use the Listbox hover, selected and focus colors. Native mirrors the focus ring, focused
+surface and disabled opacity.
+
 ## Excluded and deferred
 
 Grouped options, per-option descriptions or icons, clearable selection, multiselect, search/filter,

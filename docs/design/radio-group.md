@@ -73,6 +73,13 @@ No motion is needed for normal selection. If a transition is used for border/foc
 motion disables it. All styling uses semantic theme tokens and must be checked in Cosmos and Nebula
 light/dark modes, including narrow and wide layouts.
 
+### Disabled and motion alignment
+
+Disabled treatment matches Checkbox: a disabled group dims its legend and options with
+`opacity: 0.56`, and a disabled option dims itself the same way (both web and native) instead of
+only muting its text. The boundary color and dot opacity use the fast duration token and are not
+animated under `prefers-reduced-motion`.
+
 ## Keyboard and platform behavior
 
 The component follows the ordinary, non-toolbar [WAI-ARIA Radio Group pattern](https://www.w3.org/WAI/ARIA/apg/patterns/radio/):

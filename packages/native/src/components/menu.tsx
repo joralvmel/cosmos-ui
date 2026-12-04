@@ -492,9 +492,11 @@ export function Menu({
                 style,
                 {
                   backgroundColor:
-                    pressed || activeIndex === index
-                      ? theme.colors['surface-raised']
-                      : 'transparent',
+                    pressed && !item.disabled
+                      ? theme.colors['primary-subtle']
+                      : activeIndex === index
+                        ? theme.colors['surface-raised']
+                        : 'transparent',
                   opacity: item.disabled ? 0.62 : 1,
                   paddingHorizontal: rowPadding[size],
                   gap: theme.space.sm,

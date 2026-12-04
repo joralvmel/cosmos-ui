@@ -360,7 +360,7 @@ export function TextField({
             paddingHorizontal: theme.space.sm,
             borderWidth: 1,
             borderColor: controlFocused
-              ? (appearance?.focus ?? theme.colors.primary)
+              ? (appearance?.focus ?? theme.colors['focus-ring'])
               : state.invalid
                 ? theme.colors.danger
                 : (appearance?.border ??
@@ -371,7 +371,7 @@ export function TextField({
                   outlineWidth: controlFocused ? 2 : 0,
                   outlineOffset: -2,
                   outlineStyle: 'solid',
-                  outlineColor: appearance?.focus ?? theme.colors.primary,
+                  outlineColor: appearance?.focus ?? theme.colors['focus-ring'],
                 }
               : {}),
             backgroundColor:
@@ -381,7 +381,7 @@ export function TextField({
                 : variant === 'filled'
                   ? theme.colors['surface-raised']
                   : theme.colors.bg),
-            opacity: disabled ? 0.5 : 1,
+            opacity: disabled ? 0.58 : 1,
           },
           controlStyle,
         ]}

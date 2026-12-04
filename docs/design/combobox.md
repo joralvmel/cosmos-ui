@@ -13,7 +13,11 @@ Included: controlled/uncontrolled `value` and `inputValue` state, a required loc
 sizes. Web, React, and Angular use the form-associated custom element; native uses TextInput,
 Popover, and Listbox without HTML form association. Native touch targets are at least 44pt.
 On the web, hover and focus use the same border and focused-fill treatment as TextField, with an
-inset focus indicator and a forced-colors outline.
+inset focus indicator and a forced-colors outline. The disabled host uses `opacity: 0.58` (also in a
+disabled fieldset). Options follow the Listbox colors: hover and active rows use `neutral-2` (or
+`--cosm-combobox-option-active-background`), the selected row uses `primary-subtle` with
+`primary-text`. Native mirrors the focus ring, the focused `primary-subtle` surface while expanded
+and the disabled opacity.
 
 Excluded: free-form values, multi-select, groups, descriptions, icons, option slots/renderers,
 remote or asynchronous results, virtualization, inline completion, automatic selection, blur
