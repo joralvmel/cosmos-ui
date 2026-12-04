@@ -116,7 +116,7 @@ async function startChrome() {
 
 /**
  * Serves `source` and `html`, opens one page per target and runs `test` against it. Uncaught
- * page errors fail the target. Resolves with the number of failed targets.
+ * page errors, rejections and console.error calls fail the target. Resolves with the number of failed targets.
  */
 export async function runBrowserSmoke({
   name,
@@ -178,6 +178,11 @@ export async function runBrowserSmoke({
           window.__smokeErrors = [];
           window.addEventListener('error', e => window.__smokeErrors.push(String(e.message)));
           window.addEventListener('unhandledrejection', e => window.__smokeErrors.push(String(e.reason)));
+          const consoleError = console.error.bind(console);
+          console.error = (...args) => {
+            window.__smokeErrors.push(args.map(String).join(' '));
+            consoleError(...args);
+          };
           if (document.readyState !== 'complete')
             await new Promise(r => window.addEventListener('load', r, { once: true }));
           await (await import('/@id/${moduleId}')).${target}();
