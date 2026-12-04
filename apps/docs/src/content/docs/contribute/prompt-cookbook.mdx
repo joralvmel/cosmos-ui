@@ -40,6 +40,11 @@ already requires research-led scope approval for new behavior, contract/platform
 appropriate tests, EN/ES docs, AI references and changesets for changed publishable packages.
 An exact bug fix within the accepted contract does not need another feature interview.
 
+To keep iterations fast, ask for one coherent change at a time. When a request lists several
+features, the agent proposes an order, implements the first group, commits and pauses. Behaviors
+with their own pattern (for example a tree) become separate components. New work matches the
+hover, active and focus states of the closest existing component.
+
 Implementation ends with a validated **local commit and a pause**. Neither the initial prompt nor
 scope approval authorizes push, PR, merge or release. Read-only research/review does not authorize
 edits or commits. If a browser, device or tool is unavailable, the agent must report it rather than

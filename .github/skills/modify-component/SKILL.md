@@ -26,12 +26,19 @@ Main agent: `component-builder`. Read `AGENTS.md` first.
    platform impact. Prefer shared vocabulary, semantic `sm|md|lg` sizes, controlled
    `value`/`defaultValue` pairs and minimal typed events; never add implementation or styling knobs.
    Record the approved rationale in `docs/design/<name>.md`.
+   Split a request with several features into iterations (see "Iteration size" in the workflow)
+   and call out changes to shared components. Work under
+   [efficient execution](../../../docs/conventions/component-workflow.md#efficient-execution)
+   and keep the [interaction states](../../../docs/conventions/interaction-states.md) of the
+   reference component.
    Update the contract and scenarios first; decide the semver impact with `architect`.
 3. Update the Web Component (respecting the section order of the anatomy), then React events/props, Angular inputs/outputs and the native component.
-4. Update or add tests on every platform; drift tests must pass without exceptions.
+4. Update or add tests: new behavior as shared scenarios once, plus only platform-specific cases;
+   drift tests must pass without exceptions. Run focused package tests while working.
 5. Update docs pages (EN + ES), the Playground if new props need controls, and `llms.md`.
-6. Add a changeset for every touched package (`major` with migration notes when breaking).
-7. Finish with the structure test (`tools/test/structure.test.mjs`) and `npx biome ci . && npx turbo run typecheck test build`.
+6. Add a changeset for every touched package (`minor` with migration notes when breaking in `0.x`).
+7. Finish once with the structure test (`tools/test/structure.test.mjs`), `npx biome ci . && npx turbo run typecheck test build`
+   and the visual verification of the changed states.
 8. Report affected browser/wrapper/native checks and unavailable environments. Run `finish-work`
    for a new local commit, then stop for validation; no push or PR update until the user accepts
    that HEAD. Repeat the commit-and-pause cycle for further revisions, without amending by default.

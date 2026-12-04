@@ -124,6 +124,29 @@ describe('AI layer files', () => {
       expect(open).toContain('Reuse an existing open PR');
     });
 
+    it('keeps component work efficient and visually consistent', () => {
+      const efficient = workflow.split('## Efficient execution')[1]?.split('## 3.')[0] ?? '';
+      expect(efficient).toContain('**One implementer.**');
+      expect(efficient).toContain('**Validation tiers.**');
+      expect(efficient).toContain('**once**');
+      expect(efficient).toContain('tools/browser/smoke.mjs');
+      expect(workflow).toContain('### Iteration size');
+      for (const file of [
+        join(github, 'skills', 'create-component', 'SKILL.md'),
+        join(github, 'skills', 'modify-component', 'SKILL.md'),
+        join(github, 'skills', 'design-component', 'SKILL.md'),
+        join(github, 'skills', 'research-reference', 'SKILL.md'),
+        join(github, 'agents', 'component-builder.agent.md'),
+        join(github, 'agents', 'design-system.agent.md'),
+      ]) {
+        const link = /\]\(([^)]+interaction-states\.md)[)#]/.exec(readFileSync(file, 'utf8'))?.[1];
+        expect(link, file).toBeTruthy();
+        expect(resolve(dirname(file), link ?? ''), file).toBe(
+          resolve(dirname(workflowPath), 'interaction-states.md')
+        );
+      }
+      expect(read('skills', 'design-component', 'SKILL.md')).toMatch(/Verify visually/);
+    });
     it('merges only on explicit request and then cleans up merged branches', () => {
       const open = read('skills', 'open-pr', 'SKILL.md');
       expect(open).toContain('Do not merge unless the user');
