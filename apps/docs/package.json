@@ -21,7 +21,7 @@
     "@astrojs/check": "^0.9.12",
     "@astrojs/starlight": "^0.43.3",
     "@joralvmel/cosmos-tools": "^0.0.0",
-    "astro": "^7.5.0",
+    "astro": "^7.5.2",
     "shiki": "^4.6.1"
   }
 }
